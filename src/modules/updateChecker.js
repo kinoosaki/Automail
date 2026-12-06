@@ -425,6 +425,7 @@
 		isDefault: true,
 		importance: 1,
 		categories: ["Script"],
+		isNew: true,
 		visible: true,
 		urlMatch: function(url){
 			return url === "https://anilist.co/settings/apps"
@@ -543,6 +544,7 @@
 		isDefault: false,
 		importance: 0,
 		categories: ["Script"],
+		isNew: true,
 		visible: true
 	});
 
@@ -552,6 +554,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Script"],
+		isNew: true,
 		visible: true
 	});
 
@@ -561,6 +564,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Script"],
+		isNew: true,
 		visible: true
 	});
 

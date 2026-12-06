@@ -1013,6 +1013,7 @@ meter::-moz-meter-bar{
 	border-radius: 3px;
 }
 .hohCategory{
+	position: relative;
 	border: none;
 	line-height: inherit;
 	font-size: 1.2rem;
@@ -1074,6 +1075,28 @@ meter::-moz-meter-bar{
 }
 .noLogin .hohSetting.Login{
 	opacity: 0.4;
+}
+.hohNewSettingBadge{
+	display: inline-block;
+	margin-left: 8px;
+	padding: 1px 6px;
+	border-radius: 3px;
+	font-size: 1rem;
+	font-weight: 700;
+	letter-spacing: .04em;
+	vertical-align: middle;
+	background: rgba(var(--color-green), .2);
+	color: rgb(var(--color-green));
+}
+.hohCategory.hasNew::after{
+	content: "";
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: rgb(var(--color-green));
 }
 .medialist.cards .entry-card .progress{
 	width: 60%;

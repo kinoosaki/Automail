@@ -464,15 +464,23 @@ if(useScripts.additionalTranslation && useScripts.partialLocalisationLanguage !=
 }
 
 function exportModule(module){
-	useScriptsDefinitions.push({
+	const def = {
 		id: module.id,
 		description: module.description,
 		categories: module.categories,
 		visible: module.visible,
 		importance: module.importance,
 		extendedDescription: module.extendedDescription,
+		isNew: Boolean(module.isNew),
+		destructor: module.destructor,
 		css: module.css
+	};
+	["type","values","displayValues","min","max"].forEach(prop => {
+		if(hasOwn(module, prop)){
+			def[prop] = module[prop]
+		}
 	});
+	useScriptsDefinitions.push(def);
 	if(!hasOwn(useScripts, module.id)){
 		useScripts[module.id] = module.isDefault;
 		useScripts.save()

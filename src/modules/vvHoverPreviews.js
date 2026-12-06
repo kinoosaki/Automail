@@ -322,6 +322,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds","Profiles"],
+		isNew: true,
 		visible: true,
 		css: `
 .hohMiniLoading{
@@ -514,6 +515,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds","Media"],
+		isNew: true,
 		visible: true
 	});
 
@@ -523,6 +525,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds","Forum"],
+		isNew: true,
 		visible: true
 	});
 

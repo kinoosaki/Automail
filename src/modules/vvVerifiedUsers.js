@@ -394,6 +394,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Profiles"],
+		isNew: true,
 		visible: true,
 		urlMatch: function(url){
 			return url === "https://anilist.co/settings/apps" || /^https:\/\/anilist\.co\/user\/[^/]+/.test(url)
@@ -474,6 +475,7 @@
 		isDefault: "✓",
 		importance: 0,
 		categories: ["Profiles"],
+		isNew: true,
 		visible: true
 	});
 
@@ -483,6 +485,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Profiles"],
+		isNew: true,
 		visible: true
 	});
 
@@ -492,6 +495,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 
@@ -501,6 +505,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 
@@ -511,6 +516,7 @@
 		isDefault: "5px",
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 
@@ -520,6 +526,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 
@@ -529,6 +536,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 

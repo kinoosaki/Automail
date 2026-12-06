@@ -34,6 +34,26 @@ const infoChar = (characterIsSupported("🛈") ? "🛈" : "i");
 const downloadChar = (characterIsSupported("⭳") ? "⭳" : "↓");
 
 exportModule({
+	id: "newBadgeExpiryDays",
+	description: "$newBadgeExpiryDays_description",
+	extendedDescription: "$newBadgeExpiryDays_extendedDescription",
+	type: "select",
+	values: ["1","2","3","4","5"],
+	displayValues: [
+		"$newBadgeExpiry_1day",
+		"$newBadgeExpiry_2days",
+		"$newBadgeExpiry_3days",
+		"$newBadgeExpiry_4days",
+		"$newBadgeExpiry_5days"
+	],
+	isDefault: "3",
+	importance: 0,
+	categories: ["Script"],
+	isNew: true,
+	visible: true
+});
+
+exportModule({
 	id: "settingsPage",
 	description: "This settings page",
 	isDefault: true,//must be true
@@ -76,8 +96,10 @@ exportModule({
 		let categories = create("div",["container","hohCategories"],false,scriptStats);
 		let catList = ["Notifications","Feeds","Forum","Lists","Profiles","Stats","Media","Navigation","Browse","Script","Login"];
 		let activeCategory = "";
+		let categoryBoxes = {};
 		catList.forEach(function(category){
 			let catBox = create("div","hohCategory",translate("$settings_category_" + category),categories);
+			categoryBoxes[category] = catBox;
 			catBox.onclick = function(){
 				hohSettings.className = "";
 				if(activeCategory === category){
@@ -95,6 +117,66 @@ exportModule({
 				}
 			}
 		});
+		const FIRST_SEEN_KEY = "hohSettingFirstSeen";
+		const syncSettingFirstSeen = function(){
+			let map = {};
+			try{
+				const raw = localStorage.getItem(FIRST_SEEN_KEY);
+				map = raw ? (JSON.parse(raw) || {}) : {}
+			}
+			catch(e){
+				map = {}
+			}
+			const isFirstInit = Object.keys(map).length === 0;
+			let changed = false;
+			const nowTs = NOW();
+			useScriptsDefinitions.forEach(def => {
+				if(!def || !def.id || def.visible === false){
+					return
+				}
+				if(!hasOwn(map, def.id)){
+					map[def.id] = (isFirstInit && !def.isNew) ? 0 : nowTs;
+					changed = true
+				}
+			});
+			if(changed){
+				try{
+					localStorage.setItem(FIRST_SEEN_KEY,JSON.stringify(map))
+				}
+				catch(e){
+					// ignore storage errors
+				}
+			}
+			return map
+		};
+		const settingFirstSeen = syncSettingFirstSeen();
+		const isSettingNew = function(def){
+			if(!def || !def.id || def.visible === false){
+				return false
+			}
+			const ts = settingFirstSeen[def.id];
+			if(!ts || ts <= 0){
+				return false
+			}
+			const days = Math.min(5, Math.max(1, parseInt(useScripts.newBadgeExpiryDays, 10) || 3));
+			return (NOW() - ts) < (days * 24 * 60 * 60 * 1000)
+		};
+		let newBadgeEntries = [];
+		const refreshNewBadges = function(){
+			const catsWithNew = new Set();
+			newBadgeEntries.forEach(entry => {
+				const show = isSettingNew(entry.def);
+				entry.badge.style.display = show ? "" : "none";
+				if(show && entry.def.categories){
+					entry.def.categories.forEach(cat => catsWithNew.add(cat))
+				}
+			});
+			catList.forEach(cat => {
+				if(categoryBoxes[cat]){
+					categoryBoxes[cat].classList.toggle("hasNew",catsWithNew.has(cat))
+				}
+			})
+		};
 		let scriptSettings = create("div",false,false,hohSettings);
 		if(!useScripts.accessToken){
 			scriptSettings.classList.add("noLogin")
@@ -161,7 +243,10 @@ exportModule({
 					input.value = useScripts[def.id];
 					input.onchange = function(){
 						useScripts[this.targetSetting] = this.value;
-						useScripts.save()
+						useScripts.save();
+						if(this.targetSetting === "newBadgeExpiryDays"){
+							refreshNewBadges()
+						}
 					}
 				}
 			}
@@ -194,6 +279,9 @@ exportModule({
 				)
 			}
 			create("span",false,translate(def.description),setting);
+			let newBadge = create("span","hohNewSettingBadge",translate("$settings_newBadge"),setting);
+			newBadge.style.display = "none";
+			newBadgeEntries.push({def, badge: newBadge});
 			if(def.extendedDescription){
 				let infoButton = create("span","hohInfoButton",null,setting);
 				infoButton.title = translate("$settings_moreInfo_tooltip");
@@ -203,6 +291,7 @@ exportModule({
 				}
 			}
 		});
+		refreshNewBadges();
 		let titleAliasSettings = create("div");
 		let titleAliasInstructions = create("p");
 		titleAliasInstructions.innerText = translate("$settings_aliasHelp");

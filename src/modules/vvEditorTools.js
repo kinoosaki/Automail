@@ -895,6 +895,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds","Forum"],
+		isNew: true,
 		visible: true,
 		css: `
 .hohDragTarget{
@@ -1124,6 +1125,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds","Forum"],
+		isNew: true,
 		visible: true
 	});
 
@@ -1133,6 +1135,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds","Forum"],
+		isNew: true,
 		visible: true
 	});
 
@@ -1142,6 +1145,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 
@@ -1152,6 +1156,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds","Forum"],
+		isNew: true,
 		visible: true,
 		urlMatch: function(url){
 			return url === "https://anilist.co/settings/apps"

@@ -368,6 +368,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true,
 		urlMatch: function(){
 			return true
@@ -444,6 +445,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 
@@ -453,6 +455,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 
@@ -462,6 +465,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 
@@ -471,6 +475,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true,
 		urlMatch: function(url){
 			return /^https:\/\/anilist\.co\/activity\/\d+/.test(url)
@@ -486,6 +491,7 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
 		visible: true
 	});
 

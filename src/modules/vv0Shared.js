@@ -318,6 +318,7 @@ exportModule({
 	isDefault: true,
 	importance: 0,
 	categories: ["Script"],
+	isNew: true,
 	visible: true,
 	css: `
 .hohToastContainer{
