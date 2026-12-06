@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Automail
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y m4 zip
+
+      - name: Compile Automail
+        run: make -C src
+
+      - name: Verify build outputs
+        run: |
+          test -s src/build/automail.user.js
+          test -s src/build/firefox_addon.zip
+          ls -lh src/build/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: automail-build
+          path: |
+            src/build/automail.user.js
+            src/build/firefox_addon.zip
