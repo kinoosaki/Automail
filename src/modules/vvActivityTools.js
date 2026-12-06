@@ -359,10 +359,108 @@
 		})
 	};
 
+	const getReplyUsername = function(reply){
+		const nameEl = reply.querySelector(".header a.name") || reply.querySelector("a.name");
+		return nameEl ? nameEl.textContent.trim() : ""
+	};
+
+	const findReplyEditor = function(activity){
+		const selectors = [
+			".activity-reply textarea",
+			".reply-editor textarea",
+			".reply-wrap textarea",
+			".markdown-editor + .input textarea"
+		];
+		for(let i=0;i<selectors.length;i++){
+			const areas = Array.from(activity.querySelectorAll(selectors[i])).filter(area => area.getClientRects().length);
+			if(areas.length){
+				return areas[areas.length - 1]
+			}
+		}
+		const areas = Array.from(activity.querySelectorAll("textarea")).filter(area => area.getClientRects().length);
+		return areas.length ? areas[areas.length - 1] : null
+	};
+
+	const insertMention = function(textarea,username){
+		const start = typeof textarea.selectionStart === "number" ? textarea.selectionStart : textarea.value.length;
+		const end = typeof textarea.selectionEnd === "number" ? textarea.selectionEnd : textarea.value.length;
+		const before = textarea.value.slice(0,start);
+		const after = textarea.value.slice(end);
+		const prefix = before && !/\s$/.test(before) ? " " : "";
+		const text = prefix + "@" + username + " ";
+		textarea.value = before + text + after;
+		const cursor = start + text.length;
+		textarea.selectionStart = cursor;
+		textarea.selectionEnd = cursor;
+		textarea.focus();
+		textarea.dispatchEvent(new Event("input",{bubbles: true}))
+	};
+
+	const mentionReplyAuthor = function(reply){
+		const username = getReplyUsername(reply);
+		if(!username){
+			return
+		}
+		const activity = reply.closest(".activity-entry");
+		if(!activity){
+			return
+		}
+		const editor = findReplyEditor(activity);
+		if(editor){
+			insertMention(editor,username)
+		}
+		else{
+			vvShared.toast.warning(translate("$vv_mentionNoEditor"))
+		}
+	};
+
+	const processReplyMentionButtons = function(){
+		if(!useScripts.vvReplyMention){
+			document.querySelectorAll(".hohReplyMention").forEach(button => button.remove());
+			return
+		}
+		document.querySelectorAll(".activity-entry .reply:not(.preview)").forEach(reply => {
+			if(reply.querySelector(".hohReplyMention")){
+				return
+			}
+			const actions = reply.querySelector(".actions");
+			if(!actions || !getReplyUsername(reply)){
+				return
+			}
+			const button = create("span","hohReplyMention","@");
+			button.title = translate("$vv_mentionUserTooltip");
+			button.setAttribute("role","button");
+			button.tabIndex = 0;
+			const activate = function(event){
+				event.preventDefault();
+				event.stopPropagation();
+				mentionReplyAuthor(reply)
+			};
+			button.onclick = activate;
+			button.onkeydown = function(event){
+				if(event.key === "Enter" || event.key === " "){
+					activate(event)
+				}
+			};
+			const directLink = actions.querySelector(".hohReplyDirectLink");
+			const likesAction = actions.querySelector(".action.likes");
+			if(directLink){
+				actions.insertBefore(button,directLink)
+			}
+			else if(likesAction){
+				actions.insertBefore(button,likesAction)
+			}
+			else{
+				actions.prepend(button)
+			}
+		})
+	};
+
 	const runAllActivityPasses = function(){
 		indexActivityAndReplyIds();
 		processCollapsibleReplies();
 		processDirectReplyLinks();
+		processReplyMentionButtons();
 		processTimestampTooltips();
 		processBlockquoteLinks()
 	};
@@ -388,16 +486,19 @@
 	position: relative;
 }
 .hohReplyCollapse{
-	width: 10px;
+	width: 9px;
+	box-sizing: border-box;
+	padding: 0 3px;
+	background-color: rgba(var(--color-text), .08);
+	background-clip: content-box;
 	flex-shrink: 0;
 	cursor: pointer;
 	border-radius: 3px;
 	margin-right: 8px;
-	background: rgba(var(--color-text), .08);
 	transition: background-color .15s ease;
 }
 .hohReplyCollapse:hover{
-	background: rgba(var(--color-blue), .55);
+	background-color: rgba(var(--color-blue), .55);
 }
 .hohReplyContent{
 	flex: 1 1 auto;
@@ -407,7 +508,7 @@
 	display: none;
 }
 .reply[data-hoh-collapsed="true"] .hohReplyCollapse{
-	background: rgba(var(--color-blue), .35);
+	background-color: rgba(var(--color-blue), .35);
 }
 .reply[data-hoh-collapsed="true"] .header{
 	opacity: .65;
@@ -468,6 +569,36 @@
 }
 .reply:hover .hohReplyDirectLink,
 .hohReplyDirectLink:hover{
+	opacity: 1;
+	color: rgb(var(--color-blue));
+}
+`
+	});
+
+	exportModule({
+		id: "vvReplyMention",
+		description: "$vvReplyMention_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Feeds"],
+		isNew: true,
+		visible: true,
+		css: `
+.hohReplyMention{
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 10px;
+	color: rgb(var(--color-text-lighter));
+	opacity: .65;
+	cursor: pointer;
+	font-size: 1.3rem;
+	font-weight: 700;
+	line-height: 1;
+	transition: opacity .15s ease, color .15s ease;
+}
+.reply:hover .hohReplyMention,
+.hohReplyMention:hover{
 	opacity: 1;
 	color: rgb(var(--color-blue));
 }
