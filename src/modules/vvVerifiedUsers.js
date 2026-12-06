@@ -70,6 +70,11 @@
 		const defaultSign = sanitizeCssContentString(useScripts.vvVerifiedSign || "✓");
 		const borderWidth = sanitizeCssValue(useScripts.vvHighlightSize,"5px");
 
+		const hasUserSelector = function(containerSel,uname,suffix){
+			return containerSel + ':has(a.name[href*="/user/' + uname + '/" i])' + (suffix || "") + ", " +
+				containerSel + ':has(a.name[href$="/user/' + uname + '" i])' + (suffix || "")
+		};
+
 		users.forEach(user => {
 			if(!user || !user.username || !/^[a-zA-Z0-9_-]+$/.test(user.username)){
 				return
@@ -89,8 +94,7 @@
 			}
 			if(useScripts.vvHighlightActivity){
 				rules.push(
-					'.activity-entry > .wrap:has(a.name[href*="/user/' + uname + '/" i]), ' +
-					'.activity-entry > .wrap:has(a.name[href$="/user/' + uname + '" i]){' +
+					hasUserSelector(".activity-entry > .wrap",uname,"") + "{" +
 					'margin-right:-' + borderWidth + ';' +
 					'border-right:' + borderWidth + ' solid ' + color + ';' +
 					'border-radius:5px;' +
@@ -99,8 +103,7 @@
 			}
 			if(useScripts.vvHighlightReplies){
 				rules.push(
-					'.reply:has(a.name[href*="/user/' + uname + '/" i]), ' +
-					'.reply:has(a.name[href$="/user/' + uname + '" i]){' +
+					hasUserSelector(".reply",uname,"") + "{" +
 					'margin-right:-' + borderWidth + ';' +
 					'border-right:' + borderWidth + ' solid ' + color + ';' +
 					'border-radius:5px;' +
@@ -108,20 +111,10 @@
 				)
 			}
 			if(useScripts.vvColorActivityLinks){
-				rules.push(
-					'.activity-entry > .wrap:has(a.name[href*="/user/' + uname + '/" i]) a, ' +
-					'.activity-entry > .wrap:has(a.name[href$="/user/' + uname + '" i]) a{' +
-					'color:' + color + ';' +
-					'}'
-				)
+				rules.push(hasUserSelector(".activity-entry > .wrap",uname," a") + "{color:" + color + ";}")
 			}
 			if(useScripts.vvColorReplyLinks){
-				rules.push(
-					'.reply:has(a.name[href*="/user/' + uname + '/" i]) a, ' +
-					'.reply:has(a.name[href$="/user/' + uname + '" i]) a{' +
-					'color:' + color + ';' +
-					'}'
-				)
+				rules.push(hasUserSelector(".reply",uname," a") + "{color:" + color + ";}")
 			}
 		});
 
@@ -129,7 +122,10 @@
 			rules.push('.activity-entry > .wrap:has(div.small){margin-right:0!important;border-right:0!important;}')
 		}
 
-		styleEl.textContent = rules.join("\n")
+		const nextCss = rules.join("\n");
+		if(styleEl.textContent !== nextCss){
+			styleEl.textContent = nextCss
+		}
 	};
 
 	const verifyUsername = async function(rawUsername){

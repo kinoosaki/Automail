@@ -2,21 +2,28 @@ const vvShared = (function(){
 	const domPasses = [];
 	let observerStarted = false;
 	let passScheduled = false;
+	let isRunningPasses = false;
 
 	const runDomPasses = function(){
 		passScheduled = false;
-		for(let i = 0; i < domPasses.length; i++){
-			try{
-				domPasses[i]()
+		isRunningPasses = true;
+		try{
+			for(let i = 0; i < domPasses.length; i++){
+				try{
+					domPasses[i]()
+				}
+				catch(err){
+					console.error("[Automail VV]",err)
+				}
 			}
-			catch(err){
-				console.error("[Automail VV]",err)
-			}
+		}
+		finally{
+			isRunningPasses = false
 		}
 	};
 
 	const scheduleDomPasses = function(){
-		if(passScheduled){
+		if(passScheduled || isRunningPasses){
 			return
 		}
 		passScheduled = true;
@@ -37,7 +44,11 @@ const vvShared = (function(){
 			scheduleDomPasses()
 		});
 		observer.observe(root,{childList: true, subtree: true});
-		setInterval(scheduleDomPasses,1500);
+		setInterval(() => {
+			if(!document.hidden){
+				scheduleDomPasses()
+			}
+		},3000);
 		scheduleDomPasses()
 	};
 

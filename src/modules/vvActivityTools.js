@@ -40,6 +40,9 @@
 	};
 
 	const indexActivityAndReplyIds = function(){
+		if(!useScripts.vvCollapseReplies && !useScripts.vvReplyTo && !useScripts.vvDirectReplyLinks && !useScripts.vvScrollToReply){
+			return
+		}
 		document.querySelectorAll(".activity-entry:not([data-hoh-activity-id])").forEach(activity => {
 			const props = vvShared.getVueProps(activity);
 			if(props && props.id){

@@ -287,6 +287,17 @@
 		releaseLink.rel = "noopener noreferrer"
 	};
 
+	const buildFallbackRelease = function(body){
+		return {
+			tagName: "v" + scriptInfo.version,
+			name: "Automail v" + scriptInfo.version,
+			version: scriptInfo.version,
+			prerelease: String(scriptInfo.version).indexOf("-") !== -1,
+			body: body || (scriptInfo.repo + "/releases"),
+			htmlUrl: scriptInfo.repo + "/releases"
+		}
+	};
+
 	const removeUpdateBanner = function(){
 		document.querySelectorAll(".hohUpdateBanner").forEach(el => el.remove())
 	};
@@ -392,30 +403,11 @@
 						showReleaseNotesModal(match)
 					}
 					else{
-						showReleaseNotesModal({
-							tagName: "v" + scriptInfo.version,
-							name: "Automail v" + scriptInfo.version,
-							version: scriptInfo.version,
-							prerelease: String(scriptInfo.version).indexOf("-") !== -1,
-							body: scriptInfo.repo + "/releases",
-							htmlUrl: scriptInfo.repo + "/releases"
-						})
+						showReleaseNotesModal(buildFallbackRelease())
 					}
 				})
 				.catch(() => {
-					if(preferredRelease){
-						showReleaseNotesModal(preferredRelease)
-					}
-					else{
-						showReleaseNotesModal({
-							tagName: "v" + scriptInfo.version,
-							name: "Automail v" + scriptInfo.version,
-							version: scriptInfo.version,
-							prerelease: String(scriptInfo.version).indexOf("-") !== -1,
-							body: translate("$update_error") + "\n" + scriptInfo.repo + "/releases",
-							htmlUrl: scriptInfo.repo + "/releases"
-						})
-					}
+					showReleaseNotesModal(preferredRelease || buildFallbackRelease(translate("$update_error") + "\n" + scriptInfo.repo + "/releases"))
 				})
 				.finally(() => {
 					if(triggerBtn){
@@ -678,14 +670,7 @@
 					showReleaseNotesModal(matching)
 				}
 				else{
-					showReleaseNotesModal({
-						tagName: "v" + scriptInfo.version,
-						name: "Automail v" + scriptInfo.version,
-						version: scriptInfo.version,
-						prerelease: String(scriptInfo.version).indexOf("-") !== -1,
-						body: translate("$update_changelogUpdated",[lastSeen,scriptInfo.version]),
-						htmlUrl: scriptInfo.repo + "/releases"
-					})
+					showReleaseNotesModal(buildFallbackRelease(translate("$update_changelogUpdated",[lastSeen,scriptInfo.version])))
 				}
 			})
 			.catch(() => {

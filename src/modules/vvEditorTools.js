@@ -225,6 +225,17 @@
 		}
 	};
 
+	const uploadAndInsertFiles = async function(textarea,files){
+		if(!textarea || !files || !files.length){
+			return
+		}
+		const urls = await Promise.all(files.map(uploadImageFile));
+		const md = urls.filter(Boolean).map(u => formatImageMarkdown(u)).join("\n\n");
+		if(md){
+			insertTextAtCursor(textarea,md)
+		}
+	};
+
 	const openImageHostConfigModal = function(){
 		const box = createDisplayBox("min-width:400px;max-width:560px;",translate("$vv_imageHostConfigTitle"));
 		const cfg = getHostConfig();
@@ -295,11 +306,7 @@
 					return
 				}
 				event.preventDefault();
-				const urls = await Promise.all(files.map(uploadImageFile));
-				const md = urls.filter(Boolean).map(u => formatImageMarkdown(u)).join("\n\n");
-				if(md){
-					insertTextAtCursor(ta,md)
-				}
+				await uploadAndInsertFiles(ta,files)
 			});
 			ta.addEventListener("dragover",event => {
 				if(useScripts.vvClipboardUpload && event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files")){
@@ -320,11 +327,7 @@
 					return
 				}
 				event.preventDefault();
-				const urls = await Promise.all(images.map(uploadImageFile));
-				const md = urls.filter(Boolean).map(u => formatImageMarkdown(u)).join("\n\n");
-				if(md){
-					insertTextAtCursor(ta,md)
-				}
+				await uploadAndInsertFiles(ta,images)
 			})
 		})
 	};
@@ -819,14 +822,7 @@
 				fileInput.onchange = async function(){
 					const files = Array.from(fileInput.files || []);
 					fileInput.value = "";
-					if(!files.length){
-						return
-					}
-					const urls = await Promise.all(files.map(uploadImageFile));
-					const md = urls.filter(Boolean).map(u => formatImageMarkdown(u)).join("\n\n");
-					if(md){
-						insertTextAtCursor(textarea,md)
-					}
+					await uploadAndInsertFiles(textarea,files)
 				};
 
 				const uploadBtn = create("button",["button","hohButton","hohTaskbarBtn"],translate("$vv_taskbarUpload"),bar);
