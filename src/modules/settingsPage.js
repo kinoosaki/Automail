@@ -48,6 +48,83 @@ const resetAllAutomailStorage = function(){
 	localStorage.setItem(importFlag,"1")
 };
 
+const FULL_BACKUP_FORMAT = 1;
+const FULL_BACKUP_EXCLUDED_KEYS = [
+	"hohUpdateCheckCache",
+	"hohUpdateDismissed",
+	"hohLastSeenVersion",
+	"hohApiErrorBackoff",
+	"hohListPreview"
+];
+const FULL_BACKUP_EXCLUDED_PREFIXES = [
+	"hohListActivityCall",
+	"hohProfileBackground",
+	"hohFollowersCount",
+	"hohFollowingCount"
+];
+
+const isFullBackupKey = function(key){
+	if(key === "blockList" || key === "titleAliases" || key === "auth"){
+		return true
+	}
+	if(key.indexOf("hoh") !== 0 || FULL_BACKUP_EXCLUDED_KEYS.includes(key)){
+		return false
+	}
+	return !FULL_BACKUP_EXCLUDED_PREFIXES.some(prefix => key.indexOf(prefix) === 0)
+};
+
+const exportFullBackup = function(){
+	if(!confirm(translate("$settings_fullBackup_exportConfirm"))){
+		return
+	}
+	const data = {};
+	Object.keys(localStorage).forEach(key => {
+		if(!isFullBackupKey(key)){
+			return
+		}
+		const value = localStorage.getItem(key);
+		if(value !== null){
+			data[key] = value
+		}
+	});
+	const backup = {
+		_automailFullBackup: FULL_BACKUP_FORMAT,
+		script: script_type,
+		version: scriptInfo.version,
+		exportedAt: new Date().toISOString(),
+		user: whoAmI || null,
+		data: data
+	};
+	const date = new Date().toISOString().slice(0,10);
+	saveAs(backup,script_type + "_full_backup_" + (whoAmI || "user") + "_" + date + ".json")
+};
+
+const restoreFullBackup = function(backup){
+	if(
+		!backup
+		|| backup._automailFullBackup !== FULL_BACKUP_FORMAT
+		|| !backup.data
+		|| typeof backup.data !== "object"
+		|| !hasOwn(backup.data,"hohSettings")
+	){
+		return false
+	}
+	Object.keys(localStorage).forEach(key => {
+		if(key.indexOf("hoh") === 0 || key === "blockList" || key === "titleAliases"){
+			localStorage.removeItem(key)
+		}
+	});
+	Object.keys(backup.data).forEach(key => {
+		if(isFullBackupKey(key) && typeof backup.data[key] === "string"){
+			localStorage.setItem(key,backup.data[key])
+		}
+	});
+	if(!localStorage.getItem("hohVoidVerifiedImportVersion")){
+		localStorage.setItem("hohVoidVerifiedImportVersion","1")
+	}
+	return true
+};
+
 exportModule({
 	id: "newBadgeExpiryDays",
 	description: "$newBadgeExpiryDays_description",
@@ -810,6 +887,51 @@ query{
 				useScripts.save();
 				alert(translate("$settings_import_successful"))
 			}
+			reader.onerror = function(evt){
+				alert(translate("$settings_import_error_reading_file"))
+			}
+		}
+
+		hohSettings.appendChild(create("hr","hohSeparator",false,hohSettings));
+		create("h4",false,translate("$settings_fullBackup_title"),hohSettings);
+		create("p",false,translate("$settings_fullBackup_description"),hohSettings);
+		const fullBackupExportBtn = create("button",["hohButton","button","danger"],translate("$settings_fullBackup_export"),hohSettings);
+		fullBackupExportBtn.type = "button";
+		fullBackupExportBtn.onclick = exportFullBackup;
+		create("p",false,translate("$settings_fullBackup_import"),hohSettings);
+		const fullBackupImport = create("input","input-file",false,hohSettings);
+		fullBackupImport.type = "file";
+		fullBackupImport.setAttribute("name","json");
+		fullBackupImport.setAttribute("accept","application/json");
+		fullBackupImport.oninput = function(){
+			let reader = new FileReader();
+			reader.readAsText(fullBackupImport.files[0],"UTF-8");
+			reader.onload = function(evt){
+				let data;
+				try{
+					data = JSON.parse(evt.target.result)
+				}
+				catch(e){
+					alert(translate("$error_JSONparsing"));
+					return
+				}
+				if(
+					!data
+					|| data._automailFullBackup !== FULL_BACKUP_FORMAT
+					|| !data.data
+					|| typeof data.data !== "object"
+					|| !hasOwn(data.data,"hohSettings")
+				){
+					alert(translate("$settings_fullBackup_importError"));
+					return
+				}
+				if(!confirm(translate("$settings_fullBackup_importConfirm"))){
+					return
+				}
+				restoreFullBackup(data);
+				alert(translate("$settings_fullBackup_importSuccess"));
+				window.location.reload(false)
+			};
 			reader.onerror = function(evt){
 				alert(translate("$settings_import_error_reading_file"))
 			}
