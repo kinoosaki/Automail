@@ -33,6 +33,21 @@ function characterIsSupported(character, font = getComputedStyle(document.body).
 const infoChar = (characterIsSupported("🛈") ? "🛈" : "i");
 const downloadChar = (characterIsSupported("⭳") ? "⭳" : "↓");
 
+const resetAllAutomailStorage = function(){
+	const importFlag = "hohVoidVerifiedImportVersion";
+	Object.keys(localStorage).forEach(key => {
+		if(key === "blockList" || key === "titleAliases"){
+			localStorage.removeItem(key);
+			return
+		}
+		if(key.indexOf("hoh") === 0 && key !== importFlag){
+			localStorage.removeItem(key)
+		}
+	});
+	//Keep the migration guard so VoidVerified data isn't auto-imported again after a reset.
+	localStorage.setItem(importFlag,"1")
+};
+
 exportModule({
 	id: "newBadgeExpiryDays",
 	description: "$newBadgeExpiryDays_description",
@@ -704,10 +719,13 @@ query{
 			hohSettings.appendChild(create("hr"))
 		}
 
-		create("p",false,translate("$settings_resetDefaultSettings"),hohSettings);
-		let cleanEverything= create("button",["hohButton","button","danger"],translate("$button_defaultSettings"),hohSettings);
+		create("p",false,translate("$settings_resetAllDescription"),hohSettings);
+		let cleanEverything= create("button",["hohButton","button","danger"],translate("$settings_resetAllButton"),hohSettings);
 		cleanEverything.onclick = function(){
-			localStorage.removeItem("hohSettings");
+			if(!confirm(translate("$settings_resetAllConfirm"))){
+				return
+			}
+			resetAllAutomailStorage();
 			window.location.reload(false);
 		}
 		create("hr","hohSeparator",false,hohSettings);
