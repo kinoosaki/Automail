@@ -378,7 +378,11 @@
 			}
 		}
 		const areas = Array.from(activity.querySelectorAll("textarea")).filter(area => area.getClientRects().length);
-		return areas.length ? areas[areas.length - 1] : null
+		if(areas.length){
+			return areas[areas.length - 1]
+		}
+		const visibleEditors = Array.from(document.querySelectorAll(".activity-reply textarea, .reply-editor textarea, .reply-wrap textarea, .markdown-editor + .input textarea")).filter(area => area.getClientRects().length);
+		return visibleEditors.length === 1 ? visibleEditors[0] : null
 	};
 
 	const insertMention = function(textarea,username){
@@ -633,6 +637,22 @@
 
 	bindReplyToSelection();
 	vvShared.registerDomPass(runAllActivityPasses);
+
+	const boostReplyButtons = function(){
+		indexActivityAndReplyIds();
+		processDirectReplyLinks();
+		processReplyMentionButtons()
+	};
+	boostReplyButtons();
+	let boostTicks = 0;
+	const boostTimer = setInterval(() => {
+		boostReplyButtons();
+		boostTicks++;
+		if(boostTicks >= 40){
+			clearInterval(boostTimer)
+		}
+	},250);
+
 	if(/^\/activity\/\d+/.test(location.pathname)){
 		handleScrollToReplyFromUrl()
 	}

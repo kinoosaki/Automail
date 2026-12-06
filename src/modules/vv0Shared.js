@@ -3,6 +3,7 @@ const vvShared = (function(){
 	let observerStarted = false;
 	let passScheduled = false;
 	let isRunningPasses = false;
+	let pendingPass = false;
 
 	const runDomPasses = function(){
 		passScheduled = false;
@@ -18,12 +19,20 @@ const vvShared = (function(){
 			}
 		}
 		finally{
-			isRunningPasses = false
+			isRunningPasses = false;
+			if(pendingPass){
+				pendingPass = false;
+				scheduleDomPasses()
+			}
 		}
 	};
 
 	const scheduleDomPasses = function(){
-		if(passScheduled || isRunningPasses){
+		if(isRunningPasses){
+			pendingPass = true;
+			return
+		}
+		if(passScheduled){
 			return
 		}
 		passScheduled = true;
@@ -34,7 +43,7 @@ const vvShared = (function(){
 		if(observerStarted){
 			return
 		}
-		const root = document.getElementById("app") || document.body;
+		const root = document.body;
 		if(!root){
 			setTimeout(startObserver,150);
 			return
@@ -55,7 +64,8 @@ const vvShared = (function(){
 	const registerDomPass = function(fn){
 		if(typeof fn === "function"){
 			domPasses.push(fn);
-			startObserver()
+			startObserver();
+			scheduleDomPasses()
 		}
 	};
 
