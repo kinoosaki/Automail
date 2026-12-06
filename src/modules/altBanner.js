@@ -4,7 +4,7 @@ exportModule({
 	extendedDescription: "$altBanner_extendedDescription",
 	isDefault: false,
 	importance: 0,
-	categories: ["Media","Newly Added"],
+	categories: ["Media"],
 	visible: true,
 	urlMatch: function(url){
 		return /^https:\/\/anilist\.co\/(anime|manga)\/.*/.test(url)

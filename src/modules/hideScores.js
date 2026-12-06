@@ -4,7 +4,7 @@ exportModule({
 	extendedDescription: "$hideScores_extendedDescription",
 	isDefault: false,
 	importance: 0,
-	categories: ["Feeds","Forum","Media","Browse","Newly Added"],
+	categories: ["Feeds","Forum","Media","Browse"],
 	visible: true,
 	urlMatch: function(url){
 		return /^https:\/\/anilist\.co\/home\/?$/.test(url) || /^https:\/\/anilist\.co\/(anime|manga|user)\/.*/.test(url) || /^https:\/\/anilist\.co\/forum\/thread\/.*/.test(url)

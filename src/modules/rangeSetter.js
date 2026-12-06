@@ -4,7 +4,7 @@ exportModule({
 	extendedDescription: "$rangeSetter_extendedDescription",
 	isDefault: true,
 	importance: 0,
-	categories: ["Media","Newly Added","Lists","Login"],
+	categories: ["Media","Lists","Login"],
 	visible: true,
 	css: `
 .input-wrap .form.progress{

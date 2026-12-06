@@ -7,7 +7,7 @@ exportModule({
 	extendedDescription: "$noSequel_extendedDescription",
 	isDefault: true,
 	importance: 1,
-	categories: ["Browse","Newly Added"],
+	categories: ["Browse"],
 	visible: true,
 	urlMatch: function(){
 		return /^\/search\/anime/.test(location.pathname) || /^\/search\/manga/.test(location.pathname)

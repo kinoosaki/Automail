@@ -4,7 +4,7 @@ exportModule({
 	extendedDescription: "$extraDefaultSorts_extendedDescription",
 	isDefault: true,
 	importance: 0,
-	categories: ["Lists","Newly Added"],
+	categories: ["Lists"],
 	visible: true,
 	urlMatch: function(url,oldUrl){
 		return url.match(/\/user\/.*\/(anime|manga)list/) || url === "https://anilist.co/settings/lists"

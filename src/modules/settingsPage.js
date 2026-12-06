@@ -74,7 +74,7 @@ exportModule({
 			}
 		}
 		let categories = create("div",["container","hohCategories"],false,scriptStats);
-		let catList = ["Notifications","Feeds","Forum","Lists","Profiles","Stats","Media","Navigation","Browse","Script","Login","Newly Added"];
+		let catList = ["Notifications","Feeds","Forum","Lists","Profiles","Stats","Media","Navigation","Browse","Script","Login"];
 		let activeCategory = "";
 		catList.forEach(function(category){
 			let catBox = create("div","hohCategory",translate("$settings_category_" + category),categories);
