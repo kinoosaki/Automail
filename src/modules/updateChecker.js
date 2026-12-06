@@ -2,6 +2,7 @@
 	const RELEASES_API = "https://api.github.com/repos/kinoosaki/Automail/releases?per_page=10";
 	const CACHE_KEY = "hohUpdateCheckCache";
 	const DISMISSED_KEY = "hohUpdateDismissed";
+	const LAST_VERSION_KEY = "hohLastSeenVersion";
 	const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 	const ERROR_BACKOFF_MS = 30 * 60 * 1000;
 
@@ -545,9 +546,71 @@
 		visible: true
 	});
 
-	if(useScripts.updateChecker && !startupScheduled){
+	exportModule({
+		id: "updateShowChangelog",
+		description: "$updateShowChangelog_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Script"],
+		visible: true
+	});
+
+	exportModule({
+		id: "apiErrorPause",
+		description: "$apiErrorPause_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Script"],
+		visible: true
+	});
+
+	const checkChangelogOnUpgrade = function(){
+		let lastSeen = null;
+		try{
+			lastSeen = localStorage.getItem(LAST_VERSION_KEY);
+			if(!lastSeen){
+				localStorage.setItem(LAST_VERSION_KEY,scriptInfo.version);
+				return
+			}
+			if(lastSeen === scriptInfo.version){
+				return
+			}
+			localStorage.setItem(LAST_VERSION_KEY,scriptInfo.version)
+		}
+		catch(e){
+			return
+		}
+		if(!useScripts.updateShowChangelog){
+			return
+		}
+		fetchReleases()
+			.then(releases => {
+				const matching = Array.isArray(releases)
+					? releases.map(normalizeRelease).find(r => r && compareVersions(r.version,scriptInfo.version) === 0)
+					: null;
+				if(matching){
+					showReleaseNotesModal(matching)
+				}
+				else{
+					showReleaseNotesModal({
+						tagName: "v" + scriptInfo.version,
+						name: "Automail v" + scriptInfo.version,
+						version: scriptInfo.version,
+						prerelease: String(scriptInfo.version).indexOf("-") !== -1,
+						body: translate("$update_changelogUpdated",[lastSeen,scriptInfo.version]),
+						htmlUrl: scriptInfo.repo + "/releases"
+					})
+				}
+			})
+			.catch(() => {
+				// ignore offline changelog fetch errors
+			})
+	};
+
+	if(!startupScheduled){
 		startupScheduled = true;
 		setTimeout(() => {
+			checkChangelogOnUpgrade();
 			if(!useScripts.updateChecker){
 				return
 			}

@@ -1,7 +1,7 @@
 {
 	"manifest_version": 2,
 	"name": "Automail (Kinosaki Fork - AI Assisted)",
-	"version": "1.2",
+	"version": "1.2.90",
 
 	"description": "Kinosaki's AI-assisted fork of Automail - Extra parts for Anilist.co",
 
@@ -30,6 +30,9 @@
 		"*://graphql.anilist.co/*",
 		"*://myanimelist.net/*",
 		"*://api.github.com/*",
+		"*://catbox.moe/*",
+		"*://api.imgbb.com/*",
+		"*://api.imgur.com/*",
 		"webRequest"
 	]
 }

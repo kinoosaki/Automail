@@ -821,6 +821,47 @@ localforage.config({name: script_type.toLowerCase()});
 //begin api v2
 const apiCache = localforage.createInstance({name: script_type.toLowerCase(), storeName: "api"});
 let apiResetLimit;
+const API_BACKOFF_KEY = "hohApiErrorBackoff";
+
+function getApiBackoffState(){
+	try{
+		const raw = localStorage.getItem(API_BACKOFF_KEY);
+		return raw ? JSON.parse(raw) : {count: 0, until: 0}
+	}
+	catch(e){
+		return {count: 0, until: 0}
+	}
+}
+
+function recordApiErrorBackoff(){
+	if(useScripts.apiErrorPause === false){
+		return
+	}
+	try{
+		const state = getApiBackoffState();
+		const nextCount = (state.count || 0) + 1;
+		let until = 0;
+		if(nextCount >= 3){
+			const seconds = Math.min(300, 15 * Math.pow(2, nextCount - 3));
+			until = NOW() + seconds * 1000
+		}
+		localStorage.setItem(API_BACKOFF_KEY, JSON.stringify({count: nextCount, until}))
+	}
+	catch(e){
+		// ignore storage errors
+	}
+}
+
+function resetApiErrorBackoff(){
+	try{
+		if(localStorage.getItem(API_BACKOFF_KEY)){
+			localStorage.removeItem(API_BACKOFF_KEY)
+		}
+	}
+	catch(e){
+		// ignore storage errors
+	}
+}
 
 /** Provides default arguments for an {@link anilistAPI()} request */
 class QueryOptions{
@@ -1024,6 +1065,15 @@ async function anilistAPI(query, queryArgs){
 		}
 		apiResetLimit = undefined;
 	}
+	if(useScripts.apiErrorPause !== false){
+		const backoff = getApiBackoffState();
+		if(backoff.until && NOW() < backoff.until){
+			return {
+				"data": null,
+				"errors": [{"message": "AniList API requests temporarily paused after repeated errors.","status": 503}]
+			};
+		}
+	}
 	if(args.internal === true){
 		apiUrl = "https://anilist.co/graphql";
 	}
@@ -1034,6 +1084,7 @@ async function anilistAPI(query, queryArgs){
 		}
 		const data = await res.json();
 		if(res.ok){
+			resetApiErrorBackoff();
 			if(args.cacheKey){
 				saveCache(args.cacheKey, data, args.duration);
 			}
@@ -1058,6 +1109,10 @@ async function anilistAPI(query, queryArgs){
 					console.error("Exceeded AniList API burst limit.")
 				}
 			}
+			else if(res.status >= 500){
+				recordApiErrorBackoff();
+				console.error(`AniList API returned ${res.status} ${res.statusText}`)
+			}
 			else if(res.status !== 404){
 				console.error(`AniList API returned ${res.status} ${res.statusText}`)
 			}
@@ -1068,6 +1123,9 @@ async function anilistAPI(query, queryArgs){
 		console.error(e)
 		if(e.message === "NetworkError when attempting to fetch resource."){//assume burst limit has been reached
 			apiResetLimit = (NOW()+60*1000)/1000;
+		}
+		else{
+			recordApiErrorBackoff();
 		}
 		return {
 			"data": null,
