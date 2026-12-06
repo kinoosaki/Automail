@@ -261,9 +261,6 @@ exportModule({
 					if(!this.checked && def.destructor){
 						def.destructor()
 					}
-					if(this.checked && def.css){
-						moreStyle.textContent += def.css
-					}
 				}
 			}
 			if(def.categories){

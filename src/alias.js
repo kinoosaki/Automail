@@ -3,6 +3,10 @@ const moreStyle = create("style");
 moreStyle.id = "conditional-" + script_type.toLowerCase() + "-styles";
 moreStyle.type = "text/css";
 
+//Filled in by controller.js once module definitions exist.
+//initCSS() clears moreStyle, so this lets it rebuild module CSS too.
+let dynamicCSSProvider = null;
+
 let createAlias = function(alias){
 	if(alias[0] === "css/"){
 		moreStyle.textContent += alias[1]

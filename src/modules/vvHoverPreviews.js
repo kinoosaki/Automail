@@ -44,10 +44,12 @@
 		}
 
 		const body = create("div","hohMiniProfileBody",false,wrap);
-		if(user.about){
+		if(useScripts.vvMiniProfileShowBio && user.about){
 			const aboutEl = create("div","hohMiniProfileAbout",false,body);
 			aboutEl.innerHTML = DOMPurify.sanitize(user.about)
 		}
+
+		const favCount = Math.min(25,Math.max(1,parseInt(useScripts.vvMiniProfileFavourites,10) || 6));
 
 		const addFavRow = function(label,items,basePath){
 			if(!items || !items.length){
@@ -55,7 +57,7 @@
 			}
 			create("div","hohMiniProfileSectionTitle",label,body);
 			const row = create("div","hohMiniProfileFavRow",false,body);
-			items.slice(0,5).forEach(item => {
+			items.slice(0,favCount).forEach(item => {
 				const link = create("a","hohMiniProfileFavItem",false,row);
 				link.href = "/" + basePath + "/" + item.id;
 				link.title = (item.title && item.title.userPreferred) || (item.name && item.name.userPreferred) || "";
@@ -67,10 +69,18 @@
 		};
 
 		if(user.favourites){
-			addFavRow(translate("$generic_anime"),user.favourites.anime && user.favourites.anime.nodes,"anime");
-			addFavRow(translate("$generic_manga"),user.favourites.manga && user.favourites.manga.nodes,"manga");
-			addFavRow(translate("$vv_characters"),user.favourites.characters && user.favourites.characters.nodes,"character");
-			addFavRow(translate("$vv_staff"),user.favourites.staff && user.favourites.staff.nodes,"staff")
+			if(useScripts.vvMiniProfileShowAnime){
+				addFavRow(translate("$generic_anime"),user.favourites.anime && user.favourites.anime.nodes,"anime")
+			}
+			if(useScripts.vvMiniProfileShowManga){
+				addFavRow(translate("$generic_manga"),user.favourites.manga && user.favourites.manga.nodes,"manga")
+			}
+			if(useScripts.vvMiniProfileShowCharacters){
+				addFavRow(translate("$vv_characters"),user.favourites.characters && user.favourites.characters.nodes,"character")
+			}
+			if(useScripts.vvMiniProfileShowStaff){
+				addFavRow(translate("$vv_staff"),user.favourites.staff && user.favourites.staff.nodes,"staff")
+			}
 		}
 
 		return wrap
@@ -99,6 +109,7 @@
 
 		const includeAuth = Boolean(useScripts.accessToken);
 		const authFields = includeAuth ? "isFollower isFollowing" : "";
+		const favCount = Math.min(25,Math.max(1,parseInt(useScripts.vvMiniProfileFavourites,10) || 6));
 		const query = `query($name: String){
 			User(name: $name){
 				id
@@ -111,16 +122,16 @@
 				${authFields}
 				options{ profileColor }
 				favourites{
-					anime(page: 1, perPage: 5){ nodes{ id title{ userPreferred } coverImage{ medium } } }
-					manga(page: 1, perPage: 5){ nodes{ id title{ userPreferred } coverImage{ medium } } }
-					characters(page: 1, perPage: 5){ nodes{ id name{ userPreferred } image{ medium } } }
-					staff(page: 1, perPage: 5){ nodes{ id name{ userPreferred } image{ medium } } }
+					anime(page: 1, perPage: ${favCount}){ nodes{ id title{ userPreferred } coverImage{ medium } } }
+					manga(page: 1, perPage: ${favCount}){ nodes{ id title{ userPreferred } coverImage{ medium } } }
+					characters(page: 1, perPage: ${favCount}){ nodes{ id name{ userPreferred } image{ medium } } }
+					staff(page: 1, perPage: ${favCount}){ nodes{ id name{ userPreferred } image{ medium } } }
 				}
 			}
 		}`;
 		const res = await anilistAPI(query, {
 			variables: {name: username},
-			cacheKey: "hohMiniProfile_" + username.toLowerCase(),
+			cacheKey: "hohMiniProfile2_" + username.toLowerCase() + "_" + favCount,
 			duration: 15 * 60 * 1000,
 			auth: true
 		});
@@ -135,19 +146,45 @@
 		miniProfilePopup.positionAtAnchor(anchor)
 	};
 
+	const addThumbRow = function(container,label,items,getHref){
+		if(!items || !items.length){
+			return
+		}
+		create("div","hohMiniMediaSectionTitle",label,container);
+		const row = create("div","hohMiniMediaCardRow",false,container);
+		items.slice(0,6).forEach(item => {
+			const node = item.node || item;
+			if(!node || !node.id){
+				return
+			}
+			const link = create("a","hohMiniMediaCard",false,row);
+			const href = getHref(node);
+			if(href){
+				link.href = href
+			}
+			const imgUrl = (node.coverImage && node.coverImage.medium) || (node.image && (node.image.medium || node.image.large)) || "";
+			if(imgUrl){
+				link.style.backgroundImage = 'url("' + imgUrl.replace(/"/g,"%22") + '")'
+			}
+			link.title = (node.title && node.title.userPreferred) || (node.name && node.name.userPreferred) || ""
+		})
+	};
+
 	const renderMiniMedia = function(media){
 		const wrap = create("div","hohMiniMediaWrap");
-		if(media.bannerImage){
+		if(media.bannerImage && !useScripts.vvMiniMediaHideBanner){
 			const banner = create("div","hohMiniMediaBanner",false,wrap);
 			banner.style.backgroundImage = 'url("' + media.bannerImage.replace(/"/g,"%22") + '")'
 		}
 		const content = create("div","hohMiniMediaContent",false,wrap);
 		const left = create("div","hohMiniMediaLeft",false,content);
 		const mediaPath = "/" + String(media.type || "anime").toLowerCase() + "/" + media.id;
-		const poster = create("a","hohMiniMediaPoster",false,left);
-		poster.href = mediaPath;
-		if(media.coverImage && media.coverImage.large){
-			poster.style.backgroundImage = 'url("' + media.coverImage.large.replace(/"/g,"%22") + '")'
+		if(!useScripts.vvMiniMediaHideCover){
+			const poster = create("a","hohMiniMediaPoster",false,left);
+			poster.href = mediaPath;
+			if(media.coverImage && media.coverImage.large){
+				poster.style.backgroundImage = 'url("' + media.coverImage.large.replace(/"/g,"%22") + '")'
+			}
 		}
 
 		const metaRows = [];
@@ -199,7 +236,7 @@
 			desc.innerHTML = DOMPurify.sanitize(media.description)
 		}
 
-		if(media.tags && media.tags.length){
+		if(!useScripts.vvMiniMediaHideTags && media.tags && media.tags.length){
 			const visibleTags = media.tags.filter(t => t && !t.isMediaSpoiler && !t.isGeneralSpoiler).slice(0,6);
 			if(visibleTags.length){
 				const tagsRow = create("div","hohMiniMediaTags",false,right);
@@ -207,6 +244,16 @@
 					create("span","hohMiniMediaTag",t.name + " (" + t.rank + "%)",tagsRow)
 				})
 			}
+		}
+
+		if(!useScripts.vvMiniMediaHideRelations && media.relations && media.relations.edges){
+			addThumbRow(right,translate("$submenu_relations"),media.relations.edges,node => "/" + String(node.type || "ANIME").toLowerCase() + "/" + node.id)
+		}
+		if(!useScripts.vvMiniMediaHideCharacters && media.characters && media.characters.nodes){
+			addThumbRow(right,translate("$vv_characters"),media.characters.nodes,node => "/character/" + node.id)
+		}
+		if(!useScripts.vvMiniMediaHideStaff && media.staff && media.staff.nodes){
+			addThumbRow(right,translate("$vv_staff"),media.staff.nodes,node => "/staff/" + node.id)
 		}
 
 		return wrap
@@ -248,11 +295,14 @@
 				genres
 				studios{ edges{ isMain node{ id name } } }
 				tags{ name rank isMediaSpoiler isGeneralSpoiler }
+				relations{ edges{ relationType node{ id type title{ userPreferred } coverImage{ medium } } } }
+				characters(page: 1, perPage: 6){ nodes{ id name{ userPreferred } image{ medium } } }
+				staff(page: 1, perPage: 6){ nodes{ id name{ userPreferred } image{ medium } } }
 			}
 		}`;
 		const res = await anilistAPI(query, {
 			variables: {id: mediaId, type: mediaType},
-			cacheKey: "hohMiniMedia_" + mediaType + "_" + mediaId,
+			cacheKey: "hohMiniMedia2_" + mediaType + "_" + mediaId,
 			duration: 30 * 60 * 1000,
 			auth: true
 		});
@@ -291,16 +341,33 @@
 
 	const bindHoverTargets = function(){
 		if(useScripts.vvMiniProfile){
-			document.querySelectorAll('.activity-entry a.name:not([data-hoh-mini-user]), .markdown a[href^="/user/"]:not([data-hoh-mini-user])').forEach(el => {
+			const miniProfileSelectors = [".activity-entry a.name"];
+			if(useScripts.vvMiniProfileHoverTags){
+				miniProfileSelectors.push('.markdown a[href^="/user/"]')
+			}
+			document.querySelectorAll(miniProfileSelectors.map(s => s + ":not([data-hoh-mini-user])").join(", ")).forEach(el => {
 				el.dataset.hohMiniUser = "true";
 				miniProfilePopup.bindAnchor(el,onHoverUserAnchor,300)
 			})
 		}
 		if(useScripts.vvMiniMedia){
-			document.querySelectorAll('.activity-entry a.title:not([data-hoh-mini-media]), a.media-embed:not([data-hoh-mini-media]), .relations .media-preview-card a.title:not([data-hoh-mini-media])').forEach(el => {
-				el.dataset.hohMiniMedia = "true";
-				miniMediaPopup.bindAnchor(el,onHoverMediaAnchor,300)
-			})
+			const miniMediaSelectors = [];
+			if(useScripts.vvMiniMediaHoverActivityTitles){
+				miniMediaSelectors.push(".activity-entry a.title")
+			}
+			if(useScripts.vvMiniMediaHoverEmbeds){
+				miniMediaSelectors.push("a.media-embed")
+			}
+			if(useScripts.vvMiniMediaHoverRelations){
+				miniMediaSelectors.push(".relations .media-preview-card a.cover");
+				miniMediaSelectors.push(".relations .media-preview-card a.title")
+			}
+			if(miniMediaSelectors.length){
+				document.querySelectorAll(miniMediaSelectors.map(s => s + ":not([data-hoh-mini-media])").join(", ")).forEach(el => {
+					el.dataset.hohMiniMedia = "true";
+					miniMediaPopup.bindAnchor(el,onHoverMediaAnchor,300)
+				})
+			}
 		}
 		if(useScripts.vvImageLinkPreview){
 			document.querySelectorAll('.markdown a[href]:not([data-hoh-img-preview])').forEach(el => {
@@ -496,6 +563,26 @@
 	overflow-y: auto;
 	margin-bottom: 8px;
 }
+.hohMiniMediaSectionTitle{
+	font-size: 1.1rem;
+	font-weight: 700;
+	color: rgb(var(--color-text-lighter));
+	margin: 6px 0 4px 0;
+}
+.hohMiniMediaCardRow{
+	display: flex;
+	flex-wrap: wrap;
+	margin-bottom: 4px;
+}
+.hohMiniMediaCard{
+	display: block;
+	width: 46px;
+	height: 64px;
+	border-radius: 3px;
+	background-size: cover;
+	background-position: 50%;
+	margin: 0 5px 5px 0;
+}
 .hohImagePreviewPopup{
 	padding: 6px;
 }
@@ -510,11 +597,174 @@
 	});
 
 	exportModule({
+		id: "vvMiniProfileFavourites",
+		description: "$vvMiniProfileFavourites_description",
+		type: "number",
+		min: 1,
+		max: 25,
+		isDefault: 6,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileHoverTags",
+		description: "$vvMiniProfileHoverTags_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowBio",
+		description: "$vvMiniProfileShowBio_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowAnime",
+		description: "$vvMiniProfileShowAnime_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowManga",
+		description: "$vvMiniProfileShowManga_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowCharacters",
+		description: "$vvMiniProfileShowCharacters_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowStaff",
+		description: "$vvMiniProfileShowStaff_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
 		id: "vvMiniMedia",
 		description: "$vvMiniMedia_description",
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds","Media"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMediaHoverActivityTitles",
+		description: "$vvMiniMediaHoverActivityTitles_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Feeds","Media"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMediaHoverEmbeds",
+		description: "$vvMiniMediaHoverEmbeds_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Feeds","Media"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMediaHoverRelations",
+		description: "$vvMiniMediaHoverRelations_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Media"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMediaHideBanner",
+		description: "$vvMiniMediaHideBanner_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Media"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMediaHideCover",
+		description: "$vvMiniMediaHideCover_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Media"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMediaHideTags",
+		description: "$vvMiniMediaHideTags_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Media"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMediaHideRelations",
+		description: "$vvMiniMediaHideRelations_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Media"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMediaHideCharacters",
+		description: "$vvMiniMediaHideCharacters_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Media"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMediaHideStaff",
+		description: "$vvMiniMediaHideStaff_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Media"],
 		isNew: true,
 		visible: true
 	});

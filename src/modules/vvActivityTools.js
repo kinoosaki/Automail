@@ -211,7 +211,6 @@
 		if(!useScripts.vvTimestampTooltips){
 			return
 		}
-		const locale = (languageFiles[useScripts.partialLocalisationLanguage] && languageFiles[useScripts.partialLocalisationLanguage].info.locale) || undefined;
 		document.querySelectorAll(".activity-entry time[datetime][title]:not([data-hoh-ts-bound])").forEach(timeEl => {
 			timeEl.dataset.hohTsBound = "true";
 			const dt = timeEl.getAttribute("datetime");
@@ -219,7 +218,7 @@
 			if(!parsed || isNaN(parsed.getTime())){
 				return
 			}
-			const formatted = parsed.toLocaleString(locale);
+			const formatted = vvShared.time.format(parsed);
 			timeEl.removeAttribute("title");
 			vvShared.registerTooltip(timeEl,formatted,false)
 		})

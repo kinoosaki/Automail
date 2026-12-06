@@ -488,6 +488,25 @@ function exportModule(module){
 	if(module.css && useScripts[module.id]){
 		moreStyle.textContent += module.css
 	}
+	if(typeof module.dynamicCSS === "function" && useScripts[module.id]){
+		moreStyle.textContent += (module.dynamicCSS() || "")
+	}
 	modules.push(module)
+}
+
+//Rebuild CSS owned by exportModule definitions. initCSS() clears moreStyle,
+//so it calls this provider to restore styles for every enabled module.
+dynamicCSSProvider = function(){
+	modules.forEach(module => {
+		if(!module || !useScripts[module.id]){
+			return
+		}
+		if(module.css){
+			moreStyle.textContent += module.css
+		}
+		if(typeof module.dynamicCSS === "function"){
+			moreStyle.textContent += (module.dynamicCSS() || "")
+		}
+	})
 }
 //end "controller.js"

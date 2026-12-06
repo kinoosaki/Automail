@@ -387,6 +387,9 @@ if(useScripts.partialLocalisationLanguage === "Português" || useScripts.partial
 	text-transform: none;
 }`
 }
+if(typeof dynamicCSSProvider === "function"){
+	dynamicCSSProvider()
+}
 }initCSS();
 
 documentHead.appendChild(moreStyle);

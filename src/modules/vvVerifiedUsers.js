@@ -45,14 +45,14 @@
 	};
 
 	const sanitizeCssContentString = function(val){
-		return String(val || "✓").replace(/\\/g,"\\\\").replace(/"/g,"\\\"").replace(/\r|\n/g,"")
+		return String(val || "✔").replace(/\\/g,"\\\\").replace(/"/g,"\\\"").replace(/\r|\n/g,"")
 	};
 
 	const resolveDisplayColor = function(user){
 		if(user.colorOverride && /^#[0-9a-f]{3,6}$/i.test(user.colorOverride.trim())){
 			return user.colorOverride.trim()
 		}
-		if(user.color && (user.copyColorFromProfile !== false && useScripts.vvCopyProfileColor)){
+		if(user.color && (user.copyColorFromProfile === true || useScripts.vvCopyProfileColor)){
 			return "rgb(" + vvShared.color.normalizeProfileColor(user.color) + ")"
 		}
 		return "rgb(var(--color-blue))"
@@ -67,7 +67,7 @@
 			(document.head || document.documentElement).appendChild(styleEl)
 		}
 		const rules = [];
-		const defaultSign = sanitizeCssContentString(useScripts.vvVerifiedSign || "✓");
+		const defaultSign = sanitizeCssContentString(useScripts.vvVerifiedSign || "✔");
 		const borderWidth = sanitizeCssValue(useScripts.vvHighlightSize,"5px");
 
 		const hasUserSelector = function(containerSel,uname,suffix){
@@ -83,7 +83,7 @@
 			const color = resolveDisplayColor(user);
 			const sign = sanitizeCssContentString(user.sign || defaultSign);
 
-			if(useScripts.vvVerifiedUsernames){
+			if(useScripts.vvVerifiedUsernames && (useScripts.vvVerifiedSigns || user.enabledForUsername === true)){
 				rules.push(
 					'a.name[href*="/user/' + uname + '/" i]::after, ' +
 					'a.name[href$="/user/' + uname + '" i]::after{' +
@@ -92,7 +92,7 @@
 					'}'
 				)
 			}
-			if(useScripts.vvHighlightActivity){
+			if(useScripts.vvHighlightActivity || user.highlightEnabled === true){
 				rules.push(
 					hasUserSelector(".activity-entry > .wrap",uname,"") + "{" +
 					'margin-right:-' + borderWidth + ';' +
@@ -101,7 +101,7 @@
 					'}'
 				)
 			}
-			if(useScripts.vvHighlightReplies){
+			if(useScripts.vvHighlightReplies || user.highlightEnabledForReplies === true){
 				rules.push(
 					hasUserSelector(".reply",uname,"") + "{" +
 					'margin-right:-' + borderWidth + ';' +
@@ -110,10 +110,10 @@
 					'}'
 				)
 			}
-			if(useScripts.vvColorActivityLinks){
+			if(useScripts.vvColorActivityLinks || user.colorUserActivity === true){
 				rules.push(hasUserSelector(".activity-entry > .wrap",uname," a") + "{color:" + color + ";}")
 			}
-			if(useScripts.vvColorReplyLinks){
+			if(useScripts.vvColorReplyLinks || user.colorUserReplies === true){
 				rules.push(hasUserSelector(".reply",uname," a") + "{color:" + color + ";}")
 			}
 		});
@@ -157,7 +157,12 @@
 			color: vvShared.color.normalizeProfileColor(apiUser.options && apiUser.options.profileColor),
 			colorOverride: "",
 			sign: "",
-			copyColorFromProfile: true
+			copyColorFromProfile: false,
+			enabledForUsername: false,
+			highlightEnabled: false,
+			highlightEnabledForReplies: false,
+			colorUserActivity: false,
+			colorUserReplies: false
 		};
 		users.push(entry);
 		saveUsers();
@@ -174,16 +179,16 @@
 	};
 
 	const syncCurrentProfileColor = function(){
-		if(!useScripts.vvCopyProfileColor){
-			return
-		}
 		const match = location.pathname.match(/^\/user\/([^/]+)/);
 		if(!match){
 			return
 		}
 		const uname = decodeURIComponent(match[1]);
 		const entry = findUser(uname);
-		if(!entry || entry.copyColorFromProfile === false){
+		if(!entry){
+			return
+		}
+		if(!useScripts.vvCopyProfileColor && entry.copyColorFromProfile !== true){
 			return
 		}
 		const header = document.querySelector(".user .banner-content h1.name");
@@ -277,7 +282,12 @@
 									color: lu.color || vvShared.color.defaultColorRgb.blue,
 									colorOverride: lu.colorOverride || "",
 									sign: lu.sign || "",
-									copyColorFromProfile: lu.copyColorFromProfile !== false
+									copyColorFromProfile: lu.copyColorFromProfile !== false,
+									enabledForUsername: lu.enabledForUsername === true,
+									highlightEnabled: lu.highlightEnabled === true,
+									highlightEnabledForReplies: lu.highlightEnabledForReplies === true,
+									colorUserActivity: lu.colorUserActivity === true,
+									colorUserReplies: lu.colorUserReplies === true
 								});
 								added++
 							}
@@ -311,7 +321,7 @@
 				const signInput = create("input","hohVvSignInput",false,row);
 				signInput.type = "text";
 				signInput.value = user.sign || "";
-				signInput.placeholder = useScripts.vvVerifiedSign || "✓";
+				signInput.placeholder = useScripts.vvVerifiedSign || "✔";
 				signInput.title = translate("$vv_customSignTooltip");
 				signInput.onchange = function(){
 					user.sign = signInput.value;
@@ -346,7 +356,27 @@
 				removeBtn.onclick = function(){
 					unverifyUsername(user.username);
 					renderRows()
-				}
+				};
+
+				const flagRow = create("div","hohVvUserFlags",false,row);
+				const addFlag = function(key,label){
+					const wrap = create("label","hohVvFlag",false,flagRow);
+					const checkbox = create("input","hohVvFlagCheck",false,wrap);
+					checkbox.type = "checkbox";
+					checkbox.checked = Boolean(user[key]);
+					create("span",false,label,wrap);
+					checkbox.onchange = function(){
+						user[key] = checkbox.checked;
+						saveUsers();
+						refreshVerifiedStyles()
+					}
+				};
+				addFlag("enabledForUsername",translate("$vv_flagSign"));
+				addFlag("copyColorFromProfile",translate("$vv_flagCopyColor"));
+				addFlag("highlightEnabled",translate("$vv_flagHighlight"));
+				addFlag("highlightEnabledForReplies",translate("$vv_flagReplies"));
+				addFlag("colorUserActivity",translate("$vv_flagColorActivity"));
+				addFlag("colorUserReplies",translate("$vv_flagColorReplies"))
 			})
 		};
 
@@ -388,7 +418,7 @@
 				btn.type = "button";
 				btn.onclick = openManageUsersModal
 			}
-			if(input && (input.targetSetting === "vvVerifiedSign" || input.targetSetting === "vvHighlightSize" || input.targetSetting === "vvVerifiedUsernames" || input.targetSetting === "vvCopyProfileColor" || input.targetSetting === "vvHighlightActivity" || input.targetSetting === "vvHighlightReplies" || input.targetSetting === "vvColorActivityLinks" || input.targetSetting === "vvColorReplyLinks")){
+			if(input && (input.targetSetting === "vvVerifiedSign" || input.targetSetting === "vvVerifiedSigns" || input.targetSetting === "vvHighlightSize" || input.targetSetting === "vvVerifiedUsernames" || input.targetSetting === "vvCopyProfileColor" || input.targetSetting === "vvHighlightActivity" || input.targetSetting === "vvHighlightReplies" || input.targetSetting === "vvColorActivityLinks" || input.targetSetting === "vvColorReplyLinks")){
 				input.addEventListener("change",() => {
 					setTimeout(refreshVerifiedStyles,0)
 				})
@@ -439,6 +469,7 @@
 .hohVvUserRow{
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	padding: 6px 8px;
 	margin-bottom: 6px;
 	border-radius: 4px;
@@ -474,6 +505,23 @@
 	padding: 4px 8px !important;
 	font-size: 1.2rem !important;
 }
+.hohVvUserFlags{
+	flex: 1 0 100%;
+	display: flex;
+	flex-wrap: wrap;
+	margin-top: 4px;
+}
+.hohVvFlag{
+	display: inline-flex;
+	align-items: center;
+	margin: 2px 12px 2px 0;
+	font-size: 1.1rem;
+	color: rgb(var(--color-text-lighter));
+	cursor: pointer;
+}
+.hohVvFlagCheck{
+	margin-right: 4px;
+}
 `
 	});
 
@@ -481,7 +529,17 @@
 		id: "vvVerifiedSign",
 		description: "$vvVerifiedSign_description",
 		type: "text",
-		isDefault: "✓",
+		isDefault: "✔",
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvVerifiedSigns",
+		description: "$vvVerifiedSigns_description",
+		isDefault: true,
 		importance: 0,
 		categories: ["Profiles"],
 		isNew: true,

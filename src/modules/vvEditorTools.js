@@ -1,7 +1,8 @@
 ;(function(){
 	const HOST_CONFIG_KEY = "hohImageHostConfig";
 	const GIF_STORAGE_KEY = "hohGifKeyboard";
-	const LEGACY_GIF_KEY = "void-verified-gif-keyboard-config";
+	const LEGACY_GIF_KEY = "void-verified-gif-keyboard";
+	const LEGACY_GIF_KEY_ALT = "void-verified-gif-keyboard-config";
 	const DRAFTS_KEY = "hohMarkdownDrafts";
 	const HOTKEYS_KEY = "hohMarkdownHotkeys";
 
@@ -78,6 +79,25 @@
 		textarea.selectionEnd = cursorPos;
 		textarea.focus();
 		textarea.dispatchEvent(new Event("input",{bubbles: true}))
+	};
+
+	const IMAGE_URL_REGEX = /https?:\/\/[^\s<>"'()]+\.(?:png|jpe?g|gif|webp)(?:\?[^\s<>"'()]*)?/gi;
+
+	const wrapPastedImageLinks = function(text){
+		if(!text || !useScripts.vvWrapPastedImages){
+			return null
+		}
+		let changed = false;
+		const transformed = text.replace(IMAGE_URL_REGEX,(match,offset,whole) => {
+			const before = offset > 0 ? whole.charAt(offset - 1) : "";
+			const after = whole.charAt(offset + match.length);
+			if(before === "(" && after === ")"){
+				return match
+			}
+			changed = true;
+			return formatImageMarkdown(match)
+		});
+		return changed ? transformed : null
 	};
 
 	const fileToBase64 = function(file){
@@ -225,14 +245,15 @@
 		}
 	};
 
-	const uploadAndInsertFiles = async function(textarea,files){
-		if(!textarea || !files || !files.length){
+	const uploadAndInsertFiles = async function(target,files){
+		if(!target || !files || !files.length){
 			return
 		}
 		const urls = await Promise.all(files.map(uploadImageFile));
-		const md = urls.filter(Boolean).map(u => formatImageMarkdown(u)).join("\n\n");
+		const isSingleLineInput = target.tagName === "INPUT";
+		const md = urls.filter(Boolean).map(url => isSingleLineInput ? url : formatImageMarkdown(url)).join("\n\n");
 		if(md){
-			insertTextAtCursor(textarea,md)
+			insertTextAtCursor(target,md)
 		}
 	};
 
@@ -286,27 +307,51 @@
 		create("p",false,translate("$vv_catboxHint"),box,"font-size:1.2rem;color:rgb(var(--color-text-lighter));")
 	};
 
-	const bindPasteAndDrop = function(){
-		if(!useScripts.vvClipboardUpload){
-			return
+	const isTextEntryTarget = function(el){
+		if(!el || el.classList.contains("ace_text-input")){
+			return false
 		}
-		document.querySelectorAll('.markdown-editor + .input textarea, .activity-edit textarea, .reply-editor textarea').forEach(ta => {
-			if(ta.dataset.hohUploadBound){
+		if(el.tagName === "TEXTAREA"){
+			return true
+		}
+		if(el.tagName !== "INPUT"){
+			return false
+		}
+		const type = String(el.getAttribute("type") || "text").toLowerCase();
+		return ["text","search","url","email","tel"].includes(type)
+	};
+
+	const bindPasteAndDrop = function(){
+		document.querySelectorAll("textarea, input").forEach(ta => {
+			if(!isTextEntryTarget(ta) || ta.dataset.hohUploadBound){
+				return
+			}
+			if(ta.closest(".hohDisplayBox, .hohMarkdownTaskbar, .hohGifKeyboardPanel, .hohShortcutsList")){
 				return
 			}
 			ta.dataset.hohUploadBound = "true";
 			ta.addEventListener("paste",async event => {
-				if(!useScripts.vvClipboardUpload || !event.clipboardData || !event.clipboardData.items){
+				if(!event.clipboardData){
 					return
 				}
-				const files = Array.from(event.clipboardData.items)
-					.map(item => item.getAsFile ? item.getAsFile() : null)
-					.filter(file => file && file.type && file.type.indexOf("image/") === 0);
-				if(!files.length){
+				if(useScripts.vvClipboardUpload && event.clipboardData.items){
+					const files = Array.from(event.clipboardData.items)
+						.map(item => item.getAsFile ? item.getAsFile() : null)
+						.filter(file => file && file.type && file.type.indexOf("image/") === 0);
+					if(files.length){
+						event.preventDefault();
+						await uploadAndInsertFiles(ta,files);
+						return
+					}
+				}
+				if(ta.tagName === "INPUT"){
 					return
 				}
-				event.preventDefault();
-				await uploadAndInsertFiles(ta,files)
+				const wrapped = wrapPastedImageLinks(event.clipboardData.getData("text/plain"));
+				if(wrapped){
+					event.preventDefault();
+					insertTextAtCursor(ta,wrapped)
+				}
 			});
 			ta.addEventListener("dragover",event => {
 				if(useScripts.vvClipboardUpload && event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files")){
@@ -339,20 +384,20 @@
 			return {
 				gifs: Array.isArray(stored.gifs) ? stored.gifs : [],
 				images: Array.isArray(stored.images) ? stored.images : [],
-				size: stored.size || 240
+				size: stored.size || 260
 			}
 		}
-		const legacy = loadJson(LEGACY_GIF_KEY,null);
+		const legacy = loadJson(LEGACY_GIF_KEY,null) || loadJson(LEGACY_GIF_KEY_ALT,null);
 		if(legacy){
 			const migrated = {
 				gifs: Array.isArray(legacy.gifs) ? legacy.gifs : [],
 				images: Array.isArray(legacy.images) ? legacy.images : [],
-				size: legacy.gifSize || 240
+				size: legacy.gifSize || legacy.size || 260
 			};
 			saveJson(GIF_STORAGE_KEY,migrated);
 			return migrated
 		}
-		return {gifs: [], images: [], size: 240}
+		return {gifs: [], images: [], size: 260}
 	};
 
 	let gifState = loadGifState();
@@ -485,7 +530,7 @@
 			render()
 		};
 		sizeRange.oninput = function(){
-			gifState.size = parseInt(sizeRange.value,10) || 240;
+			gifState.size = parseInt(sizeRange.value,10) || 260;
 			saveGifState();
 			sizeLabel.textContent = translate("$vv_gifSizeLabel",gifState.size)
 		};
@@ -575,21 +620,52 @@
 	};
 
 	// --- Markdown Shortcuts ---
+	const YOUTUBE_REGEX = /^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|embed\/|v\/|.+\?v=)|youtu\.be\/)/i;
+	const WEBM_REGEX = /^(https?:\/\/.*\.(?:webm|mp4))/i;
+
 	const DEFAULT_HOTKEYS = [
-		{id: "bold", label: "$vv_shortcutBold", combo: "ctrl+b", type: "wrap", chars: "**"},
-		{id: "italic", label: "$vv_shortcutItalic", combo: "ctrl+i", type: "wrap", chars: "*"},
-		{id: "strike", label: "$vv_shortcutStrike", combo: "ctrl+shift+x", type: "wrap", chars: "~~"},
-		{id: "spoiler", label: "$vv_shortcutSpoiler", combo: "ctrl+shift+s", type: "wrap", chars: "~!"},
+		{id: "bold", label: "$vv_shortcutBold", combo: "ctrl+b", type: "wrap", chars: "__", specialRemove: "___"},
+		{id: "italic", label: "$vv_shortcutItalic", combo: "ctrl+i", type: "wrap", chars: "_", specialRemove: "___"},
+		{id: "strike", label: "$vv_shortcutStrike", combo: "alt+shift+5", type: "wrap", chars: "~~", specialRemove: "~~~~~"},
+		{id: "spoiler", label: "$vv_shortcutSpoiler", combo: "alt+s", type: "wrap", chars: ["~!", "!~"]},
+		{id: "center", label: "$vv_shortcutCenter", combo: "alt+shift+c", type: "wrap", chars: "~~~", specialRemove: "~~~~~"},
 		{id: "code", label: "$vv_shortcutCode", combo: "ctrl+shift+c", type: "wrap", chars: "`"},
-		{id: "center", label: "$vv_shortcutCenter", combo: "ctrl+shift+e", type: "wrap", chars: "~~~"},
-		{id: "quote", label: "$vv_shortcutQuote", combo: "ctrl+shift+q", type: "line", chars: "> "},
-		{id: "link", label: "$vv_shortcutLink", combo: "ctrl+k", type: "link"}
+		{id: "codeBlock", label: "$vv_shortcutCodeBlock", combo: "ctrl+alt+shift+c", type: "wrap", chars: ["<pre>", "</pre>"]},
+		{id: "quote", label: "$vv_shortcutQuote", combo: "alt+q", type: "lineStart", chars: ">"},
+		{id: "header", label: "$vv_shortcutHeader", combo: "alt+h", type: "lineStart", chars: "#", maxInstances: 5},
+		{id: "unorderedList", label: "$vv_shortcutUnorderedList", combo: "alt+b", type: "everyLineStart", chars: "-"},
+		{id: "orderedList", label: "$vv_shortcutOrderedList", combo: "alt+l", type: "everyLineStart", chars: "1."},
+		{id: "youtube", label: "$vv_shortcutYoutube", combo: "alt+y", type: "video", chars: ["youtube(", ")"], regex: YOUTUBE_REGEX},
+		{id: "webm", label: "$vv_shortcutWebm", combo: "alt+w", type: "video", chars: ["webm(", ")"], regex: WEBM_REGEX},
+		{id: "link", label: "$vv_shortcutLink", combo: "ctrl+k", type: "link"},
+		{id: "image", label: "$vv_shortcutImage", combo: "alt+i", type: "image"}
 	];
+
+	const MODIFIER_ORDER = ["ctrl","alt","shift","meta"];
+
+	const normalizeCombo = function(combo){
+		if(!combo){
+			return ""
+		}
+		const parts = String(combo).toLowerCase().split("+").filter(Boolean);
+		const modifiers = [];
+		const keys = [];
+		parts.forEach(part => {
+			if(MODIFIER_ORDER.includes(part)){
+				modifiers.push(part)
+			}
+			else{
+				keys.push(part)
+			}
+		});
+		modifiers.sort((a,b) => MODIFIER_ORDER.indexOf(a) - MODIFIER_ORDER.indexOf(b));
+		return modifiers.concat(keys).join("+")
+	};
 
 	const getHotkeys = function(){
 		const custom = loadJson(HOTKEYS_KEY,{});
 		return DEFAULT_HOTKEYS.map(item => Object.assign({},item,{
-			combo: (custom[item.id] || item.combo).toLowerCase()
+			combo: normalizeCombo(custom[item.id] || item.combo)
 		}))
 	};
 
@@ -604,59 +680,177 @@
 		if(ev.shiftKey){
 			parts.push("shift")
 		}
-		const key = String(ev.key || "").toLowerCase();
+		let key = String(ev.key || "").toLowerCase();
+		const digitMatch = String(ev.code || "").match(/^Digit(\d)$/);
+		if(digitMatch){
+			key = digitMatch[1]
+		}
 		if(key && key !== "control" && key !== "shift" && key !== "alt" && key !== "meta"){
 			parts.push(key)
 		}
-		return parts.join("+")
+		return normalizeCombo(parts.join("+"))
 	};
 
-	const applyMarkdownShortcut = function(ta,mapping){
+	const wrapSelection = function(ta,characters,specialRemove,isCancellable){
+		const start = ta.selectionStart || 0;
+		const end = ta.selectionEnd || 0;
+		const startCharacters = Array.isArray(characters) ? characters[0] : characters;
+		const endCharacters = Array.isArray(characters) ? characters[1] : characters;
+		let before = ta.value.slice(0,start);
+		const selected = ta.value.slice(start,end);
+		let after = ta.value.slice(end);
+
+		const isWrapped = before.endsWith(startCharacters) && after.startsWith(endCharacters);
+		const isSpecialWrapped = specialRemove && (before.endsWith(specialRemove) || after.startsWith(specialRemove));
+		if(isCancellable && (isWrapped || isSpecialWrapped)){
+			before = before.slice(0,before.length - startCharacters.length);
+			after = after.slice(endCharacters.length);
+			ta.value = before + selected + after;
+			ta.selectionStart = Math.max(0,start - startCharacters.length);
+			ta.selectionEnd = Math.max(0,end - startCharacters.length);
+			return
+		}
+		ta.value = before + startCharacters + selected + endCharacters + after;
+		ta.selectionStart = start + startCharacters.length;
+		ta.selectionEnd = end + startCharacters.length
+	};
+
+	const lineStart = function(ta,characters,maxInstances){
+		const limit = maxInstances || 1;
+		const start = ta.selectionStart || 0;
+		const end = ta.selectionEnd || 0;
+		const lineStartPos = ta.value.slice(0,start).lastIndexOf("\n") + 1;
+		const line = ta.value.slice(lineStartPos);
+		const startsWith = line.slice(0,characters.length) === characters;
+
+		if(limit === 1 && startsWith){
+			let removeLength = characters.length;
+			if(line.charAt(removeLength) === " "){
+				removeLength++
+			}
+			ta.value = ta.value.slice(0,lineStartPos) + line.slice(removeLength);
+			ta.selectionStart = Math.max(0,start - removeLength);
+			ta.selectionEnd = Math.max(0,end - removeLength);
+			return
+		}
+
+		let count = 0;
+		while(line.charAt(count) === characters.charAt(0) && count < limit){
+			count++
+		}
+		if(count >= limit){
+			return
+		}
+		const prefix = characters + (startsWith ? "" : " ");
+		ta.value = ta.value.slice(0,lineStartPos) + prefix + line;
+		ta.selectionStart = start + prefix.length;
+		ta.selectionEnd = end + prefix.length
+	};
+
+	const insertAtEveryLine = function(ta,characters){
+		const start = ta.selectionStart || 0;
+		const end = ta.selectionEnd || 0;
+		const firstLineStart = ta.value.slice(0,start).lastIndexOf("\n") + 1;
+		const before = ta.value.slice(0,firstLineStart);
+		const selection = ta.value.slice(firstLineStart,end);
+		const after = ta.value.slice(end);
+		const lines = (selection || "").split("\n");
+		const isRemoving = selection.startsWith(characters);
+		let difference = 0;
+		const transformed = lines.map(line => {
+			if(isRemoving && line.startsWith(characters)){
+				let removeLength = characters.length;
+				if(line.charAt(removeLength) === " "){
+					removeLength++
+				}
+				difference -= removeLength;
+				return line.slice(removeLength)
+			}
+			if(!isRemoving){
+				const prefix = characters + " ";
+				difference += prefix.length;
+				return prefix + line
+			}
+			return line
+		});
+		ta.value = before + transformed.join("\n") + after;
+		ta.selectionStart = start;
+		ta.selectionEnd = end + difference
+	};
+
+	const wrapVideoLink = function(ta,characters,regex){
 		const start = ta.selectionStart || 0;
 		const end = ta.selectionEnd || 0;
 		const selected = ta.value.slice(start,end);
+		if(!selected || !regex.test(selected)){
+			return
+		}
+		const open = characters[0];
+		const close = characters[1];
+		ta.value = ta.value.slice(0,start) + open + selected + close + ta.value.slice(end);
+		ta.selectionStart = start + open.length;
+		ta.selectionEnd = end + open.length
+	};
 
-		if(mapping.type === "wrap"){
-			const open = mapping.chars;
-			const close = open === "~!" ? "!~" : open;
-			const replacement = open + selected + close;
-			ta.value = ta.value.slice(0,start) + replacement + ta.value.slice(end);
-			if(selected){
-				ta.selectionStart = start;
-				ta.selectionEnd = start + replacement.length
-			}
-			else{
-				ta.selectionStart = start + open.length;
-				ta.selectionEnd = start + open.length
-			}
+	const wrapLink = function(ta){
+		const start = ta.selectionStart || 0;
+		const end = ta.selectionEnd || 0;
+		const selected = ta.value.slice(start,end);
+		if(/^https?:\/\/\S+$/i.test(selected.trim())){
+			ta.value = ta.value.slice(0,start) + "[](" + selected.trim() + ")" + ta.value.slice(end);
+			ta.selectionStart = start + 1;
+			ta.selectionEnd = start + 1
 		}
-		else if(mapping.type === "line"){
-			const lines = (selected || "").split("\n").map(l => mapping.chars + l).join("\n");
-			ta.value = ta.value.slice(0,start) + lines + ta.value.slice(end);
-			ta.selectionStart = start;
-			ta.selectionEnd = start + lines.length
+		else if(selected){
+			ta.value = ta.value.slice(0,start) + "[" + selected + "]()" + ta.value.slice(end);
+			ta.selectionStart = start + selected.length + 3;
+			ta.selectionEnd = ta.selectionStart
 		}
-		else if(mapping.type === "link"){
-			let replacement = "[](url)";
-			let selStart = start + 1;
-			let selEnd = start + 1;
-			if(/^https?:\/\/\S+$/i.test(selected.trim())){
-				replacement = "[](" + selected.trim() + ")";
-				selStart = start + 1;
-				selEnd = start + 1
-			}
-			else if(selected){
-				replacement = "[" + selected + "](url)";
-				selStart = start + selected.length + 3;
-				selEnd = selStart + 3
-			}
-			else{
-				selStart = start + 1;
-				selEnd = start + 1
-			}
-			ta.value = ta.value.slice(0,start) + replacement + ta.value.slice(end);
-			ta.selectionStart = selStart;
-			ta.selectionEnd = selEnd
+		else{
+			ta.value = ta.value.slice(0,start) + "[]()" + ta.value.slice(end);
+			ta.selectionStart = start + 1;
+			ta.selectionEnd = start + 1
+		}
+	};
+
+	const getPasteImageWidth = function(){
+		const cfg = getHostConfig();
+		const width = parseInt(cfg.imageWidth,10) || 420;
+		return cfg.usePercentage ? Math.min(width,100) + "%" : String(width)
+	};
+
+	const wrapImage = function(ta){
+		const start = ta.selectionStart || 0;
+		const end = ta.selectionEnd || 0;
+		const selected = ta.value.slice(start,end);
+		const open = "img" + getPasteImageWidth() + "(";
+		ta.value = ta.value.slice(0,start) + open + selected + ")" + ta.value.slice(end);
+		ta.selectionStart = start + open.length;
+		ta.selectionEnd = start + open.length + selected.length
+	};
+
+	const applyMarkdownShortcut = function(ta,mapping){
+		switch(mapping.type){
+			case "wrap":
+				wrapSelection(ta,mapping.chars,mapping.specialRemove,true);
+				break;
+			case "lineStart":
+				lineStart(ta,mapping.chars,mapping.maxInstances);
+				break;
+			case "everyLineStart":
+				insertAtEveryLine(ta,mapping.chars);
+				break;
+			case "video":
+				wrapVideoLink(ta,mapping.chars,mapping.regex);
+				break;
+			case "link":
+				wrapLink(ta);
+				break;
+			case "image":
+				wrapImage(ta);
+				break;
+			default:
+				return
 		}
 		ta.dispatchEvent(new Event("input",{bubbles: true}))
 	};
@@ -705,11 +899,11 @@
 		if(!document.body.dataset.hohShortcutsBound){
 			document.body.dataset.hohShortcutsBound = "true";
 			document.addEventListener("keydown",event => {
-				if(!useScripts.vvMarkdownShortcuts){
+				if(!useScripts.vvMarkdownShortcuts || event.isComposing || event.repeat){
 					return
 				}
 				const target = event.target;
-				if(!target || target.tagName !== "TEXTAREA"){
+				if(!target || target.tagName !== "TEXTAREA" || target.classList.contains("ace_text-input")){
 					return
 				}
 				const combo = eventToCombo(event);
@@ -785,7 +979,7 @@
 				return
 			}
 			drafts.unshift({
-				title: titleInp.value.trim() || new Date().toLocaleString(),
+				title: titleInp.value.trim() || vvShared.time.format(new Date()),
 				content: textarea.value
 			});
 			drafts = drafts.slice(0,50);
@@ -844,7 +1038,66 @@
 				const gearBtn = create("button",["button","hohButton","hohTaskbarBtn"],"⚙",bar);
 				gearBtn.type = "button";
 				gearBtn.title = translate("$vv_imageHostConfigTitle");
-				gearBtn.onclick = openImageHostConfigModal
+				gearBtn.onclick = openImageHostConfigModal;
+
+				const linkBtn = create("button",["button","hohButton","hohTaskbarBtn","hohTaskbarToggle"],"",bar);
+				linkBtn.type = "button";
+				linkBtn.title = translate("$vv_wrapLinkLabel");
+				linkBtn.appendChild(svgAssets2.link.cloneNode(true));
+				const refreshLinkBtn = function(){
+					linkBtn.classList.toggle("active",Boolean(getHostConfig().wrapWithLink))
+				};
+				refreshLinkBtn();
+				linkBtn.onclick = function(){
+					setHostConfig({wrapWithLink: !getHostConfig().wrapWithLink});
+					refreshLinkBtn()
+				};
+
+				const imageBtn = create("button",["button","hohButton","hohTaskbarBtn","hohTaskbarToggle"],"IMG",bar);
+				imageBtn.type = "button";
+				imageBtn.title = translate("$vvWrapPastedImages_description");
+				const refreshImageBtn = function(){
+					imageBtn.classList.toggle("active",Boolean(useScripts.vvWrapPastedImages))
+				};
+				refreshImageBtn();
+				imageBtn.onclick = function(){
+					useScripts.vvWrapPastedImages = !useScripts.vvWrapPastedImages;
+					useScripts.save();
+					refreshImageBtn()
+				};
+
+				const widthWrap = create("span","hohTaskbarWidth",false,bar);
+				const widthRange = create("input","hohTaskbarRange",false,widthWrap);
+				widthRange.type = "range";
+				widthRange.step = "10";
+				widthRange.min = "5";
+				const unitBtn = create("button",["button","hohButton","hohTaskbarBtn"],"px",widthWrap);
+				unitBtn.type = "button";
+				const syncWidthControls = function(){
+					const hostCfg = getHostConfig();
+					const width = parseInt(hostCfg.imageWidth,10) || 420;
+					widthRange.max = hostCfg.usePercentage ? "100" : "1000";
+					widthRange.value = String(hostCfg.usePercentage ? Math.min(width,100) : width);
+					unitBtn.textContent = hostCfg.usePercentage ? "%" : "px";
+					unitBtn.title = translate("$vv_usePercentageLabel")
+				};
+				syncWidthControls();
+				widthRange.oninput = function(){
+					setHostConfig({imageWidth: String(parseInt(widthRange.value,10) || 420)})
+				};
+				unitBtn.onclick = function(){
+					const hostCfg = getHostConfig();
+					if(hostCfg.usePercentage){
+						setHostConfig({usePercentage: false})
+					}
+					else{
+						setHostConfig({
+							usePercentage: true,
+							imageWidth: String(Math.min(parseInt(hostCfg.imageWidth,10) || 100,100))
+						})
+					}
+					syncWidthControls()
+				}
 			}
 
 			const draftsBtn = create("button",["button","hohButton","hohTaskbarBtn"],translate("$vv_draftsButton"),bar);
@@ -856,8 +1109,12 @@
 			const counter = create("span","hohTaskbarCounter",false,bar);
 			const updateCount = function(){
 				const val = textarea.value || "";
+				const limit = (textarea.closest(".reply-wrap") || textarea.closest(".reply-editor") || textarea.closest(".activity-reply")) ? 8000 : 10000;
 				const words = val.trim() ? val.trim().split(/\s+/).length : 0;
-				counter.textContent = val.length + " chars · " + words + " words"
+				const sentences = (val.match(/[^?!.][?!.]/g) || []).length;
+				const paragraphs = (val.match(/([^\r\n]+(\r?\n)?)+(?=(\r?\n){2,}|$)/g) || []).length;
+				counter.textContent = val.length + " / " + limit;
+				counter.title = "Characters: " + val.length + "\nWords: " + words + "\nSentences: " + sentences + "\nParagraphs: " + paragraphs
 			};
 			updateCount();
 			textarea.addEventListener("input",updateCount)
@@ -888,12 +1145,33 @@
 		})
 	};
 
+	const syncEditorToolbarColumns = function(editor){
+		if(!editor || !editor.children){
+			return
+		}
+		const columns = editor.children.length;
+		const hasExtraControls = editor.classList.contains("hohEditorExtraControls");
+		if(columns > 15){
+			if(!hasExtraControls){
+				editor.classList.add("hohEditorExtraControls")
+			}
+			if(editor.style.getPropertyValue("--hoh-editor-columns") !== String(columns)){
+				editor.style.setProperty("--hoh-editor-columns",String(columns))
+			}
+		}
+		else if(hasExtraControls){
+			editor.classList.remove("hohEditorExtraControls");
+			editor.style.removeProperty("--hoh-editor-columns")
+		}
+	};
+
 	const runEditorPasses = function(){
 		bindPasteAndDrop();
 		processGifKeyboards();
 		processGifLikeButtons();
 		bindShortcuts();
-		processTaskbars()
+		processTaskbars();
+		document.querySelectorAll(".markdown-editor").forEach(syncEditorToolbarColumns)
 	};
 
 	exportModule({
@@ -935,6 +1213,27 @@
 	margin-left: auto;
 	font-size: 1.1rem;
 	color: rgb(var(--color-text-lighter));
+}
+.hohTaskbarToggle{
+	background: rgb(var(--color-foreground)) !important;
+	color: rgb(var(--color-text-lighter)) !important;
+}
+.hohTaskbarToggle.active{
+	background: rgb(var(--color-blue)) !important;
+	color: rgb(var(--color-white)) !important;
+}
+.hohTaskbarToggle svg{
+	width: 13px;
+	height: 13px;
+}
+.hohTaskbarWidth{
+	display: inline-flex;
+	align-items: center;
+	margin-right: 6px;
+}
+.hohTaskbarRange{
+	width: 70px;
+	margin-right: 4px;
 }
 .hohGifKeyboardBtn,
 .hohShortcutBtn{
@@ -1152,6 +1451,16 @@
 		isDefault: true,
 		importance: 0,
 		categories: ["Feeds"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvWrapPastedImages",
+		description: "$vvWrapPastedImages_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Feeds","Forum"],
 		isNew: true,
 		visible: true
 	});

@@ -310,6 +310,42 @@ const vvShared = (function(){
 
 	const imageFormats = ["png","jpg","jpeg","gif","webp"];
 
+	const pad2 = function(value){
+		return String(value).padStart(2,"0")
+	};
+
+	const formatDateTime = function(value){
+		const d = value instanceof Date ? value : new Date(value);
+		if(!d || isNaN(d.getTime())){
+			return ""
+		}
+		const day = pad2(d.getDate());
+		const month = pad2(d.getMonth() + 1);
+		const year = d.getFullYear();
+		let formattedDate = "";
+		switch(useScripts.vvDateFormat){
+			case "mm/dd/yyyy":
+				formattedDate = month + "/" + day + "/" + year;
+				break;
+			case "yyyy-mm-dd":
+				formattedDate = year + "-" + month + "-" + day;
+				break;
+			case "dd.mm.yyyy":
+				formattedDate = day + "." + month + "." + year;
+				break;
+			default:
+				formattedDate = day + "/" + month + "/" + year
+		}
+		let hour = d.getHours();
+		let period = "";
+		if(useScripts.vvUse12Hour){
+			period = hour >= 12 ? " PM" : " AM";
+			hour = hour % 12 || 12
+		}
+		const formattedTime = pad2(hour) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()) + period;
+		return formattedDate + " " + formattedTime
+	};
+
 	return {
 		registerDomPass,
 		scheduleDomPasses,
@@ -322,6 +358,9 @@ const vvShared = (function(){
 			defaultColorRgb,
 			hexToRgb,
 			normalizeProfileColor
+		},
+		time: {
+			format: formatDateTime
 		},
 		imageFormats
 	}
@@ -393,4 +432,26 @@ exportModule({
 	border: 1px solid rgba(var(--color-blue), .3);
 }
 `
+});
+
+exportModule({
+	id: "vvDateFormat",
+	description: "$vvDateFormat_description",
+	type: "select",
+	values: ["dd/mm/yyyy","mm/dd/yyyy","yyyy-mm-dd","dd.mm.yyyy"],
+	isDefault: "dd/mm/yyyy",
+	importance: 0,
+	categories: ["Script"],
+	isNew: true,
+	visible: true
+});
+
+exportModule({
+	id: "vvUse12Hour",
+	description: "$vvUse12Hour_description",
+	isDefault: false,
+	importance: 0,
+	categories: ["Script"],
+	isNew: true,
+	visible: true
 });

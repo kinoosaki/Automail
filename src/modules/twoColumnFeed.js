@@ -17,11 +17,12 @@ exportModule({
 .home .activity-feed .activity-entry{
 	margin-bottom: 15px;
 }
-`
-})
-
-if(useScripts.twoColumnFeed && !useScripts.CSSverticalNav){
-	moreStyle.textContent += `
+`,
+	dynamicCSS: function(){
+		if(useScripts.CSSverticalNav){
+			return ""
+		}
+		return `
 .home{
 	margin-left: -15px;
 	margin-right: -15px;
@@ -69,4 +70,5 @@ if(useScripts.twoColumnFeed && !useScripts.CSSverticalNav){
 	}
 }
 `
-}
+	}
+})

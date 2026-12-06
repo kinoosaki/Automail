@@ -152,6 +152,14 @@ m4_include(css/notifications.css)
 .user-page-unscoped .markdown-editor{
 	width: 100%;
 }
+.markdown-editor.hohEditorExtraControls{
+	grid-template-columns: repeat(var(--hoh-editor-columns, 17), 1fr);
+}
+@media (max-width: 500px){
+	.markdown-editor.hohEditorExtraControls{
+		grid-template-columns: repeat(8, 1fr);
+	}
+}
 .markdown-editor > [title="Image"],
 .markdown-editor > [title="Youtube Video"],
 .markdown-editor > [title="WebM Video"]{
