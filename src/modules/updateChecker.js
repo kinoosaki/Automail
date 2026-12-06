@@ -3,7 +3,8 @@
 	const CACHE_KEY = "hohUpdateCheckCache";
 	const DISMISSED_KEY = "hohUpdateDismissed";
 	const LAST_VERSION_KEY = "hohLastSeenVersion";
-	const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+	const CHECK_INTERVAL_MS = 30 * 60 * 1000;
+	const POLL_INTERVAL_MS = 15 * 60 * 1000;
 	const ERROR_BACKOFF_MS = 30 * 60 * 1000;
 
 	let inFlightCheck = null;
@@ -266,12 +267,15 @@
 		notes.style.wordBreak = "break-word";
 		notes.style.fontFamily = "inherit";
 		const linkRow = create("p",false,false,box);
-		const install = getInstallTarget(release);
-		const installLink = create("a",["button","hohButton"],install.label,linkRow);
-		installLink.href = install.url;
-		installLink.target = "_blank";
-		installLink.rel = "noopener noreferrer";
-		const releaseLink = create("a",false,translate("$update_viewRelease"),linkRow,"margin-left:12px;color:rgb(var(--color-blue))");
+		const isNewer = compareVersions(release.version,scriptInfo.version) > 0;
+		if(isNewer){
+			const install = getInstallTarget(release);
+			const installLink = create("a",["button","hohButton"],install.label,linkRow);
+			installLink.href = install.url;
+			installLink.target = "_blank";
+			installLink.rel = "noopener noreferrer"
+		}
+		const releaseLink = create("a",false,translate("$update_viewRelease"),linkRow,(isNewer ? "margin-left:12px;" : "") + "color:rgb(var(--color-blue))");
 		releaseLink.href = release.htmlUrl;
 		releaseLink.target = "_blank";
 		releaseLink.rel = "noopener noreferrer"
@@ -283,22 +287,29 @@
 
 	const showUpdateBanner = function(release){
 		if(!release || !useScripts.updateChecker){
+			removeUpdateBanner();
 			return
 		}
 		if(compareVersions(release.version,scriptInfo.version) <= 0){
+			removeUpdateBanner();
 			return
 		}
 		if(localStorage.getItem(DISMISSED_KEY) === release.tagName){
 			return
 		}
-		if(document.querySelector(".hohUpdateBanner")){
-			return
+		const existingBanner = document.querySelector(".hohUpdateBanner");
+		if(existingBanner){
+			if(existingBanner.dataset.tag === release.tagName){
+				return
+			}
+			existingBanner.remove()
 		}
 		const host = document.body || document.documentElement;
 		if(!host){
 			return
 		}
 		const banner = create("div","hohUpdateBanner",false,host);
+		banner.dataset.tag = release.tagName;
 		const header = create("div","hohUpdateBannerHeader",false,banner);
 		create("strong","hohUpdateBannerTitle",translate("$update_available",release.tagName),header);
 		if(release.prerelease){
@@ -551,7 +562,7 @@
 	exportModule({
 		id: "updateShowChangelog",
 		description: "$updateShowChangelog_description",
-		isDefault: true,
+		isDefault: false,
 		importance: 0,
 		categories: ["Script"],
 		isNew: true,
@@ -611,18 +622,28 @@
 			})
 	};
 
+	const runBackgroundUpdateCheck = function(){
+		if(!useScripts.updateChecker){
+			return
+		}
+		checkForUpdates(false).then(result => {
+			if(result && !result.error){
+				showUpdateBanner(result.latestRelease)
+			}
+		})
+	};
+
 	if(!startupScheduled){
 		startupScheduled = true;
 		setTimeout(() => {
 			checkChangelogOnUpgrade();
-			if(!useScripts.updateChecker){
-				return
+			runBackgroundUpdateCheck()
+		},1500);
+		setInterval(runBackgroundUpdateCheck,POLL_INTERVAL_MS);
+		document.addEventListener("visibilitychange",() => {
+			if(document.visibilityState === "visible"){
+				runBackgroundUpdateCheck()
 			}
-			checkForUpdates(false).then(result => {
-				if(result && !result.error && result.latestRelease){
-					showUpdateBanner(result.latestRelease)
-				}
-			})
-		},1500)
+		})
 	}
 })();
