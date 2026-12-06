@@ -215,6 +215,23 @@ const vvShared = (function(){
 			}
 		};
 
+		const hideOnViewportChange = function(){
+			hideNow()
+		};
+		document.addEventListener("scroll",function(event){
+			if(el && event.target && event.target.nodeType && el.contains(event.target)){
+				return
+			}
+			hideNow()
+		},true);
+		window.addEventListener("resize",hideOnViewportChange);
+		window.addEventListener("blur",hideOnViewportChange);
+		document.addEventListener("visibilitychange",function(){
+			if(document.hidden){
+				hideNow()
+			}
+		});
+
 		const bindAnchor = function(anchor,onShow,delayMs){
 			if(!anchor || anchor.dataset.hohPopupBound){
 				return

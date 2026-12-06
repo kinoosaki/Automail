@@ -138,6 +138,10 @@
 		if(activeUserQuery !== username.toLowerCase()){
 			return
 		}
+		if(!anchor.isConnected){
+			miniProfilePopup.hideNow();
+			return
+		}
 		if(!res || res.errors || !res.data || !res.data.User){
 			miniProfilePopup.hideNow();
 			return
@@ -307,6 +311,10 @@
 			auth: true
 		});
 		if(activeMediaQuery !== reqKey){
+			return
+		}
+		if(!anchor.isConnected){
+			miniMediaPopup.hideNow();
 			return
 		}
 		if(!res || res.errors || !res.data || !res.data.Media){
