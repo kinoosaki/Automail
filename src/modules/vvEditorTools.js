@@ -1197,10 +1197,19 @@
 	padding: 3px 9px !important;
 	font-size: 1.2rem !important;
 }
+.hohMarkdownTaskbar .hohButton:not(.hohTaskbarToggle){
+	background: rgb(var(--color-foreground)) !important;
+	color: rgb(var(--color-text)) !important;
+	border: 1px solid rgba(var(--color-blue), .2);
+}
+.hohMarkdownTaskbar .hohButton:not(.hohTaskbarToggle):hover{
+	background: rgba(var(--color-blue), .12) !important;
+	color: rgb(var(--color-blue)) !important;
+}
 .hohTaskbarSelect{
 	background: rgb(var(--color-foreground));
 	color: rgb(var(--color-text));
-	border: none;
+	border: 1px solid rgba(var(--color-blue), .2);
 	border-radius: 3px;
 	padding: 3px 6px;
 	font-size: 1.2rem;
@@ -1214,10 +1223,12 @@
 .hohTaskbarToggle{
 	background: rgb(var(--color-foreground)) !important;
 	color: rgb(var(--color-text-lighter)) !important;
+	border: 1px solid rgba(var(--color-blue), .2);
 }
 .hohTaskbarToggle.active{
-	background: rgb(var(--color-blue)) !important;
-	color: rgb(var(--color-white)) !important;
+	background: rgba(var(--color-blue), .15) !important;
+	color: rgb(var(--color-blue)) !important;
+	border-color: rgba(var(--color-blue), .45);
 }
 .hohTaskbarToggle svg{
 	width: 13px;
@@ -1231,6 +1242,7 @@
 .hohTaskbarRange{
 	width: 70px;
 	margin-right: 4px;
+	accent-color: rgb(var(--color-text-lighter));
 }
 .hohDraftRow{
 	display: flex;
