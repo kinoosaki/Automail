@@ -334,39 +334,6 @@ function hashCode(string){//non-cryptographic hash
 	return hash
 }
 
-//piracy links begone
-setInterval(function(){
-	document.querySelectorAll(`a[rel="noopener noreferrer"]`).forEach(link => {
-		if(!link || !link.href){
-			return
-		}
-		if(link.dataset.hohAllowPiracy === "true" || link.classList.contains("hohNyaaBtn")){
-			//Explicitly allowed external links (e.g. the Nyaa Linker button)
-			return
-		}
-		let linker;
-		try{
-			linker = (new URL(link.href)).host;
-		}
-		catch(e){
-			console.log("invalid URL:", link.href);
-			return
-		}
-		if(linker && linker.split(".").length >= 2){
-			linker = linker.split(".")[linker.split(".").length - 2];
-			if(
-				m4_include(data/badDomains.json).includes(hashCode(linker))
-			){
-				link.href = "https://anilist.co/forum/thread/14";
-				link.innerText = translate("$piracy_message")
-			}
-		}
-	})
-	document.querySelectorAll(".sense-wrap").forEach(link => {
-		link.style.display = "none"
-	})
-},2000);
-
 const svgns = "http://www.w3.org/2000/svg";
 const svgShape = function(shape,target,attributes,children,content){
 	shape = shape || "g";

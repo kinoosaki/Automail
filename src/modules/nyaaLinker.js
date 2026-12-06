@@ -191,11 +191,7 @@
 			button = create("a",BUTTON_CLASS,false,cover);
 			button.target = "_blank";
 			button.rel = "noopener noreferrer";
-			button.dataset.hohAllowPiracy = "true";
 			button.dataset.mediaKey = mediaKey
-		}
-		if(button.dataset.hohAllowPiracy !== "true"){
-			button.dataset.hohAllowPiracy = "true"
 		}
 		const label = translate(isSpicy ? "$nyaaLinker_searchSukebei" : "$nyaaLinker_searchNyaa");
 		if(button.textContent !== label){
