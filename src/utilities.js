@@ -340,6 +340,9 @@ setInterval(function(){
 		if(!link || !link.href){
 			return
 		}
+		if(link.dataset.hohAllowPiracy === "true" || link.classList.contains("hohNyaaBtn")){
+			return
+		}
 		let linker;
 		try{
 			linker = (new URL(link.href)).host;
