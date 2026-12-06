@@ -211,11 +211,16 @@
 		}
 		inFlightCheck = fetchReleases()
 			.then(releases => {
+				const normalizedList = Array.isArray(releases)
+					? releases.filter(rel => rel && !rel.draft).map(normalizeRelease).filter(Boolean)
+					: [];
+				const currentRelease = normalizedList.find(r => compareVersions(r.version,scriptInfo.version) === 0) || null;
 				const latestRelease = pickLatestMatchingRelease(releases,includePrerelease);
 				const payload = {
 					checkedAt: NOW(),
 					includePrerelease,
 					latestRelease,
+					currentRelease,
 					error: false
 				};
 				writeCache(payload);
@@ -226,6 +231,7 @@
 					checkedAt: NOW(),
 					includePrerelease,
 					latestRelease: null,
+					currentRelease: null,
 					error: true
 				};
 				writeCache(payload);
@@ -366,15 +372,77 @@
 		checkBtn.type = "button";
 		const statusSpan = create("span","hohUpdateSettingsStatus",false,controls);
 
+		const openNotesForRelease = function(preferredRelease,triggerBtn){
+			if(preferredRelease && compareVersions(preferredRelease.version,scriptInfo.version) === 0){
+				showReleaseNotesModal(preferredRelease);
+				return
+			}
+			if(triggerBtn){
+				triggerBtn.disabled = true
+			}
+			fetchReleases()
+				.then(releases => {
+					const normalizedList = Array.isArray(releases)
+						? releases.filter(rel => rel && !rel.draft).map(normalizeRelease).filter(Boolean)
+						: [];
+					const match = normalizedList.find(r => compareVersions(r.version,scriptInfo.version) === 0)
+						|| preferredRelease
+						|| pickLatestMatchingRelease(releases,Boolean(useScripts.updateIncludePrerelease));
+					if(match){
+						showReleaseNotesModal(match)
+					}
+					else{
+						showReleaseNotesModal({
+							tagName: "v" + scriptInfo.version,
+							name: "Automail v" + scriptInfo.version,
+							version: scriptInfo.version,
+							prerelease: String(scriptInfo.version).indexOf("-") !== -1,
+							body: scriptInfo.repo + "/releases",
+							htmlUrl: scriptInfo.repo + "/releases"
+						})
+					}
+				})
+				.catch(() => {
+					if(preferredRelease){
+						showReleaseNotesModal(preferredRelease)
+					}
+					else{
+						showReleaseNotesModal({
+							tagName: "v" + scriptInfo.version,
+							name: "Automail v" + scriptInfo.version,
+							version: scriptInfo.version,
+							prerelease: String(scriptInfo.version).indexOf("-") !== -1,
+							body: translate("$update_error") + "\n" + scriptInfo.repo + "/releases",
+							htmlUrl: scriptInfo.repo + "/releases"
+						})
+					}
+				})
+				.finally(() => {
+					if(triggerBtn){
+						triggerBtn.disabled = false
+					}
+				})
+		};
+
+		const addNotesButton = function(preferredRelease){
+			const notesBtn = create("button",["button","hohButton","hohUpdateInlineBtn"],translate("$update_releaseNotes"),statusSpan);
+			notesBtn.type = "button";
+			notesBtn.onclick = function(){
+				openNotesForRelease(preferredRelease,notesBtn)
+			}
+		};
+
 		const renderSettingsResult = function(result){
 			statusSpan.textContent = "";
 			if(!result || result.error){
 				create("span","hohUpdateErrorText",translate("$update_error"),statusSpan);
+				addNotesButton(null);
 				return
 			}
 			const rel = result.latestRelease;
 			if(!rel || compareVersions(rel.version,scriptInfo.version) <= 0){
 				create("span","hohUpdateUpToDateText",translate("$update_upToDate","v" + scriptInfo.version),statusSpan);
+				addNotesButton(result.currentRelease || rel);
 				return
 			}
 			create("span","hohUpdateAvailText",translate("$update_available",rel.tagName),statusSpan);
@@ -426,6 +494,9 @@
 		}
 		else if(useScripts.updateChecker){
 			runCheck(false)
+		}
+		else{
+			addNotesButton(cached && cached.currentRelease)
 		}
 	};
 

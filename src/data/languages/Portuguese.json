@@ -300,8 +300,6 @@
 "$recs_forYou": "Para Ti",
 "$download_banner_tooltip": "Guardar capa",
 "$recs_description": "Cada par é um que gostas + não viste\nMelhor primeiro",
-"$module_unicodifier_description": "Fazer emojis funcionarem no anilist",
-"$module_unicodifier_extendedDescription": "Anilist não maneja bem uns carateres Unicode, gerando posts confusos. Este módulo converte-os a 'HTML entity escape codes', que o sítio aceita (eles mesmos o podem fazer facilmente se quiserem)\nIdeia original do grão GoBusto: https://files.kiniro.uk/unicodifier.html",
 "$rewatch_suffix_1": "[reviu]",
 "$rewatch_suffix_M": "[reviu {0}]",
 "$reread_suffix_1": "[releu]",

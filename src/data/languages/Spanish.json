@@ -290,8 +290,6 @@
 "$recs_forYou": "Para ti",
 "$download_banner_tooltip": "Descargar banner",
 "$recs_description": "Cada par, es uno que te gusta + uno que no has empezado\nLa mejor combinación se muestra primero primero",
-"$module_unicodifier_description": "Convertir los emojis para que funcionen en anilist",
-"$module_unicodifier_extendedDescription": "Anilist no maneja correctamente algunos caracteres Unicode, dando lugar a mensajes confusos. Este módulo los convierte en código HTML, que el sitio puede manejar\nIdea original del gran GoBusto: https://files.kiniro.uk/unicodifier.html",
 "$rewatch_suffix_1": "[repetir]",
 "$rewatch_suffix_M": "[repetir {0}]",
 "$reread_suffix_1": "[repetir]",

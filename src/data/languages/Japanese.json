@@ -152,8 +152,6 @@
 "$ALbuttonReload_description": "「AL」ボタンでトップページのフィードを再読み込みする",
 "$piracy_message": "これは悪いリンクです、現在処分です （通報ボタンをクリックして、このいたずらなユーザーをモデレーターで呼び出します）",
 "$recs_description": "各ペアは、自分の好きなもの＋始めていないもの\nベストマッチを先にする",
-"$module_unicodifier_description": "絵文字をAnilistで使えるように変換する",
-"$module_unicodifier_extendedDescription": "Anilistは一部のUnicode文字を正しく扱えないため、投稿が切り捨てられることがあります。このモジュールはそれらをHTMLエンティティエスケープコードに変換し、サイトが扱えるようにします。（やろうと思えば簡単に自分でできます）\n創意は偉大なGoBustoによるものです: https://files.kiniro.uk/unicodifier.html",
 "$query_autorecs_info": "貴方の評価、他の人の評価、レコメンデーションデータベースを基にしたトップピックです。ベストマッチが上位に表示されます。",
 "$mobileFriendly_description": "モバイルフレンドリーモード。モバイルで正常に動作しない一部のモジュールを無効化し、その他のモジュールを調整します。",
 "$compare_hoh": "代替の比較を表示する",

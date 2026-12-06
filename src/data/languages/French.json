@@ -417,8 +417,6 @@
         "$milestones_totalVolumes": "Nombre de volumes",
         "$missing_N/A_data": "-",
         "$mobileFriendly_description": "Version mobile: désactive certains modules causant des problèmes et en ajuste d'autres",
-        "$module_unicodifier_description": "Convertir les émojis afin d'en assurer l'affichage'",
-        "$module_unicodifier_extendedDescription": "Certains caractères Unicode ne sont pas correctement traités par Anilist. Ce module les converti en HTML afin d'éviter les erreurs et disparitions.\nIdée du grand GoBusto: https://files.kiniro.uk/unicodifier.html",
         "$moreImports_description": "Ajouter des options d'import et export de listes",
         "$myThreads_description": "Ajouter un lien \"mes sujets\" dans le forum",
         "$myThreads_link": "Mes sujets",

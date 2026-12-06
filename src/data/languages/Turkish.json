@@ -301,8 +301,6 @@
 "$recs_forYou": "Sizin İçin",
 "$download_banner_tooltip": "Banner'i indir",
 "$recs_description": "Each pair is one you like + one you haven't started\nBest match first",
-"$module_unicodifier_description": "Emojileri çevir ki AniList'de çalışsın",
-"$module_unicodifier_extendedDescription": "Anilist doesn't handle some Unicode characters correctly, leading to truncated posts. This module coverts them to HTML entity escape codes instead, which the site can handle (they can easily do this themselves if they want to)\nOriginal idea by the great GoBusto: https://files.kiniro.uk/unicodifier.html",
 "$rewatch_suffix_1": "[rewatch]",
 "$rewatch_suffix_M": "[rewatch {0}]",
 "$reread_suffix_1": "[reread]",
