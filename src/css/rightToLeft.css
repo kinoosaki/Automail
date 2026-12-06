@@ -37,6 +37,29 @@
 	margin-right: auto;
 	margin-left: inherit!important;
 }
+#app .user .banner-content .hohProfileFollow{
+	margin-right: 12px;
+	margin-left: 0;
+}
+#app .user .banner-content .name-wrapper + .hohProfileFollow{
+	margin-right: auto;
+	margin-left: 0;
+}
+#app .user .banner-content .hohProfileFollow .hohFollowItem + .hohFollowItem{
+	margin-right: 12px;
+	margin-left: 0;
+}
+#app .user .banner-content .hohProfileFollow .hohFollowNumber{
+	margin-right: 0;
+	margin-left: 4px;
+}
+@media (max-width: 1040px){
+	#app .user .banner-content .hohProfileFollow{
+		right: auto;
+		left: 0;
+		margin: 0;
+	}
+}
 #hohListPreview .info-left .content {
     border-radius: 3px 0 0 3px;
     left: auto !important;

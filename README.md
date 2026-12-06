@@ -1,5 +1,5 @@
-# Automail
-Extra parts for anilist.co
+# Automail (Kinosaki Fork — AI Assisted)
+Kinosaki's AI-assisted fork of [hohMiyazawa/Automail](https://github.com/hohMiyazawa/Automail) — extra parts for anilist.co.
 
 When installed, a list of options in https://anilist.co/settings/apps can be used to configure the behaviour of the website
 
@@ -12,8 +12,8 @@ Automail primarily deals with:
 
 ## Available releases
 
-As a userscript: https://greasyfork.org/en/scripts/370473-automail ([How to use userscripts](https://greasyfork.org/en/help/installing-user-scripts))  
-As a Firefox addon: https://github.com/hohMiyazawa/Automail/releases
+Repository: https://github.com/kinoosaki/Automail  
+Releases (userscript & Firefox addon): https://github.com/kinoosaki/Automail/releases
 
 ## Build from source
 
@@ -22,8 +22,7 @@ Requires make, m4 and basic shell utilities
 
 Will build the userscript and a Firefox addon in src/build/
 
-If you have an archived version of this repo, updated code can be found at
-https://github.com/hohMiyazawa/Automail
+Source code: https://github.com/kinoosaki/Automail
 
 ## Copyright
 

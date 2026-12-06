@@ -57,9 +57,11 @@ exportModule({
 		let sVersion = create("p",false,false,scriptStats);
 		create("span",false,translate("$settings_version"),sVersion);
 		create("span","hohStatValue",scriptInfo.version,sVersion);
-		let sHome = create("p",false,translate("$settings_homepage"),scriptStats);
-		let sHomeLink = create("a","external",scriptInfo.link,sHome);
-		sHomeLink.href = scriptInfo.link;
+		if(scriptInfo.link && scriptInfo.link !== scriptInfo.repo){
+			let sHome = create("p",false,translate("$settings_homepage"),scriptStats);
+			let sHomeLink = create("a","external",scriptInfo.link,sHome);
+			sHomeLink.href = scriptInfo.link;
+		}
 		let sHome2 = create("p",false,translate("$settings_repository"),scriptStats);
 		let sHomeLink2 = create("a","external",scriptInfo.repo,sHome2);
 		sHomeLink2.href = scriptInfo.repo;

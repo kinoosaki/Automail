@@ -1,32 +1,33 @@
 m4_divert(-1)m4_dnl
 m4_changequote(<m4<,>m4>)
-m4_define(AUTOMAIL_VERSION,10.6.4)
+m4_define(AUTOMAIL_VERSION,1.0)
 m4_divert(0)m4_dnl
 // ==UserScript==
-// @name         Automail
-// @namespace    http://tampermonkey.net/
+// @name         Automail (Kinosaki Fork - AI Assisted)
+// @namespace    https://github.com/kinoosaki/Automail
 // @version      AUTOMAIL_VERSION
-// @description  Extra parts for Anilist.co
-// @description:nn-NO Ekstradelar for Anilist.co
-// @author       hoh
+// @description  Kinosaki's AI-assisted fork of Automail - Extra parts for Anilist.co
+// @author       Kinosaki (fork of hoh's Automail, AI-assisted)
+// @homepageURL  https://github.com/kinoosaki/Automail
+// @supportURL   https://github.com/kinoosaki/Automail/issues
 // @match        https://anilist.co/*
 // @grant        GM_xmlhttpRequest
 // @license      GPL-3.0-or-later
 // ==/UserScript==
-// SPDX-FileCopyrightText: 2019-2023 hoh and the Automail contributors
+// SPDX-FileCopyrightText: 2019-2026 hoh, Kinosaki, and the Automail contributors
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 (function(){
 "use strict";
 const scriptInfo = {
 	"version" : "AUTOMAIL_VERSION",
-	"name" : "Automail",
-	"link" : "https://greasyfork.org/en/scripts/370473-automail",
-	"repo" : "https://github.com/hohMiyazawa/Automail",
-	"firefox" : "https://github.com/hohMiyazawa/Automail/releases",
+	"name" : "Automail (Kinosaki Fork - AI Assisted)",
+	"link" : "https://github.com/kinoosaki/Automail",
+	"repo" : "https://github.com/kinoosaki/Automail",
+	"firefox" : "https://github.com/kinoosaki/Automail/releases",
 	"chrome" : "NO KNOWN BUILDS",
-	"author" : "hoh",
-	"authorLink" : "https://anilist.co/user/hoh/",
+	"author" : "Kinosaki (AI-assisted fork of hoh's Automail)",
+	"authorLink" : "https://github.com/kinoosaki",
 	"license" : "GPL-3.0-or-later"
 };
 /*

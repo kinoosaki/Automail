@@ -1,13 +1,13 @@
 {
 	"manifest_version": 2,
-	"name": "Automail",
-	"version": "10.4.6",
+	"name": "Automail (Kinosaki Fork - AI Assisted)",
+	"version": "1.0",
 
-	"description": "Extra parts for Anilist.co",
+	"description": "Kinosaki's AI-assisted fork of Automail - Extra parts for Anilist.co",
 
-	"author": "hoh",
+	"author": "Kinosaki (fork of hoh's Automail, AI-assisted)",
 
-	"homepage_url": "https://github.com/hohMiyazawa/Automail",
+	"homepage_url": "https://github.com/kinoosaki/Automail",
 
 	"icons": {
 		"2": "icons/automail-2.png",
