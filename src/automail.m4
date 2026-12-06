@@ -1,6 +1,6 @@
 m4_divert(-1)m4_dnl
 m4_changequote(<m4<,>m4>)
-m4_define(AUTOMAIL_VERSION,1.1)
+m4_define(AUTOMAIL_VERSION,1.2-dev)
 m4_divert(0)m4_dnl
 // ==UserScript==
 // @name         Automail (Kinosaki Fork - AI Assisted)
@@ -10,8 +10,11 @@ m4_divert(0)m4_dnl
 // @author       Kinosaki (fork of hoh's Automail, AI-assisted)
 // @homepageURL  https://github.com/kinoosaki/Automail
 // @supportURL   https://github.com/kinoosaki/Automail/issues
+// @updateURL    https://github.com/kinoosaki/Automail/releases/latest/download/automail.user.js
+// @downloadURL  https://github.com/kinoosaki/Automail/releases/latest/download/automail.user.js
 // @match        https://anilist.co/*
 // @grant        GM_xmlhttpRequest
+// @connect      api.github.com
 // @license      GPL-3.0-or-later
 // ==/UserScript==
 // SPDX-FileCopyrightText: 2019-2026 hoh, Kinosaki, and the Automail contributors
