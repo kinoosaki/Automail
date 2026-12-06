@@ -13,7 +13,11 @@
 		let romaji = "";
 		let english = "";
 		let genres = "";
-		document.querySelectorAll(".sidebar .type").forEach(labelEl => {
+		let labelEls = document.querySelectorAll(".sidebar .type");
+		if(!labelEls.length){
+			labelEls = document.querySelectorAll(".type")
+		}
+		labelEls.forEach(labelEl => {
 			const label = labelEl.textContent.trim();
 			const valueEl = labelEl.nextElementSibling || (labelEl.parentNode ? labelEl.parentNode.children[1] : null);
 			if(!valueEl){
@@ -227,7 +231,7 @@
 		if(observer){
 			return
 		}
-		const root = document.getElementById("app") || document.body;
+		const root = document.body;
 		if(!root){
 			setTimeout(startObserver,200);
 			return

@@ -341,6 +341,7 @@ setInterval(function(){
 			return
 		}
 		if(link.dataset.hohAllowPiracy === "true" || link.classList.contains("hohNyaaBtn")){
+			//Explicitly allowed external links (e.g. the Nyaa Linker button)
 			return
 		}
 		let linker;
