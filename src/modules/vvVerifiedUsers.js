@@ -195,43 +195,56 @@
 			return
 		}
 		const computedColor = getComputedStyle(header).getPropertyValue("--color-blue").trim();
-		if(computedColor && computedColor !== entry.color){
-			entry.color = vvShared.color.normalizeProfileColor(computedColor);
+		const normalizedColor = computedColor ? vvShared.color.normalizeProfileColor(computedColor) : "";
+		if(normalizedColor && normalizedColor !== entry.color){
+			entry.color = normalizedColor;
 			saveUsers();
 			refreshVerifiedStyles()
 		}
 	};
 
-	const injectProfileVerifyDropdown = function(){
+	const getCurrentProfileUsername = function(){
 		const match = location.pathname.match(/^\/user\/([^/]+)/);
-		if(!match){
+		return match ? decodeURIComponent(match[1]) : ""
+	};
+
+	const injectProfileVerifyDropdown = function(){
+		const username = getCurrentProfileUsername();
+		if(!username){
 			return
 		}
-		const username = decodeURIComponent(match[1]);
-		if(whoAmI && username.toLowerCase() === whoAmI.toLowerCase()){
-			// Still allow verifying self if desired via settings modal, or dropdown too
-		}
-		const dropdownList = document.querySelector(".banner-content .dropdown ul:not([data-hoh-verify-bound])");
+		const dropdownList = document.querySelector(".banner-content .dropdown ul");
 		if(!dropdownList){
 			return
 		}
-		dropdownList.dataset.hohVerifyBound = "true";
-		const item = create("li","el-dropdown-menu__item",false,dropdownList);
-		const updateLabel = function(){
-			item.textContent = findUser(username)
+		const existingItem = dropdownList.querySelector(".hohVerifyDropdownItem");
+		if(existingItem){
+			existingItem.textContent = findUser(username)
+				? translate("$vv_unverifyUser")
+				: translate("$vv_verifyUser");
+			return
+		}
+		const item = create("li",["el-dropdown-menu__item","hohVerifyDropdownItem"],false,dropdownList);
+		const updateLabel = function(targetName){
+			const activeName = targetName || getCurrentProfileUsername();
+			item.textContent = activeName && findUser(activeName)
 				? translate("$vv_unverifyUser")
 				: translate("$vv_verifyUser")
 		};
-		updateLabel();
+		updateLabel(username);
 		item.addEventListener("click",async () => {
-			if(findUser(username)){
-				unverifyUsername(username);
-				vvShared.toast.info(translate("$vv_verifiedRemoved",username))
+			const currentUser = getCurrentProfileUsername();
+			if(!currentUser){
+				return
+			}
+			if(findUser(currentUser)){
+				unverifyUsername(currentUser);
+				vvShared.toast.info(translate("$vv_verifiedRemoved",currentUser))
 			}
 			else{
-				await verifyUsername(username)
+				await verifyUsername(currentUser)
 			}
-			updateLabel()
+			updateLabel(currentUser)
 		})
 	};
 

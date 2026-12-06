@@ -290,6 +290,10 @@ const vvShared = (function(){
 		if(/^\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}$/.test(lower)){
 			return lower
 		}
+		const rgbMatch = lower.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,[\d.\s]+)?\)$/);
+		if(rgbMatch){
+			return rgbMatch[1] + ", " + rgbMatch[2] + ", " + rgbMatch[3]
+		}
 		return hexToRgb(lower) || defaultColorRgb.blue
 	};
 

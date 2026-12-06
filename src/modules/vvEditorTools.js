@@ -5,6 +5,15 @@
 	const DRAFTS_KEY = "hohMarkdownDrafts";
 	const HOTKEYS_KEY = "hohMarkdownHotkeys";
 
+	const parseJsonSafe = function(text){
+		try{
+			return JSON.parse(text || "{}")
+		}
+		catch(e){
+			return null
+		}
+	};
+
 	const loadJson = function(key,fallback){
 		try{
 			const raw = localStorage.getItem(key);
@@ -149,18 +158,18 @@
 				headers,
 				data: body
 			});
-			const parsed = JSON.parse(res.responseText || "{}");
+			const parsed = parseJsonSafe(res.responseText);
 			if(parsed && parsed.data && parsed.data.url){
 				return parsed.data.url
 			}
-			throw new Error("ImgBB upload failed")
+			throw new Error((parsed && parsed.error && parsed.error.message) || ("ImgBB HTTP " + res.status))
 		}
 		const res = await fetch(endpoint,{method: "POST", headers, body});
-		const parsed = await res.json();
+		const parsed = parseJsonSafe(await res.text());
 		if(parsed && parsed.data && parsed.data.url){
 			return parsed.data.url
 		}
-		throw new Error("ImgBB upload failed")
+		throw new Error((parsed && parsed.error && parsed.error.message) || ("ImgBB HTTP " + res.status))
 	};
 
 	const uploadToImgur = async function(file,cfg){
@@ -179,18 +188,18 @@
 				headers,
 				data: form
 			});
-			const parsed = JSON.parse(res.responseText || "{}");
+			const parsed = parseJsonSafe(res.responseText);
 			if(parsed && parsed.data && parsed.data.link){
 				return parsed.data.link
 			}
-			throw new Error("Imgur upload failed")
+			throw new Error((parsed && parsed.data && parsed.data.error) || ("Imgur HTTP " + res.status))
 		}
 		const res = await fetch("https://api.imgur.com/3/image",{method: "POST", headers, body: form});
-		const parsed = await res.json();
+		const parsed = parseJsonSafe(await res.text());
 		if(parsed && parsed.data && parsed.data.link){
 			return parsed.data.link
 		}
-		throw new Error("Imgur upload failed")
+		throw new Error((parsed && parsed.data && parsed.data.error) || ("Imgur HTTP " + res.status))
 	};
 
 	const uploadImageFile = async function(file){
@@ -529,7 +538,7 @@
 		if(!useScripts.vvGifKeyboard || !useScripts.vvGifLikeButtons){
 			return
 		}
-		document.querySelectorAll(":is(.activity-markdown, .reply-markdown) .markdown img:not([data-hoh-gif-like])").forEach(img => {
+		document.querySelectorAll(".activity-markdown .markdown img:not([data-hoh-gif-like]), .reply-markdown .markdown img:not([data-hoh-gif-like])").forEach(img => {
 			const src = img.getAttribute("src") || "";
 			if(!/^https?:\/\//.test(src)){
 				return
@@ -651,7 +660,7 @@
 
 	const openShortcutsModal = function(){
 		const box = createDisplayBox("min-width:380px;max-width:520px;",translate("$vv_shortcutsTitle"));
-		const custom = loadJson(HOTKEYS_KEY,{});
+		let custom = loadJson(HOTKEYS_KEY,{});
 		const list = create("div","hohShortcutsList",false,box);
 
 		const render = function(){
@@ -680,7 +689,8 @@
 		const resetBtn = create("button",["button","hohButton"],translate("$button_reset"),box);
 		resetBtn.type = "button";
 		resetBtn.onclick = function(){
-			saveJson(HOTKEYS_KEY,{});
+			custom = {};
+			saveJson(HOTKEYS_KEY,custom);
 			render()
 		}
 	};
@@ -775,7 +785,8 @@
 				title: titleInp.value.trim() || new Date().toLocaleString(),
 				content: textarea.value
 			});
-			saveJson(DRAFTS_KEY,drafts.slice(0,50));
+			drafts = drafts.slice(0,50);
+			saveJson(DRAFTS_KEY,drafts);
 			titleInp.value = "";
 			render();
 			vvShared.toast.success(translate("$vv_draftSaved"))
@@ -788,7 +799,7 @@
 		if(!useScripts.vvMarkdownTaskbar){
 			return
 		}
-		document.querySelectorAll(".activity-edit .input.el-textarea").forEach(container => {
+		document.querySelectorAll(".activity-edit .input.el-textarea, .markdown-editor + .input.el-textarea").forEach(container => {
 			if(container.querySelector(".hohMarkdownTaskbar")){
 				return
 			}

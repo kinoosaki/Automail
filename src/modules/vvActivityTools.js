@@ -182,10 +182,13 @@
 		const rawId = params.get("hoh-reply-id") || params.get("void-reply-id");
 		const replyId = rawId ? parseInt(rawId,10) : 0;
 		if(!replyId){
+			clearInterval(scrollPollTimer);
+			scrollPollTimer = null;
 			lastScrolledKey = "";
 			return
 		}
-		const key = location.pathname + ":" + replyId;
+		const targetPath = location.pathname;
+		const key = targetPath + ":" + replyId;
 		if(lastScrolledKey === key){
 			return
 		}
@@ -194,7 +197,7 @@
 		let attempts = 0;
 		scrollPollTimer = setInterval(() => {
 			attempts++;
-			if(scrollToReplyId(replyId) || attempts >= 80){
+			if(location.pathname !== targetPath || scrollToReplyId(replyId) || attempts >= 80){
 				clearInterval(scrollPollTimer);
 				scrollPollTimer = null
 			}

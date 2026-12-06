@@ -272,14 +272,14 @@
 			return
 		}
 		const href = anchor.getAttribute("href");
-		if(!href){
+		if(!href || !/^https?:\/\//i.test(href)){
 			return
 		}
 		activeImageHref = href;
 		const img = document.createElement("img");
 		img.className = "hohImagePreviewImg";
 		img.onload = function(){
-			if(activeImageHref !== href){
+			if(activeImageHref !== href || !anchor.isConnected || !anchor.matches(":hover")){
 				return
 			}
 			imagePreviewPopup.setContent(img);
@@ -293,13 +293,13 @@
 		if(useScripts.vvMiniProfile){
 			document.querySelectorAll('.activity-entry a.name:not([data-hoh-mini-user]), .markdown a[href^="/user/"]:not([data-hoh-mini-user])').forEach(el => {
 				el.dataset.hohMiniUser = "true";
-				vvShared.bindAnchor(el,onHoverUserAnchor,300)
+				miniProfilePopup.bindAnchor(el,onHoverUserAnchor,300)
 			})
 		}
 		if(useScripts.vvMiniMedia){
 			document.querySelectorAll('.activity-entry a.title:not([data-hoh-mini-media]), a.media-embed:not([data-hoh-mini-media]), .relations .media-preview-card a.title:not([data-hoh-mini-media])').forEach(el => {
 				el.dataset.hohMiniMedia = "true";
-				vvShared.bindAnchor(el,onHoverMediaAnchor,300)
+				miniMediaPopup.bindAnchor(el,onHoverMediaAnchor,300)
 			})
 		}
 		if(useScripts.vvImageLinkPreview){
@@ -308,9 +308,9 @@
 					return
 				}
 				const href = el.getAttribute("href") || "";
-				if(/\.(png|jpe?g|gif|webp)(\?.*)?$/i.test(href)){
+				if(/^https?:\/\//i.test(href) && /\.(png|jpe?g|gif|webp)(\?.*)?$/i.test(href)){
 					el.dataset.hohImgPreview = "true";
-					vvShared.bindAnchor(el,onHoverImageLink,200)
+					imagePreviewPopup.bindAnchor(el,onHoverImageLink,200)
 				}
 			})
 		}
