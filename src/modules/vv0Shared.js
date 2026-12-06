@@ -407,30 +407,6 @@ exportModule({
 .hohToast-error{
 	border-left-color: rgb(var(--color-red));
 }
-.hohHoverPopup{
-	position: absolute;
-	z-index: 9600;
-	background: rgb(var(--color-foreground));
-	color: rgb(var(--color-text));
-	border-radius: 5px;
-	box-shadow: 0 4px 20px rgba(var(--color-shadow), .4);
-	transition: opacity .15s ease, visibility .15s ease;
-	opacity: 1;
-	visibility: visible;
-}
-.hohHoverPopup.hohHoverPopupHidden{
-	opacity: 0;
-	visibility: hidden;
-	pointer-events: none;
-}
-.hohStaticTooltip{
-	padding: 6px 10px;
-	font-size: 1.2rem;
-	font-weight: 600;
-	max-width: 280px;
-	word-break: break-word;
-	border: 1px solid rgba(var(--color-blue), .3);
-}
 `
 });
 

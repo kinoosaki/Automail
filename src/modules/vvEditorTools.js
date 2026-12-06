@@ -1183,9 +1183,6 @@
 		isNew: true,
 		visible: true,
 		css: `
-.hohDragTarget{
-	outline: 2px dashed rgb(var(--color-blue)) !important;
-}
 .hohMarkdownTaskbar{
 	display: flex;
 	align-items: center;
@@ -1235,7 +1232,44 @@
 	width: 70px;
 	margin-right: 4px;
 }
-.hohGifKeyboardBtn,
+.hohDraftRow{
+	display: flex;
+	align-items: center;
+	padding: 6px 8px;
+	margin-bottom: 6px;
+	border-radius: 4px;
+	background: rgba(var(--color-background), .6);
+}
+.hohDraftInfo{
+	flex: 1 1 auto;
+	margin-right: 10px;
+}
+.hohDraftSaveRow{
+	display: flex;
+	align-items: center;
+	margin-bottom: 10px;
+}
+.hohDraftSaveRow input{
+	flex: 1 1 auto;
+	margin-right: 8px;
+}
+.hohDraftPreview{
+	font-size: 1.1rem;
+	color: rgb(var(--color-text-lighter));
+	margin-top: 2px;
+}
+`
+	});
+
+	exportModule({
+		id: "vvMarkdownShortcuts",
+		description: "$vvMarkdownShortcuts_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Feeds","Forum"],
+		isNew: true,
+		visible: true,
+		css: `
 .hohShortcutBtn{
 	cursor: pointer;
 	display: inline-flex;
@@ -1246,9 +1280,55 @@
 	font-weight: 700;
 	color: rgb(var(--color-text-lighter));
 }
-.hohGifKeyboardBtn:hover,
-.hohGifKeyboardBtn.active,
 .hohShortcutBtn:hover{
+	color: rgb(var(--color-blue));
+}
+.hohShortcutRow{
+	display: flex;
+	align-items: center;
+	padding: 6px 8px;
+	margin-bottom: 6px;
+	border-radius: 4px;
+	background: rgba(var(--color-background), .6);
+}
+.hohShortcutLabel{
+	flex: 1 1 auto;
+	margin-right: 10px;
+}
+.hohShortcutInput{
+	width: 130px;
+	text-align: center;
+	background: rgb(var(--color-foreground));
+	color: rgb(var(--color-text));
+	border: none;
+	border-radius: 3px;
+	padding: 4px 6px;
+	cursor: pointer;
+}
+`
+	});
+
+	exportModule({
+		id: "vvGifKeyboard",
+		description: "$vvGifKeyboard_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Feeds","Forum"],
+		isNew: true,
+		visible: true,
+		css: `
+.hohGifKeyboardBtn{
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 6px;
+	font-size: 1.2rem;
+	font-weight: 700;
+	color: rgb(var(--color-text-lighter));
+}
+.hohGifKeyboardBtn:hover,
+.hohGifKeyboardBtn.active{
 	color: rgb(var(--color-blue));
 }
 .hohGifKeyboardPanel{
@@ -1369,80 +1449,7 @@
 .hohGifLikeBtn.is-saved{
 	color: rgb(var(--color-red));
 }
-.hohVvHostConfigBtn{
-	margin: 0 0 0 10px !important;
-	padding: 3px 10px !important;
-	font-size: 1.2rem !important;
-}
-.hohVvHostRow{
-	display: flex;
-	align-items: center;
-	margin-bottom: 10px;
-}
-.hohVvHostLabel{
-	width: 170px;
-	flex-shrink: 0;
-	font-size: 1.3rem;
-}
-.hohShortcutRow,
-.hohDraftRow{
-	display: flex;
-	align-items: center;
-	padding: 6px 8px;
-	margin-bottom: 6px;
-	border-radius: 4px;
-	background: rgba(var(--color-background), .6);
-}
-.hohShortcutLabel,
-.hohDraftInfo{
-	flex: 1 1 auto;
-	margin-right: 10px;
-}
-.hohShortcutInput{
-	width: 130px;
-	text-align: center;
-	background: rgb(var(--color-foreground));
-	color: rgb(var(--color-text));
-	border: none;
-	border-radius: 3px;
-	padding: 4px 6px;
-	cursor: pointer;
-}
-.hohDraftSaveRow{
-	display: flex;
-	align-items: center;
-	margin-bottom: 10px;
-}
-.hohDraftSaveRow input{
-	flex: 1 1 auto;
-	margin-right: 8px;
-}
-.hohDraftPreview{
-	font-size: 1.1rem;
-	color: rgb(var(--color-text-lighter));
-	margin-top: 2px;
-}
 `
-	});
-
-	exportModule({
-		id: "vvMarkdownShortcuts",
-		description: "$vvMarkdownShortcuts_description",
-		isDefault: true,
-		importance: 0,
-		categories: ["Feeds","Forum"],
-		isNew: true,
-		visible: true
-	});
-
-	exportModule({
-		id: "vvGifKeyboard",
-		description: "$vvGifKeyboard_description",
-		isDefault: true,
-		importance: 0,
-		categories: ["Feeds","Forum"],
-		isNew: true,
-		visible: true
 	});
 
 	exportModule({
@@ -1474,6 +1481,26 @@
 		categories: ["Feeds","Forum"],
 		isNew: true,
 		visible: true,
+		css: `
+.hohDragTarget{
+	outline: 2px dashed rgb(var(--color-blue)) !important;
+}
+.hohVvHostConfigBtn{
+	margin: 0 0 0 10px !important;
+	padding: 3px 10px !important;
+	font-size: 1.2rem !important;
+}
+.hohVvHostRow{
+	display: flex;
+	align-items: center;
+	margin-bottom: 10px;
+}
+.hohVvHostLabel{
+	width: 170px;
+	flex-shrink: 0;
+	font-size: 1.3rem;
+}
+`,
 		urlMatch: function(url){
 			return url === "https://anilist.co/settings/apps"
 		},

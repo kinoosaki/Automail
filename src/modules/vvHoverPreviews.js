@@ -392,11 +392,6 @@
 		isNew: true,
 		visible: true,
 		css: `
-.hohMiniLoading{
-	padding: 12px 16px;
-	font-size: 1.3rem;
-	color: rgb(var(--color-text-lighter));
-}
 .hohMiniProfilePopup{
 	width: 340px;
 	overflow: hidden;
@@ -479,6 +474,91 @@
 	background-position: 50%;
 	margin: 0 5px 5px 0;
 }
+`
+	});
+
+	exportModule({
+		id: "vvMiniProfileFavourites",
+		description: "$vvMiniProfileFavourites_description",
+		type: "number",
+		min: 1,
+		max: 25,
+		isDefault: 6,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileHoverTags",
+		description: "$vvMiniProfileHoverTags_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowBio",
+		description: "$vvMiniProfileShowBio_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowAnime",
+		description: "$vvMiniProfileShowAnime_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowManga",
+		description: "$vvMiniProfileShowManga_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowCharacters",
+		description: "$vvMiniProfileShowCharacters_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniProfileShowStaff",
+		description: "$vvMiniProfileShowStaff_description",
+		isDefault: false,
+		importance: 0,
+		categories: ["Profiles"],
+		isNew: true,
+		visible: true
+	});
+
+	exportModule({
+		id: "vvMiniMedia",
+		description: "$vvMiniMedia_description",
+		isDefault: true,
+		importance: 0,
+		categories: ["Feeds","Media"],
+		isNew: true,
+		visible: true,
+		css: `
 .hohMiniMediaPopup{
 	width: 540px;
 	max-width: 92vw;
@@ -583,100 +663,7 @@
 	background-position: 50%;
 	margin: 0 5px 5px 0;
 }
-.hohImagePreviewPopup{
-	padding: 6px;
-}
-.hohImagePreviewImg{
-	display: block;
-	max-width: 420px;
-	max-height: 340px;
-	border-radius: 4px;
-	object-fit: contain;
-}
 `
-	});
-
-	exportModule({
-		id: "vvMiniProfileFavourites",
-		description: "$vvMiniProfileFavourites_description",
-		type: "number",
-		min: 1,
-		max: 25,
-		isDefault: 6,
-		importance: 0,
-		categories: ["Profiles"],
-		isNew: true,
-		visible: true
-	});
-
-	exportModule({
-		id: "vvMiniProfileHoverTags",
-		description: "$vvMiniProfileHoverTags_description",
-		isDefault: true,
-		importance: 0,
-		categories: ["Profiles"],
-		isNew: true,
-		visible: true
-	});
-
-	exportModule({
-		id: "vvMiniProfileShowBio",
-		description: "$vvMiniProfileShowBio_description",
-		isDefault: true,
-		importance: 0,
-		categories: ["Profiles"],
-		isNew: true,
-		visible: true
-	});
-
-	exportModule({
-		id: "vvMiniProfileShowAnime",
-		description: "$vvMiniProfileShowAnime_description",
-		isDefault: true,
-		importance: 0,
-		categories: ["Profiles"],
-		isNew: true,
-		visible: true
-	});
-
-	exportModule({
-		id: "vvMiniProfileShowManga",
-		description: "$vvMiniProfileShowManga_description",
-		isDefault: true,
-		importance: 0,
-		categories: ["Profiles"],
-		isNew: true,
-		visible: true
-	});
-
-	exportModule({
-		id: "vvMiniProfileShowCharacters",
-		description: "$vvMiniProfileShowCharacters_description",
-		isDefault: false,
-		importance: 0,
-		categories: ["Profiles"],
-		isNew: true,
-		visible: true
-	});
-
-	exportModule({
-		id: "vvMiniProfileShowStaff",
-		description: "$vvMiniProfileShowStaff_description",
-		isDefault: false,
-		importance: 0,
-		categories: ["Profiles"],
-		isNew: true,
-		visible: true
-	});
-
-	exportModule({
-		id: "vvMiniMedia",
-		description: "$vvMiniMedia_description",
-		isDefault: true,
-		importance: 0,
-		categories: ["Feeds","Media"],
-		isNew: true,
-		visible: true
 	});
 
 	exportModule({
@@ -776,7 +763,19 @@
 		importance: 0,
 		categories: ["Feeds","Forum"],
 		isNew: true,
-		visible: true
+		visible: true,
+		css: `
+.hohImagePreviewPopup{
+	padding: 6px;
+}
+.hohImagePreviewImg{
+	display: block;
+	max-width: 420px;
+	max-height: 340px;
+	border-radius: 4px;
+	object-fit: contain;
+}
+`
 	});
 
 	vvShared.registerDomPass(bindHoverTargets)

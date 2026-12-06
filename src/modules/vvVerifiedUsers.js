@@ -500,11 +500,6 @@
 	margin-right: 8px;
 	cursor: pointer;
 }
-.hohVvMiniBtn{
-	margin: 0 0 0 6px !important;
-	padding: 4px 8px !important;
-	font-size: 1.2rem !important;
-}
 .hohVvUserFlags{
 	flex: 1 0 100%;
 	display: flex;

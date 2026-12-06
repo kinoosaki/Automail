@@ -412,35 +412,6 @@
 .reply[data-hoh-collapsed="true"] .header{
 	opacity: .65;
 }
-.hohReplyDirectLink{
-	display: inline-flex;
-	align-items: center;
-	margin-right: 10px;
-	color: rgb(var(--color-text-lighter));
-	opacity: .65;
-	transition: opacity .15s ease, color .15s ease;
-}
-.reply:hover .hohReplyDirectLink,
-.hohReplyDirectLink:hover{
-	opacity: 1;
-	color: rgb(var(--color-blue));
-}
-.hohReplyHighlightPulse{
-	box-shadow: 0 0 0 2px rgba(var(--color-blue), .7);
-	transition: box-shadow .4s ease;
-}
-.hohQuoteClickable{
-	cursor: pointer;
-}
-.hohReplyToPopup{
-	padding: 4px 8px;
-	font-size: 1.2rem;
-}
-.hohReplyToBtn{
-	margin: 0 !important;
-	padding: 4px 10px !important;
-	font-size: 1.2rem !important;
-}
 `
 	});
 
@@ -461,7 +432,21 @@
 		importance: 0,
 		categories: ["Feeds"],
 		isNew: true,
-		visible: true
+		visible: true,
+		css: `
+.hohQuoteClickable{
+	cursor: pointer;
+}
+.hohReplyToPopup{
+	padding: 4px 8px;
+	font-size: 1.2rem;
+}
+.hohReplyToBtn{
+	margin: 0 !important;
+	padding: 4px 10px !important;
+	font-size: 1.2rem !important;
+}
+`
 	});
 
 	exportModule({
@@ -471,7 +456,22 @@
 		importance: 0,
 		categories: ["Feeds"],
 		isNew: true,
-		visible: true
+		visible: true,
+		css: `
+.hohReplyDirectLink{
+	display: inline-flex;
+	align-items: center;
+	margin-right: 10px;
+	color: rgb(var(--color-text-lighter));
+	opacity: .65;
+	transition: opacity .15s ease, color .15s ease;
+}
+.reply:hover .hohReplyDirectLink,
+.hohReplyDirectLink:hover{
+	opacity: 1;
+	color: rgb(var(--color-blue));
+}
+`
 	});
 
 	exportModule({
