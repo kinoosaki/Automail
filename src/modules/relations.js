@@ -89,7 +89,9 @@ exportModule({
 			myFollowing: null,
 			myFollowers: null,
 			promises: {},
+			partial: {},
 			progress: {},
+			rateLimitWait: {},
 			errors: {},
 			activeTab: null,
 			searchQuery: "",
@@ -364,19 +366,96 @@ exportModule({
 		let renderStatusOnly;
 		let activateTab;
 
+		const MAX_RATE_LIMIT_RETRIES = 6;
+
+		const getRetryDelayMs = function(attempt){
+			if(typeof apiResetLimit !== "undefined" && apiResetLimit){
+				const msUntilReset = Math.ceil(apiResetLimit * 1000 - NOW());
+				if(msUntilReset > 0){
+					return msUntilReset + 1500
+				}
+			}
+			const fallbackSeconds = [20,40,60,60,60,60];
+			return fallbackSeconds[Math.min(attempt,fallbackSeconds.length - 1)] * 1000
+		};
+
+		const waitForRateLimit = function(datasetKey,delayMs,runToken){
+			return new Promise(resolve => {
+				let settled = false;
+				const retryAt = NOW() + delayMs;
+				let timerId = null;
+				let tickId = null;
+
+				const finish = function(manual){
+					if(settled){
+						return
+					}
+					settled = true;
+					clearTimeout(timerId);
+					clearInterval(tickId);
+					if(state.rateLimitWait[datasetKey] && state.rateLimitWait[datasetKey].runToken === runToken){
+						delete state.rateLimitWait[datasetKey]
+					}
+					if(manual){
+						apiResetLimit = undefined
+					}
+					renderStatusOnly();
+					resolve({aborted: !isActiveSession() || runToken !== state.runToken})
+				};
+
+				state.rateLimitWait[datasetKey] = {
+					retryAt,
+					runToken,
+					retryNow: function(){
+						finish(true)
+					},
+					cancel: function(){
+						if(settled){
+							return
+						}
+						settled = true;
+						clearTimeout(timerId);
+						clearInterval(tickId);
+						if(state.rateLimitWait[datasetKey] && state.rateLimitWait[datasetKey].runToken === runToken){
+							delete state.rateLimitWait[datasetKey]
+						}
+						resolve({aborted: true})
+					}
+				};
+
+				tickId = setInterval(() => {
+					if(!isActiveSession() || runToken !== state.runToken){
+						state.rateLimitWait[datasetKey].cancel();
+						return
+					}
+					renderStatusOnly()
+				},1000);
+
+				timerId = setTimeout(() => {
+					finish(false)
+				},delayMs);
+
+				renderStatusOnly()
+			})
+		};
+
 		const fetchFollowList = function(kind,userId,datasetKey,runToken){
-			const map = new Map();
+			if(!state.partial[datasetKey]){
+				state.partial[datasetKey] = {map: new Map(), nextPage: 1, total: null}
+			}
+			const partial = state.partial[datasetKey];
+			const map = partial.map;
 			const includeAuthFields = Boolean(useScripts.accessToken);
 			const userFields = includeAuthFields
 				? "id name avatar{large} isFollowing isFollower"
 				: "id name avatar{large}";
-			let total = null;
+			let retryAttempt = 0;
 
 			const fetchBatch = async function(page){
 				if(!isActiveSession() || runToken !== state.runToken){
 					return {aborted: true, map}
 				}
-				const query = `query($id: Int!, $p1: Int!, $p2: Int!){
+				const query = `query($id: Int!, $p1: Int!, $p2: Int!, $p3: Int!){
 					p1: Page(page: $p1, perPage: 50){
 						pageInfo{ total hasNextPage }
 						${kind}(userId: $id){
@@ -389,9 +468,15 @@ exportModule({
 							${userFields}
 						}
 					}
+					p3: Page(page: $p3, perPage: 50){
+						pageInfo{ hasNextPage }
+						${kind}(userId: $id){
+							${userFields}
+						}
+					}
 				}`;
 				const res = await anilistAPI(query, {
-					variables: {id: userId, p1: page, p2: page + 1},
+					variables: {id: userId, p1: page, p2: page + 1, p3: page + 2},
 					auth: true
 				});
 				if(!isActiveSession() || runToken !== state.runToken){
@@ -399,7 +484,20 @@ exportModule({
 				}
 				if(!res || res.errors || !res.data || !res.data.p1){
 					const errObj = res && res.errors && res.errors[0];
-					const isRateLimit = Boolean(res && res.errors && res.errors.some(err => err.status === 429));
+					const isRateLimit = Boolean(
+						res
+						&& res.errors
+						&& res.errors.some(err => err.status === 429 || err.status === null)
+					);
+					if(isRateLimit && retryAttempt < MAX_RATE_LIMIT_RETRIES){
+						const delayMs = getRetryDelayMs(retryAttempt);
+						retryAttempt++;
+						const waitResult = await waitForRateLimit(datasetKey,delayMs,runToken);
+						if(waitResult.aborted){
+							return {aborted: true, map}
+						}
+						return fetchBatch(page)
+					}
 					return {
 						aborted: false,
 						error: isRateLimit
@@ -408,33 +506,39 @@ exportModule({
 						map
 					}
 				}
+				retryAttempt = 0;
 				const p1 = res.data.p1;
 				const p2 = res.data.p2;
+				const p3 = res.data.p3;
 				if(p1.pageInfo && typeof p1.pageInfo.total === "number"){
-					total = p1.pageInfo.total
+					partial.total = p1.pageInfo.total
 				}
 				const items1 = p1[kind] || [];
 				const items2 = (p2 && p2[kind]) || [];
-				items1.concat(items2).forEach(u => {
+				const items3 = (p3 && p3[kind]) || [];
+				items1.concat(items2,items3).forEach(u => {
 					if(u && u.id){
 						map.set(u.id,u)
 					}
 				});
-				state.progress[datasetKey] = {loaded: map.size, total};
+				partial.nextPage = page + 3;
+				state.progress[datasetKey] = {loaded: map.size, total: partial.total};
 				renderStatusOnly();
 
 				const p1HasNext = Boolean(p1.pageInfo && p1.pageInfo.hasNextPage);
 				const p2HasNext = Boolean(p2 && p2.pageInfo && p2.pageInfo.hasNextPage);
-				if(!p1HasNext || !p2HasNext || items2.length === 0){
+				const p3HasNext = Boolean(p3 && p3.pageInfo && p3.pageInfo.hasNextPage);
+				if(!p1HasNext || !p2HasNext || !p3HasNext || items3.length === 0){
+					delete state.partial[datasetKey];
 					return {aborted: false, error: null, map}
 				}
 				await new Promise(resolve => {
-					setTimeout(resolve,150)
+					setTimeout(resolve,300)
 				});
-				return fetchBatch(page + 2)
+				return fetchBatch(page + 3)
 			};
 
-			return fetchBatch(1)
+			return fetchBatch(partial.nextPage)
 		};
 
 		const ensureDataset = function(datasetKey){
@@ -650,6 +754,17 @@ exportModule({
 			return null
 		};
 
+		const getActiveRateLimitWait = function(tabKey){
+			const datasets = getRequiredDatasets(tabKey);
+			for(let i = 0; i < datasets.length; i++){
+				const waitInfo = state.rateLimitWait[datasets[i]];
+				if(waitInfo){
+					return {datasetKey: datasets[i], waitInfo}
+				}
+			}
+			return null
+		};
+
 		renderStatusOnly = function(){
 			if(!state.activeTab){
 				return
@@ -658,8 +773,8 @@ exportModule({
 			if(users !== null){
 				return
 			}
+			statusEl.textContent = "";
 			const errMsg = getFirstError(state.activeTab);
-			removeChildren(statusEl);
 			if(errMsg){
 				statusEl.style.display = "";
 				const errText = create("span","hohRelationsError",errMsg,statusEl);
@@ -669,6 +784,30 @@ exportModule({
 				retryBtn.onclick = function(){
 					state.errors = {};
 					activateTab(state.activeTab,false)
+				};
+				return
+			}
+			const rateWait = getActiveRateLimitWait(state.activeTab);
+			if(rateWait){
+				statusEl.style.display = "";
+				const secondsLeft = Math.max(1,Math.ceil((rateWait.waitInfo.retryAt - NOW()) / 1000));
+				const prog = state.progress[rateWait.datasetKey];
+				let waitMsg;
+				if(prog && prog.loaded > 0){
+					const progressLabel = (prog.total !== null && prog.total > 0)
+						? (prog.loaded + "/" + prog.total)
+						: String(prog.loaded);
+					waitMsg = translate("$relations_rateLimit_waiting",[progressLabel,secondsLeft])
+				}
+				else{
+					waitMsg = translate("$relations_rateLimit_waiting_noProgress",secondsLeft)
+				}
+				const waitText = create("span","hohRelationsRateWait",waitMsg,statusEl);
+				waitText.style.marginRight = "10px";
+				const retryNowBtn = create("button",["button","hohButton"],translate("$relations_button_retryNow"),statusEl);
+				retryNowBtn.type = "button";
+				retryNowBtn.onclick = function(){
+					rateWait.waitInfo.retryNow()
 				};
 				return
 			}
@@ -711,7 +850,7 @@ exportModule({
 
 			if(sorted.length === 0){
 				statusEl.style.display = "";
-				removeChildren(statusEl);
+				statusEl.textContent = "";
 				if(query){
 					statusEl.textContent = translate("$relations_empty_filtered",state.searchQuery.trim())
 				}
@@ -728,7 +867,7 @@ exportModule({
 			}
 
 			statusEl.style.display = "none";
-			removeChildren(statusEl);
+			statusEl.textContent = "";
 
 			const fragment = document.createDocumentFragment();
 			sorted.forEach(u => {
@@ -831,12 +970,19 @@ exportModule({
 
 			if(forceRefresh){
 				state.runToken++;
+				Object.keys(state.rateLimitWait).forEach(key => {
+					if(state.rateLimitWait[key] && state.rateLimitWait[key].cancel){
+						state.rateLimitWait[key].cancel()
+					}
+				});
 				state.theirFollowing = null;
 				state.theirFollowers = null;
 				state.myFollowing = null;
 				state.myFollowers = null;
 				state.promises = {};
+				state.partial = {};
 				state.progress = {};
+				state.rateLimitWait = {};
 				state.errors = {};
 				state.displayedTab = null;
 				state.displayedUsers = [];
@@ -1024,6 +1170,15 @@ exportModule({
 	padding: 18px 16px;
 	font-size: 1.4rem;
 	color: rgb(var(--color-text-lighter));
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+}
+.hohRelationsStatus .hohButton{
+	margin: 0 !important;
+}
+.hohRelationsRateWait{
+	color: rgb(var(--color-peach));
 }
 .hohRelationsError{
 	color: rgb(var(--color-red));
