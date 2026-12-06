@@ -4,6 +4,7 @@ exportModule({
 	extendedDescription: "$profileFollowCount_extendedDescription",
 	isDefault: true,
 	categories: ["Profiles"],
+	isNew: true,
 	visible: true,
 	urlMatch: function(url){
 		return /^https:\/\/anilist\.co\/user\/[^/]+/.test(url)

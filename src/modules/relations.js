@@ -4,6 +4,7 @@ exportModule({
 	extendedDescription: "$relations_extendedDescription",
 	isDefault: true,
 	categories: ["Profiles"],
+	isNew: true,
 	visible: true,
 	urlMatch: function(url){
 		return /^https:\/\/anilist\.co\/user\/[^/]+\/social/.test(url)

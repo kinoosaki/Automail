@@ -134,7 +134,7 @@ exportModule({
 				if(!def || !def.id || def.visible === false){
 					return
 				}
-				if(!hasOwn(map, def.id)){
+				if(!hasOwn(map, def.id) || (def.isNew && map[def.id] === 0)){
 					map[def.id] = (isFirstInit && !def.isNew) ? 0 : nowTs;
 					changed = true
 				}
