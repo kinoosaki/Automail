@@ -54,6 +54,27 @@
 		return next
 	};
 
+	const syncTaskbarWidthDisplays = function(){
+		const hostCfg = getHostConfig();
+		const width = parseInt(hostCfg.imageWidth,10) || 420;
+		const displayWidth = hostCfg.usePercentage ? Math.min(width,100) : width;
+		document.querySelectorAll(".hohTaskbarWidth").forEach(wrap => {
+			const value = wrap.querySelector(".hohTaskbarValue");
+			const range = wrap.querySelector(".hohTaskbarRange");
+			const unit = wrap.querySelector(".hohTaskbarUnit");
+			if(value){
+				value.textContent = String(displayWidth)
+			}
+			if(range){
+				range.max = hostCfg.usePercentage ? "100" : "1000";
+				range.value = String(displayWidth)
+			}
+			if(unit){
+				unit.textContent = hostCfg.usePercentage ? "%" : "px"
+			}
+		})
+	};
+
 	const formatImageMarkdown = function(url,customWidth){
 		const cfg = getHostConfig();
 		const widthVal = customWidth !== undefined ? customWidth : cfg.imageWidth;
@@ -288,13 +309,17 @@
 		makeField(translate("$vv_catboxUserhash"),"password",cfg.catboxUserhash,v => setHostConfig({catboxUserhash: v.trim()}));
 		makeField(translate("$vv_imgbbApiKey"),"password",cfg.imgbbApiKey,v => setHostConfig({imgbbApiKey: v.trim()}));
 		makeField(translate("$vv_imgurClientId"),"password",cfg.imgurClientId,v => setHostConfig({imgurClientId: v.trim()}));
-		makeField(translate("$vv_imageWidthLabel"),"text",cfg.imageWidth,v => setHostConfig({imageWidth: v.trim()}));
+		makeField(translate("$vv_imageWidthLabel"),"text",cfg.imageWidth,v => {
+			setHostConfig({imageWidth: v.trim()});
+			syncTaskbarWidthDisplays()
+		});
 
 		const pctRow = create("p","hohVvHostRow",false,box);
 		const pctCb = createCheckbox(pctRow,false,cfg.usePercentage);
 		create("span",false," " + translate("$vv_usePercentageLabel"),pctRow);
 		pctCb.onchange = function(){
-			setHostConfig({usePercentage: pctCb.checked})
+			setHostConfig({usePercentage: pctCb.checked});
+			syncTaskbarWidthDisplays()
 		};
 
 		const linkRow = create("p","hohVvHostRow",false,box);
@@ -1071,19 +1096,18 @@
 				widthRange.type = "range";
 				widthRange.step = "10";
 				widthRange.min = "5";
-				const unitBtn = create("button",["button","hohButton","hohTaskbarBtn"],"px",widthWrap);
+				const widthValue = create("span","hohTaskbarValue",false,widthWrap);
+				widthValue.title = translate("$vv_imageWidthLabel");
+				const unitBtn = create("button",["button","hohButton","hohTaskbarBtn","hohTaskbarUnit"],"px",widthWrap);
 				unitBtn.type = "button";
+				unitBtn.title = translate("$vv_usePercentageLabel");
 				const syncWidthControls = function(){
-					const hostCfg = getHostConfig();
-					const width = parseInt(hostCfg.imageWidth,10) || 420;
-					widthRange.max = hostCfg.usePercentage ? "100" : "1000";
-					widthRange.value = String(hostCfg.usePercentage ? Math.min(width,100) : width);
-					unitBtn.textContent = hostCfg.usePercentage ? "%" : "px";
-					unitBtn.title = translate("$vv_usePercentageLabel")
+					syncTaskbarWidthDisplays()
 				};
 				syncWidthControls();
 				widthRange.oninput = function(){
-					setHostConfig({imageWidth: String(parseInt(widthRange.value,10) || 420)})
+					setHostConfig({imageWidth: String(parseInt(widthRange.value,10) || 420)});
+					syncTaskbarWidthDisplays()
 				};
 				unitBtn.onclick = function(){
 					const hostCfg = getHostConfig();
@@ -1243,6 +1267,14 @@
 	width: 70px;
 	margin-right: 4px;
 	accent-color: rgb(var(--color-text-lighter));
+}
+.hohTaskbarValue{
+	min-width: 34px;
+	text-align: right;
+	font-size: 1.1rem;
+	font-variant-numeric: tabular-nums;
+	color: rgb(var(--color-text-lighter));
+	margin-right: 4px;
 }
 .hohDraftRow{
 	display: flex;
