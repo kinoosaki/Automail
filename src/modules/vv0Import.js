@@ -165,7 +165,7 @@
 		}
 		SETTING_MAP.forEach(mapping => {
 			const vvKey = mapping[0];
-			const automailId = mapping[1];
+			const kinolistId = mapping[1];
 			const type = mapping[2];
 			if(!hasOwn(settings,vvKey)){
 				return
@@ -174,7 +174,7 @@
 			if(value === undefined || value === null){
 				return
 			}
-			useScripts[automailId] = type === "boolean" ? Boolean(value) : String(value);
+			useScripts[kinolistId] = type === "boolean" ? Boolean(value) : String(value);
 			changes++
 		});
 		return changes
@@ -234,9 +234,9 @@
 			if(typeof config[key] !== "boolean"){
 				return
 			}
-			const automailId = MINI_MEDIA_MAP[key];
-			if(useScripts[automailId] !== config[key]){
-				useScripts[automailId] = config[key];
+			const kinolistId = MINI_MEDIA_MAP[key];
+			if(useScripts[kinolistId] !== config[key]){
+				useScripts[kinolistId] = config[key];
 				changes++
 			}
 		});
@@ -252,9 +252,9 @@
 			if(typeof config[key] !== "boolean"){
 				return
 			}
-			const automailId = MINI_PROFILE_MAP[key];
-			if(useScripts[automailId] !== config[key]){
-				useScripts[automailId] = config[key];
+			const kinolistId = MINI_PROFILE_MAP[key];
+			if(useScripts[kinolistId] !== config[key]){
+				useScripts[kinolistId] = config[key];
 				changes++
 			}
 		});
@@ -283,13 +283,13 @@
 			if(!mapping || !mapping.key || !mapping.description){
 				return
 			}
-			const automailId = HOTKEY_DESCRIPTIONS[mapping.description];
-			if(!automailId){
+			const kinolistId = HOTKEY_DESCRIPTIONS[mapping.description];
+			if(!kinolistId){
 				return
 			}
 			const key = String(mapping.key).toLowerCase();
-			if(custom[automailId] !== key){
-				custom[automailId] = key;
+			if(custom[kinolistId] !== key){
+				custom[kinolistId] = key;
 				changes++
 			}
 		});

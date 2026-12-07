@@ -23,9 +23,9 @@
 },{"id": "draw3x3",
 	"description": "$draw3x3_description",
 	"categories": ["Lists"]
-},{"id": "automailAPI",
+},{"id": "kinolistAPI",
 	"boneless_disable": true,
-	"description": "$automailAPI_description",
+	"description": "$kinolistAPI_description",
 	"categories": ["Script","Login"]
 },{"id": "MALscore",
 	"description": "$setting_MALscore",
@@ -263,7 +263,7 @@
 },{
 	"id": "partialLocalisationLanguage",
 	"description": "$settings_partialLocalisationLanguage_description",
-	"extendedDescription": "Partial localisation, translates script-specific elements.\nCheck \"Translate additional parts of the Anilist UI\" for translating more fo the site.\nFor Japanese, you may also want to change your title language at https://anilist.co/settings/media\n\nWant to contribute? See: https://github.com/hohMiyazawa/Automail/issues/69",
+	"extendedDescription": "Partial localisation, translates script-specific elements.\nCheck \"Translate additional parts of the Anilist UI\" for translating more fo the site.\nFor Japanese, you may also want to change your title language at https://anilist.co/settings/media\n\nWant to contribute? See: https://github.com/kinoosaki/KinoList/issues",
 	"type": "select",
 	"importance": 100,
 	"categories": ["Script"],

@@ -1,5 +1,5 @@
 ;(function(){
-	const RELEASES_API = "https://api.github.com/repos/kinoosaki/Automail/releases?per_page=10";
+	const RELEASES_API = "https://api.github.com/repos/kinoosaki/KinoList/releases?per_page=10";
 	const CACHE_KEY = "hohUpdateCheckCache";
 	const DISMISSED_KEY = "hohUpdateDismissed";
 	const LAST_VERSION_KEY = "hohLastSeenVersion";
@@ -15,7 +15,7 @@
 	};
 
 	const isSafeGithubUrl = function(targetUrl){
-		return typeof targetUrl === "string" && /^https:\/\/github\.com\/kinoosaki\/Automail\//.test(targetUrl)
+		return typeof targetUrl === "string" && /^https:\/\/github\.com\/kinoosaki\/KinoList\//.test(targetUrl)
 	};
 
 	const parseVersion = function(raw){
@@ -136,7 +136,7 @@
 			return null
 		}
 		const assets = Array.isArray(rel.assets) ? rel.assets : [];
-		const userscriptAsset = assets.find(a => a && a.name === "automail.user.js");
+		const userscriptAsset = assets.find(a => a && a.name === "kinolist.user.js");
 		const firefoxAsset = assets.find(a => a && a.name === "firefox_addon.zip");
 		return {
 			tagName: rel.tag_name,
@@ -290,7 +290,7 @@
 	const buildFallbackRelease = function(body){
 		return {
 			tagName: "v" + scriptInfo.version,
-			name: "Automail v" + scriptInfo.version,
+			name: "KinoList v" + scriptInfo.version,
 			version: scriptInfo.version,
 			prerelease: String(scriptInfo.version).indexOf("-") !== -1,
 			body: body || (scriptInfo.repo + "/releases"),

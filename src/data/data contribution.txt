@@ -25,7 +25,7 @@ If you submit a new domain, your pull request must mention in plaintext the doma
 
 --- inlineSVG.json
 
-Use this if your module needs a new icon, as Automail must be delivered in a single file
+Use this if your module needs a new icon, as KinoList must be delivered in a single file
 
 
 --- studios.json
@@ -58,4 +58,4 @@ Do not use, see HOWTO.js instead.
 
 --- languages/translation
 
-See https://github.com/hohMiyazawa/Automail/issues/69
+See https://github.com/kinoosaki/KinoList/issues

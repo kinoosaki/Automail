@@ -14,7 +14,7 @@ const vvShared = (function(){
 					domPasses[i]()
 				}
 				catch(err){
-					console.error("[Automail VV]",err)
+					console.error("[KinoList VV]",err)
 				}
 			}
 		}

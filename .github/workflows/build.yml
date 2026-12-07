@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Automail
+    name: Build KinoList
     runs-on: ubuntu-latest
 
     steps:
@@ -22,19 +22,19 @@ jobs:
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y m4 zip
 
-      - name: Compile Automail
+      - name: Compile KinoList
         run: make -C src
 
       - name: Verify build outputs
         run: |
-          test -s src/build/automail.user.js
+          test -s src/build/kinolist.user.js
           test -s src/build/firefox_addon.zip
           ls -lh src/build/
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: automail-build
+          name: kinolist-build
           path: |
-            src/build/automail.user.js
+            src/build/kinolist.user.js
             src/build/firefox_addon.zip

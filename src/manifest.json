@@ -1,29 +1,29 @@
 {
 	"manifest_version": 2,
-	"name": "Automail (Kinosaki Fork - AI Assisted)",
-	"version": "1.4.12",
+	"name": "KinoList",
+	"version": "2.0.0",
 
-	"description": "Kinosaki's AI-assisted fork of Automail - Extra parts for Anilist.co",
+	"description": "An enhancement collection for AniList.co",
 
-	"author": "Kinosaki (fork of hoh's Automail, AI-assisted)",
+	"author": "Kinosaki",
 
-	"homepage_url": "https://github.com/kinoosaki/Automail",
+	"homepage_url": "https://github.com/kinoosaki/KinoList",
 
 	"icons": {
-		"2": "icons/automail-2.png",
-		"3": "icons/automail-3.png",
-		"8": "icons/automail-8.png",
-		"16": "icons/automail-16.png",
-		"48": "icons/automail-48.png",
-		"96": "icons/automail-96.png",
-		"128": "icons/automail-128.png",
-		"256": "icons/automail.svg"
+		"2": "icons/kinolist-2.png",
+		"3": "icons/kinolist-3.png",
+		"8": "icons/kinolist-8.png",
+		"16": "icons/kinolist-16.png",
+		"48": "icons/kinolist-48.png",
+		"96": "icons/kinolist-96.png",
+		"128": "icons/kinolist-128.png",
+		"256": "icons/kinolist.svg"
 	},
 
 	"content_scripts": [
 		{
 			"matches": ["https://anilist.co/*"],
-			"js": ["automail.js"]
+			"js": ["kinolist.js"]
 		}
 	],
 	"permissions": [

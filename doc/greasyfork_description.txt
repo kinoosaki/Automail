@@ -1,4 +1,4 @@
-Repository at https://github.com/hohMiyazawa/Automail
+Repository at https://github.com/kinoosaki/KinoList
 
 A collection of enhancements for Anilist.
 Main:

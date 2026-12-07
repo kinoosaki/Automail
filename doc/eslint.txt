@@ -1,10 +1,10 @@
 Eslint is a tool to detect style and code mistakes.
-This is optional, and neither required for building nor contributing to Automail. (It can however save you some time)
+This is optional, and neither required for building nor contributing to KinoList. (It can however save you some time)
 
 How to use:
 
     Install Node.js (https://nodejs.org/en/) LTS for your platform
-    Open terminal and enter the Automail directory
+    Open terminal and enter the KinoList directory
     Run "npm install"
     Run "npm run lint" to lint all JS project files
         Or "npm run lint-build" to lint just the compiled userscript
@@ -20,4 +20,4 @@ Optional:
         will apply linting as you edit open files instead of needing to run the terminal command
 
 
-Added in https://github.com/hohMiyazawa/Automail/pull/138
+Added in https://github.com/kinoosaki/KinoList

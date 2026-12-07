@@ -1,4 +1,4 @@
-// Ported from Nyaa Linker by Metacor/eva (GPL-3.0), adapted for Automail.
+// Ported from Nyaa Linker by Metacor/eva (GPL-3.0), adapted for KinoList.
 ;(function(){
 	const BUTTON_CLASS = "hohNyaaBtn";
 	let hotkeyBound = false;

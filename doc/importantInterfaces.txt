@@ -8,33 +8,33 @@ graphql.js contains some important functions for interacting with the Anilist AP
 
 ---
 
-The automailAPI
+The kinolistAPI
 
-Behind a setting (turned off by default), users can enable API to controll Automail.
+Behind a setting (turned off by default), users can enable API to controll KinoList.
 
 This is in the form of an object that belongs to the document object.
 	
-	document.automailAPI
+	document.kinolistAPI
 
-This exposes some functions of Automail to any other script. The goal being to either simplify writing of third-party script, or make it easier for such scripts to adapt to the changes Automail does.
+This exposes some functions of KinoList to any other script. The goal being to either simplify writing of third-party script, or make it easier for such scripts to adapt to the changes KinoList does.
 
 This is not a security vulnerability, as these permissions are available in any case to scripts a user decides to run. It just makes it easier for those scripts.
 
 Current interfaces:
 
-	automailAPI.automailAPI
-		-- an object containing various info about the version of Automail running. Can be found in src/scriptInfo.js
-	automailAPI.api
-		-- the new Automail internal Graphql API
-	automailAPI.generalAPIcall
-	automailAPI.authAPIcall
-	automailAPI.queryPacker
+	kinolistAPI.scriptInfo
+		-- an object containing various info about the version of KinoList running
+	kinolistAPI.api
+		-- the new KinoList internal Graphql API
+	kinolistAPI.generalAPIcall
+	kinolistAPI.authAPIcall
+	kinolistAPI.queryPacker
 		-- implements an interface to the Anilist Graphql API.
 		-- their implementation can be found in src/graphql.js
-	automailAPI.settings
+	kinolistAPI.settings
 		-- an object containing the user's script settings
-	automailAPI.logOut
-		-- a function to make Automail forget its access token
+	kinolistAPI.logOut
+		-- a function to make KinoList forget its access token
 		-- the access token is still valid, and must be retracted from the apps permission page if you want to disable it entirely
 
 ---

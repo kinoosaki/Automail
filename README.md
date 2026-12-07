@@ -1,9 +1,10 @@
-# Automail (Kinosaki Fork — AI Assisted)
-Kinosaki's AI-assisted fork of [hohMiyazawa/Automail](https://github.com/hohMiyazawa/Automail) — extra parts for anilist.co.
+# KinoList
 
-When installed, a list of options in https://anilist.co/settings/apps can be used to configure the behaviour of the website
+KinoList is Kinosaki's AI-assisted fork of Automail — an enhancement collection for [AniList](https://anilist.co).
 
-Automail primarily deals with:
+When installed, a list of options in https://anilist.co/settings/apps can be used to configure the behaviour of the website.
+
+KinoList primarily deals with:
 - Notifications
 - Statistics
 - Styling
@@ -12,8 +13,8 @@ Automail primarily deals with:
 
 ## Available releases
 
-Repository: https://github.com/kinoosaki/Automail  
-Releases (userscript & Firefox addon): https://github.com/kinoosaki/Automail/releases
+Repository: https://github.com/kinoosaki/KinoList  
+Releases (userscript & Firefox addon): https://github.com/kinoosaki/KinoList/releases
 
 ## Build from source
 
@@ -22,11 +23,11 @@ Requires make, m4 and basic shell utilities
 
 Will build the userscript and a Firefox addon in src/build/
 
-Source code: https://github.com/kinoosaki/Automail
+Source code: https://github.com/kinoosaki/KinoList
 
 ## Copyright
 
-Copyright (C) 2019-2023 hoh and the Automail contributors
+Copyright (C) 2019-2026 hoh and the KinoList contributors
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

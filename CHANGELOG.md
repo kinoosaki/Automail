@@ -165,7 +165,7 @@ New API wrapper (synthtech)
 
 ## Ancient
 
-- Changed name from Aniscripts to Automail
+- Renamed the project from Aniscripts
 
 ## Prehistoric
 

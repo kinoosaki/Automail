@@ -1,17 +1,17 @@
 m4_divert(-1)m4_dnl
 m4_changequote(<m4<,>m4>)
-m4_define(AUTOMAIL_VERSION,1.4.12)
+m4_define(KINOLIST_VERSION,2.0.0)
 m4_divert(0)m4_dnl
 // ==UserScript==
-// @name         Automail (Kinosaki Fork - AI Assisted)
-// @namespace    https://github.com/kinoosaki/Automail
-// @version      AUTOMAIL_VERSION
-// @description  Kinosaki's AI-assisted fork of Automail - Extra parts for Anilist.co
-// @author       Kinosaki (fork of hoh's Automail, AI-assisted)
-// @homepageURL  https://github.com/kinoosaki/Automail
-// @supportURL   https://github.com/kinoosaki/Automail/issues
-// @updateURL    https://github.com/kinoosaki/Automail/releases/latest/download/automail.user.js
-// @downloadURL  https://github.com/kinoosaki/Automail/releases/latest/download/automail.user.js
+// @name         KinoList
+// @namespace    https://github.com/kinoosaki/KinoList
+// @version      KINOLIST_VERSION
+// @description  An enhancement collection for AniList.co
+// @author       Kinosaki
+// @homepageURL  https://github.com/kinoosaki/KinoList
+// @supportURL   https://github.com/kinoosaki/KinoList/issues
+// @updateURL    https://github.com/kinoosaki/KinoList/releases/latest/download/kinolist.user.js
+// @downloadURL  https://github.com/kinoosaki/KinoList/releases/latest/download/kinolist.user.js
 // @match        https://anilist.co/*
 // @grant        GM_xmlhttpRequest
 // @connect      api.github.com
@@ -20,19 +20,19 @@ m4_divert(0)m4_dnl
 // @connect      api.imgur.com
 // @license      GPL-3.0-or-later
 // ==/UserScript==
-// SPDX-FileCopyrightText: 2019-2026 hoh, Kinosaki, and the Automail contributors
+// SPDX-FileCopyrightText: 2019-2026 hoh, Kinosaki, and the KinoList contributors
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 (function(){
 "use strict";
 const scriptInfo = {
-	"version" : "AUTOMAIL_VERSION",
-	"name" : "Automail (Kinosaki Fork - AI Assisted)",
-	"link" : "https://github.com/kinoosaki/Automail",
-	"repo" : "https://github.com/kinoosaki/Automail",
-	"firefox" : "https://github.com/kinoosaki/Automail/releases",
+	"version" : "KINOLIST_VERSION",
+	"name" : "KinoList",
+	"link" : "https://github.com/kinoosaki/KinoList",
+	"repo" : "https://github.com/kinoosaki/KinoList",
+	"firefox" : "https://github.com/kinoosaki/KinoList/releases",
 	"chrome" : "NO KNOWN BUILDS",
-	"author" : "Kinosaki (AI-assisted fork of hoh's Automail)",
+	"author" : "Kinosaki",
 	"authorLink" : "https://github.com/kinoosaki",
 	"license" : "GPL-3.0-or-later"
 };
@@ -54,13 +54,13 @@ const scriptInfo = {
 */
 /*
 "useScripts" contains the defaults for many modules. This is stored in the user's localStorage.
-(development debugging tip: if you enable "Enable an API for other scripts to control this script" in the settings, the settings object will be exposed in the DOM as document.automailAPI.document.automailAPI.settings)
+(development debugging tip: if you enable "Enable an API for other scripts to control this script" in the settings, the settings object will be exposed in the DOM as document.kinolistAPI.settings)
 Many of the modules are closely tied to the Anilist API
 Other than that, some data loaded from MyAnimelist is the only external resource (opt-in)
 
 Optionally, a user may give the script higher privileges (e.g, editing list data) through the Anilist grant system, enabling some additional modules
 */
-const script_type = "Automail"
+const script_type = "KinoList"
 
 /* GENERAL STRUCTURE:
  1. Settings
@@ -75,7 +75,7 @@ m4_include(settings.js)
 m4_include(alias.js)
 //a shared style node for all the modules. Most custom classes are prefixed by "hoh" to avoid collisions with native Anilist classes
 let style = document.createElement("style");
-style.id = "automail-styles";
+style.id = "kinolist-styles";
 style.type = "text/css";
 
 //The default colour is rgb(var(--color-blue)) provided by Anilist, but rgb(var(--color-green)) is preferred for things related to manga
@@ -100,4 +100,4 @@ m4_include(controller.js)
 m4_include(build/userModules.js)
 m4_include(HOWTO.js)
 })()
-//wanna translate Automail? https://github.com/hohMiyazawa/Automail/issues/69
+//want to help translate KinoList? https://github.com/kinoosaki/KinoList/issues

@@ -33,7 +33,7 @@ function characterIsSupported(character, font = getComputedStyle(document.body).
 const infoChar = (characterIsSupported("🛈") ? "🛈" : "i");
 const downloadChar = (characterIsSupported("⭳") ? "⭳" : "↓");
 
-const resetAllAutomailStorage = function(){
+const resetAllKinoListStorage = function(){
 	const importFlag = "hohVoidVerifiedImportVersion";
 	Object.keys(localStorage).forEach(key => {
 		if(key === "blockList" || key === "titleAliases"){
@@ -88,7 +88,7 @@ const exportFullBackup = function(){
 		}
 	});
 	const backup = {
-		_automailFullBackup: FULL_BACKUP_FORMAT,
+		_kinolistFullBackup: FULL_BACKUP_FORMAT,
 		script: script_type,
 		version: scriptInfo.version,
 		exportedAt: new Date().toISOString(),
@@ -102,7 +102,7 @@ const exportFullBackup = function(){
 const restoreFullBackup = function(backup){
 	if(
 		!backup
-		|| backup._automailFullBackup !== FULL_BACKUP_FORMAT
+		|| backup._kinolistFullBackup !== FULL_BACKUP_FORMAT
 		|| !backup.data
 		|| typeof backup.data !== "object"
 		|| !hasOwn(backup.data,"hohSettings")
@@ -182,7 +182,7 @@ exportModule({
 				create("p",false,"Faded options only have limited functionallity without signing in to the script (scroll down to the bottom of the page for that) which also requires persistent cookies",scriptStats)
 			}
 			else{
-				create("p",false,"Faded options only have limited functionallity without signing in to the script (scroll down to the bottom of the page for that) which also requires persistent cookies, see https://github.com/hohMiyazawa/Automail/issues/26#issuecomment-623677462",scriptStats)
+				create("p",false,"Faded options only have limited functionallity without signing in to the script (scroll down to the bottom of the page for that) which also requires persistent cookies, see https://github.com/kinoosaki/KinoList/blob/master/doc/using%20KinoList%20without%20persistent%20storage.txt",scriptStats)
 			}
 		}
 		let categories = create("div",["container","hohCategories"],false,scriptStats);
@@ -802,7 +802,7 @@ query{
 			if(!confirm(translate("$settings_resetAllConfirm"))){
 				return
 			}
-			resetAllAutomailStorage();
+			resetAllKinoListStorage();
 			window.location.reload(false);
 		}
 		create("hr","hohSeparator",false,hohSettings);
@@ -917,7 +917,7 @@ query{
 				}
 				if(
 					!data
-					|| data._automailFullBackup !== FULL_BACKUP_FORMAT
+					|| data._kinolistFullBackup !== FULL_BACKUP_FORMAT
 					|| !data.data
 					|| typeof data.data !== "object"
 					|| !hasOwn(data.data,"hohSettings")
