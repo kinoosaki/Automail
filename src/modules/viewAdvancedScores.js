@@ -41,11 +41,11 @@ function viewAdvancedScores(url){
 						let key = parseInt(entry.href.match(/\/(\d+)\//)[1]);
 						let dollar = create("span",["hohAdvancedDollar","noselect"],"$",entry.parentNode);
 						let advanced = list.get(key);
-						let reasonable = Object.keys(advanced).map(
+						let reasonable = advanced ? Object.keys(advanced).map(
 							key => [key,advanced[key]]
 						).filter(
 							a => a[1]
-						);
+						) : [];
 						dollar.dataset.tooltip = reasonable.map(
 							a => a[0] + ": " + a[1]
 						).join("\n");

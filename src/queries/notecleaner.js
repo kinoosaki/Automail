@@ -47,7 +47,7 @@ query ($type: MediaType $userId: Int) {
 					alert("loading list failed!");
 					return
 				};
-                   		let t = {};
+				let t = {};
 				let mediaEntries = [];
 
 				// Go through all lists
@@ -65,6 +65,9 @@ query ($type: MediaType $userId: Int) {
 				// Remove duplicates from the array
 				mediaEntries = [... new Set(mediaEntries)];
 				changeLog.innerText = JSON.stringify(t, null, 2);
+				if(!mediaEntries.length){
+					return
+				}
 				authAPIcall(
 `mutation ($ids: [Int]) {
 	UpdateMediaListEntries (ids: $ids notes: "") {

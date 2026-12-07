@@ -34,7 +34,7 @@
 			posts += data.data.Page.activities.length;
 			progress.innerText = "Searching message post " + posts + "/" + data.data.Page.pageInfo.total;
 			data.data.Page.activities.forEach(function(act){
-				if(act.message.match(new RegExp(searchQuery,"i"))){
+				if(looseMatcher(act.message, searchQuery)){
 					let newDate = create("p",false,false,results,"font-family:monospace;margin-right:10px;");
 					let newPage = create("a","newTab",act.siteUrl,newDate,"color:rgb(var(--color-blue));");
 					newPage.href = act.siteUrl;

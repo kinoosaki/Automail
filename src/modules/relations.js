@@ -369,6 +369,7 @@ exportModule({
 		};
 
 		let renderStatusOnly;
+		let renderGrid;
 		let activateTab;
 
 		const MAX_RATE_LIMIT_RETRIES = 6;
@@ -897,7 +898,7 @@ exportModule({
 			statusEl.textContent = getLoadingText(state.activeTab)
 		};
 
-		const renderGrid = function(){
+		renderGrid = function(){
 			if(!state.activeTab){
 				return
 			}

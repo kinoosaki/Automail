@@ -257,7 +257,7 @@ function enhanceSocialTabFeed(){
 										let repTime = nativeTimeElement(rep.createdAt);repActionTime.appendChild(repTime);
 							let replyMarkdown = create("div","reply-markdown",false,reply);
 								let markdown = create("div","markdown",false,replyMarkdown);
-								markdown.innerHTML = rep.text;//reason for inner HTML: preparsed sanitized HTML from the Anilist API
+								markdown.innerHTML = DOMPurify.sanitize(rep.text);//reason for inner HTML: preparsed sanitized HTML from the Anilist API
 					})
 				})
 			}

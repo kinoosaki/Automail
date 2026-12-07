@@ -4,6 +4,7 @@ const vvShared = (function(){
 	let passScheduled = false;
 	let isRunningPasses = false;
 	let pendingPass = false;
+	let scheduleDomPasses;
 
 	const runDomPasses = function(){
 		passScheduled = false;
@@ -27,7 +28,7 @@ const vvShared = (function(){
 		}
 	};
 
-	const scheduleDomPasses = function(){
+	scheduleDomPasses = function(){
 		if(isRunningPasses){
 			pendingPass = true;
 			return
@@ -140,6 +141,7 @@ const vvShared = (function(){
 		let hideTimer = null;
 		let showTimer = null;
 		let locked = false;
+		let scheduleHide;
 
 		const ensureEl = function(){
 			if(!el && document.body){
@@ -156,7 +158,7 @@ const vvShared = (function(){
 			return el
 		};
 
-		const scheduleHide = function(delay){
+		scheduleHide = function(delay){
 			clearTimeout(showTimer);
 			clearTimeout(hideTimer);
 			hideTimer = setTimeout(() => {
@@ -192,7 +194,7 @@ const vvShared = (function(){
 		};
 
 		const positionAtAnchor = function(anchor){
-			if(!anchor){
+			if(!anchor || !anchor.isConnected){
 				return
 			}
 			positionAtRect(anchor.getBoundingClientRect())

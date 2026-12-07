@@ -63,6 +63,10 @@
 						}`,
 						{id: userId,page: page},
 						function(data){
+							if(!data || !data.data || !data.data.Page || !data.data.Page.following || !data.data.Page.following.length){
+								loadingStatus.innerText = "";
+								return
+							}
 							let index = 0;
 							let delayer = function(){
 								if(location.pathname !== currentLocation){

@@ -25,10 +25,12 @@ const songCache = localforage.createInstance({name: script_type.toLowerCase(), s
 const API = {
   async getSongs(mal_id) {
     const res = await fetch(`https://api.jikan.moe/v4/anime/${mal_id}/themes`)
+    if (!res.ok) return {}
     return res.json()
   },
   async getVideos(anilist_id) {
     const res = await fetch(`https://api.animethemes.moe/anime?filter[has]=resources&filter[site]=AniList&filter[external_id]=${anilist_id}&include=animethemes.animethemeentries.videos`)
+    if (!res.ok) return {anime: []}
     return res.json()
   }
 }
@@ -171,12 +173,19 @@ async function launch(currentid) {
     const {data, errors} = await anilistAPI("query($id:Int){Media(id:$id){idMal status}}", {
       variables: {id: currentid}
     });
-    if(errors){
+    if(errors || !data || !data.Media){
       return "AniList API failure"
     }
     const {idMal: mal_id, status} = data.Media;
     if (mal_id) {
-      const {data} = await API.getSongs(mal_id);
+      let songRes;
+      try {
+        songRes = await API.getSongs(mal_id);
+      }
+      catch(e) {
+        return "API error"
+      }
+      const {data} = songRes || {};
       if(!data){
         return "No songs"
       }
@@ -193,6 +202,9 @@ async function launch(currentid) {
         }
         await songCache.setItem(currentid, {opening_themes, ending_themes, time: +new Date()});
       }
+      if(!location.pathname.includes("/anime/" + currentid)){
+        return "Navigated away"
+      }
       // place the data onto site
       placeData({opening_themes, ending_themes});
       return "Downloaded songs"
@@ -203,13 +215,16 @@ async function launch(currentid) {
   }
   else {
     // place the data onto site
+    if(!location.pathname.includes("/anime/" + currentid)){
+      return "Navigated away"
+    }
     placeData(cache);
     return "Used cache"
   }
 }
 
 let currentpath = location.pathname.match(/(anime|manga)\/([0-9]+)\/[^/]*\/?(.*)/)
-if(currentpath[1] === "anime") {
+if(currentpath && currentpath[1] === "anime") {
 	let currentid = currentpath[2];
 	let location = currentpath[3];
 	if(location !== ""){
@@ -226,7 +241,7 @@ if(currentpath[1] === "anime") {
 		}
 	}
 }
-else if(currentpath[1] === "manga"){
+else if(currentpath && currentpath[1] === "manga"){
 	cleaner(anisongs_temp.target);
 	anisongs_temp.last = 0
 }

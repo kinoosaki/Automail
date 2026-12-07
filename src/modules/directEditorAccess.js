@@ -11,15 +11,24 @@ exportModule({
 	},
 	code: function(){
 		let adder = function(){
-			if(document.querySelector(".activity-feed")){
-				document.querySelector(".activity-feed").addEventListener("click",function(e){
+			if(!(location.pathname === "/home" || /^\/user\/(.*)\/$/.test(location.pathname))){
+				return
+			}
+			let feed = document.querySelector(".activity-feed");
+			if(feed){
+				if(feed.dataset.hohDirectList){
+					return
+				}
+				feed.dataset.hohDirectList = "true";
+				feed.addEventListener("click",function(e){
 					let tmp_target = e.target;
-					if(!tmp_target.classList.contains("el-dropdown-menu__item--divided")){
-						for(let i=0;i<4;i++){
+					if(tmp_target && !tmp_target.classList.contains("el-dropdown-menu__item--divided")){
+						for(let i=0;i<4 && tmp_target && tmp_target.classList;i++){
 							if(tmp_target.classList.contains("entry-dropdown")){
-								let item = document.getElementById(tmp_target.children[0].getAttribute("aria-controls"));
-								if(item){
-									item.querySelector(".el-dropdown-menu__item--divided").click();
+								let item = tmp_target.children[0] && document.getElementById(tmp_target.children[0].getAttribute("aria-controls"));
+								let divided = item && item.querySelector(".el-dropdown-menu__item--divided");
+								if(divided){
+									divided.click();
 									item.hidden = true
 								}
 								break

@@ -48,7 +48,6 @@
 					return
 				};
 				const ol = create("ol", false, "Found " + list.length + " entries.", changeLog);
-				create("p",false,"Found " + list.length + " entries.",changeLog);
 				list.forEach(item => {
 					if(!allowRun){
 						return

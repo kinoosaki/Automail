@@ -171,6 +171,10 @@ exportModule({
 			return
 		}
 		let targetLocation = document.querySelector(".settings.container .content");
+		if(!targetLocation){
+			setTimeout(() => {this.code.call(this)},200);
+			return
+		}
 		let hohSettings = create("div","#hohSettings",false,targetLocation);
 		hohSettings.classList.add("all");
 		let scriptStatsHead = create("h1",false,translate("$settings_title"),hohSettings);
@@ -213,7 +217,10 @@ exportModule({
 				}
 				else{
 					if(activeCategory !== ""){
-						categories.querySelector(".hohCategory.active").classList.remove("active")
+						let prevCat = categories.querySelector(".hohCategory.active");
+						if(prevCat){
+							prevCat.classList.remove("active")
+						}
 					}
 					catBox.classList.add("active");
 					hohSettings.classList.add(category.replace(" ",""));
@@ -466,8 +473,13 @@ exportModule({
 			create("br",false,false,notificationColour);
 			let resetAll = create("button",["hohButton","button"],translate("$button_resetAll"),notificationColour);
 			resetAll.onclick = function(){
-				useScripts.notificationColours = notificationColourDefaults;
+				useScripts.notificationColours = {};
+				Object.keys(notificationColourDefaults).forEach(type => {
+					useScripts.notificationColours[type] = Object.assign({},notificationColourDefaults[type])
+				});
 				useScripts.save();
+				nColourValue.value = useScripts.notificationColours[nColourType.value].colour;
+				supressOption.checked = useScripts.notificationColours[nColourType.value].supress;
 			};
 			nColourType.oninput = function(){
 				nColourValue.value = useScripts.notificationColours[nColourType.value].colour;
@@ -593,7 +605,7 @@ exportModule({
 			backgroundChange.onclick = function(){
 				useScripts.profileBackgroundValue = inputField.value;
 				useScripts.save();
-				let jsonMatch = (userObject.about || "").match(/^\[\]\(json([A-Za-z0-9+/=]+)\)/);
+				let jsonMatch = ((userObject && userObject.about) || "").match(/^\[\]\(json([A-Za-z0-9+/=]+)\)/);
 				let profileJson = {};
 				if(jsonMatch){
 					try{
@@ -613,7 +625,7 @@ exportModule({
 					delete profileJson["background"]
 				}
 				//let newDescription = "[](json" + btoa(JSON.stringify(profileJson)) + ")" + (userObject.about.replace(/^\[\]\(json([A-Za-z0-9+/=]+)\)/,""));
-				let newDescription = "[](json" + LZString.compressToBase64(JSON.stringify(profileJson)) + ")" + ((userObject.about || "").replace(/^\[\]\(json([A-Za-z0-9+/=]+)\)/,""));
+				let newDescription = "[](json" + LZString.compressToBase64(JSON.stringify(profileJson)) + ")" + (((userObject && userObject.about) || "").replace(/^\[\]\(json([A-Za-z0-9+/=]+)\)/,""));
 				authAPIcall(
 					`mutation($about: String){
 						UpdateUser(about: $about){
@@ -646,7 +658,7 @@ exportModule({
 			let backgroundChange = create("button",["hohButton","button"],translate("$button_submit"),backgroundSettings);
 			backgroundChange.onclick = function(){
 				useScripts.customCSSValue = inputField.value;
-				let jsonMatch = (userObject.about || "").match(/^\[\]\(json([A-Za-z0-9+/=]+)\)/);
+				let jsonMatch = ((userObject && userObject.about) || "").match(/^\[\]\(json([A-Za-z0-9+/=]+)\)/);
 				let profileJson = {};
 				if(jsonMatch){
 					try{
@@ -751,7 +763,7 @@ query{
 					activityID = ""
 				}
 				useScripts.pinned = activityID;
-				let jsonMatch = (userObject.about || "").match(/^\[\]\(json([A-Za-z0-9+/=]+)\)/);
+				let jsonMatch = ((userObject && userObject.about) || "").match(/^\[\]\(json([A-Za-z0-9+/=]+)\)/);
 				let profileJson = {};
 				if(jsonMatch){
 					try{
@@ -871,6 +883,9 @@ query{
 			}
 		}
 		debugImport.oninput = function(){
+			if(!debugImport.files || !debugImport.files[0]){
+				return
+			}
 			let reader = new FileReader();
 			reader.readAsText(debugImport.files[0],"UTF-8");
 			reader.onload = function(evt){
@@ -894,7 +909,7 @@ query{
 								alert(translate("$settings_import_token_not_saved"))
 							}
 						}
-						else if(key !== "save" && hasOwn(useScripts,key)){
+						else if(key !== "save" && key !== "__proto__" && key !== "constructor" && key !== "prototype" && hasOwn(useScripts,key) && typeof useScripts[key] !== "function"){
 							useScripts[key] = data[key]
 						}
 					}
@@ -920,6 +935,9 @@ query{
 		fullBackupImport.setAttribute("name","json");
 		fullBackupImport.setAttribute("accept","application/json");
 		fullBackupImport.oninput = function(){
+			if(!fullBackupImport.files || !fullBackupImport.files[0]){
+				return
+			}
 			let reader = new FileReader();
 			reader.readAsText(fullBackupImport.files[0],"UTF-8");
 			reader.onload = function(evt){

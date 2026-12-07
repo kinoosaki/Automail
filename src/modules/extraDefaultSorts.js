@@ -29,7 +29,7 @@ exportModule({
 							return
 						}
 						let dropdowns = document.querySelectorAll(".el-select-dropdown");
-						let correctDropdownFound = true;
+						let correctDropdownFound = false;
 						Array.from(dropdowns).forEach(dropdown => {
 							if(dropdown.textContent === "ScoreTitleLast UpdatedLast Added"){//will break when more defaults are added. That's intentional
 								correctDropdownFound = true;
@@ -106,8 +106,10 @@ exportModule({
 											useScripts.save()
 										}
 										let badSelected = ul.querySelector(".hohSelected");
-										badSelected.classList.remove("selected");
-										badSelected.classList.remove("hohSelected");
+										if(badSelected){
+											badSelected.classList.remove("selected");
+											badSelected.classList.remove("hohSelected");
+										}
 										element.classList.add("selected");
 										element.classList.add("hohSelected");
 										ul.children[nativeIndex].click()
@@ -149,7 +151,7 @@ exportModule({
 						return
 					}
 					let dropdowns = document.querySelectorAll(".el-select-dropdown");
-					let correctDropdownFound = true;
+					let correctDropdownFound = false;
 					Array.from(dropdowns).forEach(dropdown => {
 						if(dropdown.textContent === "TitleScoreProgressLast UpdatedLast AddedStart DateCompleted DateRelease DateAverage ScorePopularity"){
 							correctDropdownFound = true;

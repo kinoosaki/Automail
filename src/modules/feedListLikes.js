@@ -31,7 +31,15 @@ let likeLoop = setInterval(function(){
 				}
 			}
 			thingy.classList.add("hohLoadedLikes");
-			const id = parseInt(thingy.parentNode.parentNode.querySelector(`[href^="/activity/"`).href.match(/\d+/));
+			const activityLink = thingy.parentNode && thingy.parentNode.parentNode && thingy.parentNode.parentNode.querySelector(`[href^="/activity/"]`);
+			if(!activityLink){
+				return
+			}
+			const idMatch = activityLink.href.match(/\d+/);
+			if(!idMatch){
+				return
+			}
+			const id = parseInt(idMatch[0]);
 			generalAPIcall(`
 query($id: Int){
 	Activity(id: $id){
@@ -48,6 +56,9 @@ query($id: Int){
 }`,
 				{id: id},
 				data => {
+					if(!data || !data.data || !data.data.Activity){
+						return
+					}
 					thingy.title = data.data.Activity.likes.map(like => like.name).join("\n");
 					thingy.dataset.cacheLikeCount = data.data.Activity.likes.length
 				}

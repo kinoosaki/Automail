@@ -2,7 +2,7 @@
 	counter-reset: ranking;
 }
 .studio .media-card.isMain{
-	border-bottom: rgb(var(--color-blue));
+	border-bottom-color: rgb(var(--color-blue));
 	border-bottom-width: 1px;
 	border-bottom-style: solid;
 }

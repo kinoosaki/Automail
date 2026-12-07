@@ -12,8 +12,9 @@ let createAlias = function(alias){
 		moreStyle.textContent += alias[1]
 	}
 	else{
-		const dataSelect = `[href^="${alias[0]}"]`;
-		const targetName = alias[1].substring(0,Math.min(100,alias[1].length));
+		const escapeCssString = str => String(str).replace(/\\/g,"\\\\").replace(/"/g,"\\\"").replace(/[\r\n]/g," ");
+		const dataSelect = `[href^="${escapeCssString(alias[0])}"]`;
+		const targetName = escapeCssString(alias[1].substring(0,Math.min(100,alias[1].length)));
 		moreStyle.textContent += `
 .title > a${dataSelect}
 ,a.title${dataSelect}
@@ -45,7 +46,9 @@ a.title${dataSelect}::before
 	}
 }
 
+//eslint-disable-next-line no-use-before-define
 const shortRomaji = (useScripts.titlecaseRomaji ? m4_include(data/titlecaseRomaji.json) : []).concat(
+	//eslint-disable-next-line no-use-before-define
 	(useScripts.shortRomaji ? m4_include(data/shortRomaji.json) : [])
 );
 //end "alias.js"

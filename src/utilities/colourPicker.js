@@ -37,13 +37,22 @@ if(useScripts.colourPicker && (!useScripts.mobileFriendly)){
 				] : null;
 			}
 			if(colour.initial){
-				colourStyle.textContent += `:root{${key}:${hexToRgb(colour.initial).join(",")};}`
+				let rgb = hexToRgb(colour.initial);
+				if(rgb){
+					colourStyle.textContent += `:root{${key}:${rgb.join(",")};}`
+				}
 			}
 			if(colour.dark){
-				colourStyle.textContent += `.site-theme-dark{${key}:${hexToRgb(colour.dark).join(",")};}`
+				let rgb = hexToRgb(colour.dark);
+				if(rgb){
+					colourStyle.textContent += `.site-theme-dark{${key}:${rgb.join(",")};}`
+				}
 			}
 			if(colour.contrast){
-				colourStyle.textContent += `.site-theme-contrast{${key}:${hexToRgb(colour.contrast).join(",")};}`
+				let rgb = hexToRgb(colour.contrast);
+				if(rgb){
+					colourStyle.textContent += `.site-theme-contrast{${key}:${rgb.join(",")};}`
+				}
 			}
 		})
 	};applyColourStyles();
@@ -97,10 +106,15 @@ if(useScripts.colourPicker && (!useScripts.mobileFriendly)){
 					cpDarkBox.checked     = !!useScripts.colourSettings[cpSelector.value].dark;
 					cpContrastBox.checked = !!useScripts.colourSettings[cpSelector.value].contrast;
 					cpInput.value = useScripts.colourSettings[cpSelector.value].initial
+						|| useScripts.colourSettings[cpSelector.value].dark
+						|| useScripts.colourSettings[cpSelector.value].contrast
+						|| "#000000"
 				}
-				cpInitialBox.checked = false;
-				cpDarkBox.checked = false;
-				cpContrastBox.checked = false;
+				else{
+					cpInitialBox.checked = false;
+					cpDarkBox.checked = false;
+					cpContrastBox.checked = false
+				}
 			};
 			cpSelector.onchange = cpSelectorChanger;
 			let colourChanger = function(){

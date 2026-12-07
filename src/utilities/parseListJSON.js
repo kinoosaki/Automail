@@ -14,6 +14,9 @@ function parseListJSON(listNote){
 				else if(typeof thing === "string"){
 					thing = thing.split(",").map(a => a.trim())
 				}
+				if(!Array.isArray(thing)){
+					return 0
+				}
 				return thing.reduce(function(acc,item){
 					if(typeof item === "number"){
 						return acc + 1

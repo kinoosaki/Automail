@@ -92,12 +92,21 @@ query ($id: Int) {
 	}
 
 	miscResults.innerText = "";
-	const {data, errors} = await anilistAPI(query, {
-		variables: {id: whoAmIid},
-		cacheKey: "submissionStats",
-		duration: 20*60*1000,
-		internal: true
-	})
-	if(!errors) parseStats(data)
-	else miscResults.innerText = "API error occurred"
+	if(!whoAmIid){
+		miscResults.innerText = "Sign in to view submission stats.";
+		return
+	}
+	try{
+		const res = await anilistAPI(query, {
+			variables: {id: whoAmIid},
+			cacheKey: "submissionStats",
+			duration: 20*60*1000,
+			internal: true
+		})
+		if(res && res.data && !res.errors) parseStats(res.data)
+		else miscResults.innerText = "API error occurred"
+	}
+	catch(e){
+		miscResults.innerText = "API error occurred"
+	}
 }},

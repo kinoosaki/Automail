@@ -28,16 +28,15 @@ exportModule({
 						offset++;
 						target = target.nextSibling
 					}
-					let presentDayPresentTime = (new Date()).valueOf();
-					presentDayPresentTime = new Date(presentDayPresentTime.valueOf() - offset * 24*60*60*1000);
+					let presentDayPresentTime = new Date(NOW() - offset * 24*60*60*1000 + 9*3600*1000);
 					let year = presentDayPresentTime.getUTCFullYear();
 					let month = presentDayPresentTime.getUTCMonth() + 1;
 					let day = presentDayPresentTime.getUTCDate();
-					let hour = presentDayPresentTime.getUTCHours();
-					if(hour + 9 > 23){
-						day++
+					let nameEl = document.querySelector("h1.name");
+					if(!nameEl){
+						return
 					}
-					window.location.href = "https://anilist.co/terms?user=" + encodeURIComponent(document.querySelector("h1.name").innerText) + "&date=" + year + "-" + month + "-" + day
+					window.location.href = "https://anilist.co/terms?user=" + encodeURIComponent(nameEl.innerText) + "&date=" + year + "-" + month + "-" + day
 				}
 			}
 		};waiter()

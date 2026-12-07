@@ -25,25 +25,38 @@ query($page:Int){
 }`,
 					{page: currentPage},
 					function(data){
+						if(!data || !data.data || !data.data.Page){
+							ranks[type].innerText = capitalize(type) + " rank: error";
+							return
+						}
 						if(!maxPage){
 							maxPage = data.data.Page.pageInfo.lastPage
+						}
+						if(minPage > maxPage){
+							ranks[type].innerText = capitalize(type) + " rank: unknown";
+							return
 						}
 						let block = (
 							type === "anime"
 							? Array.from(data.data.Page.users,(a) => a.stats.watchedTime)
 							: Array.from(data.data.Page.users,(a) => a.stats.chaptersRead)
 						);
+						if(!block.length){
+							ranks[type].innerText = capitalize(type) + " rank: unknown";
+							return
+						}
 						if(block[block.length - 1] > amount){
 							recursiveCall(userName,amount,Math.floor((currentPage + 1 + maxPage)/2),currentPage + 1,maxPage,type);
 							return;
 						}
 						else if(block[0] > amount){
-							block.forEach(function(item,index){
-								if(amount === item){
-									ranks[type].innerText = capitalize(type) + " rank: " + ((currentPage - 1)*50 + index + 1);
-									return;
-								}
-							})
+							let matchIndex = block.indexOf(amount);
+							if(matchIndex !== -1){
+								ranks[type].innerText = capitalize(type) + " rank: " + ((currentPage - 1)*50 + matchIndex + 1);
+							}
+							else{
+								ranks[type].innerText = capitalize(type) + " rank: unknown";
+							}
 						}
 						else if(block[0] === amount){
 							if(minPage === currentPage){

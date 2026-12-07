@@ -29,7 +29,7 @@ query($name: String!){
 				progress
 				repeat
 				notes
-				${userObject.mediaListOptions.animeList.advancedScoringEnabled ? "advancedScores" : ""}
+				${userObject && userObject.mediaListOptions && userObject.mediaListOptions.animeList && userObject.mediaListOptions.animeList.advancedScoringEnabled ? "advancedScores" : ""}
 				startedAt{
 					year
 					month
@@ -66,7 +66,7 @@ query($name: String!){
 				progressVolumes
 				repeat
 				notes
-				${userObject.mediaListOptions.mangaList.advancedScoringEnabled ? "advancedScores" : ""}
+				${userObject && userObject.mediaListOptions && userObject.mediaListOptions.mangaList && userObject.mediaListOptions.mangaList.advancedScoringEnabled ? "advancedScores" : ""}
 				startedAt{
 					year
 					month
@@ -98,11 +98,22 @@ query($name: String!){
 		}
 	},
 	forceUpdate: async function(type){
-		const data = await anilistAPI(this.listQuery[type], {
-			variables: {name: whoAmI},
-			auth: true
-		});
-		if(data.errors){
+		let data;
+		try{
+			data = await anilistAPI(this.listQuery[type], {
+				variables: {name: whoAmI},
+				auth: true
+			});
+		}
+		catch(e){
+			console.warn("List cache update failed", e);
+			cache.lock[type] = false;
+			cache.lockedCallbacks[type] = [];
+			return
+		}
+		if(!data || data.errors){
+			cache.lock[type] = false;
+			cache.lockedCallbacks[type] = [];
 			return
 		}
 		cache.list[type] = {
@@ -140,6 +151,8 @@ query($name: String!){
 				localforage.getItem(script_type.toLowerCase() + "ListCache" + type,function(err,value){
 					if(err){
 						console.log(err);
+						cache.lockedCallbacks[type] = [];
+						cache.lock[type] = false;
 						return
 					}
 					if(value){

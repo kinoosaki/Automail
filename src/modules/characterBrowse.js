@@ -20,27 +20,35 @@ query($page: Int!,$perPage: Int!){
 	}
 }`;
 		const results = document.querySelector(".landing-section.characters > .results, .results.cover");
+		if(!results){
+			return;
+		}
 		let charCount = results.childElementCount;
 
-		const insertFavs = function(data){
+		const insertFavs = function(data, page){
 			const chars = data.Page.characters;
-			chars.forEach((character,index) => create(
-				"span",
-				"hohFavCountBrowse",
-				character.favourites,
-				results.children[(pageCount - 1)*chars.length + index]
-			).title = translate("$characterBrowseTooltip"));
+			chars.forEach((character,index) => {
+				const target = results.children[(page - 1)*perPage + index];
+				if(target){
+					create(
+						"span",
+						"hohFavCountBrowse",
+						character.favourites,
+						target
+					).title = translate("$characterBrowseTooltip");
+				}
+			});
 		}
 
 		const getFavs = async function(){
-			pageCount++
+			const currentPage = ++pageCount;
 			const {data, errors} = await anilistAPI(query, {
-				variables: {page: pageCount, perPage}
+				variables: {page: currentPage, perPage}
 			})
-			if(errors){
+			if(errors || !data || !data.Page){
 				return;
 			}
-			return insertFavs(data);
+			return insertFavs(data, currentPage);
 		}
 
 		if(!/\/search\/characters\/?$/.test(location.pathname)){ // full favorites page

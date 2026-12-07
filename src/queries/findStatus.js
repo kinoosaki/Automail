@@ -7,7 +7,7 @@
 		miscResults.innerText = "";
 		let results = create("p",false,false,miscResults);
 		statusSearchCache.forEach(act => {
-			if(act.text.match(new RegExp(searchQuery,"i")) || act.text.includes(searchQuery)){
+			if(looseMatcher(act.text, searchQuery)){
 				let newDate = create("p",false,false,results,"font-family:monospace;margin-right:10px;");
 				let newPage = create("a","newTab",act.siteUrl,newDate,"color:rgb(var(--color-blue));");
 				newPage.href = act.siteUrl;
@@ -52,7 +52,7 @@
 				posts += data.data.Page.activities.length;
 				progress.innerText = "Searching status post " + posts + "/" + data.data.Page.pageInfo.total;
 				data.data.Page.activities.forEach(act => {
-					if(act.text.match(new RegExp(searchQuery,"i")) || act.text.includes(searchQuery)){
+					if(looseMatcher(act.text, searchQuery)){
 						let newDate = create("p",false,false,results,"font-family:monospace;margin-right:10px;");
 						let newPage = create("a","newTab",act.siteUrl,newDate,"color:rgb(var(--color-blue));");
 						newPage.href = act.siteUrl;

@@ -380,8 +380,12 @@ let APIcounter2 = setInterval(function(){
 },10*1000);//shortTerm
 
 let handleResponse = function(response){
-	APIlimit = response.headers.get("x-ratelimit-limit");
-	APIcallsUsed = APIlimit - response.headers.get("x-ratelimit-remaining");
+	const limitHeader = response.headers.get("x-ratelimit-limit");
+	const remainingHeader = response.headers.get("x-ratelimit-remaining");
+	if(limitHeader !== null && remainingHeader !== null){
+		APIlimit = Number(limitHeader);
+		APIcallsUsed = APIlimit - Number(remainingHeader);
+	}
 	try{
 		return response.json().then(function(json){
 			return (response.ok ? json : Promise.reject(json))
@@ -902,7 +906,7 @@ class RequestOptions{
 	}
 	isInternal(internal){
 		if(internal === true){
-			if(al_token){
+			if(typeof al_token === "string" && al_token){
 				this.headers.set("x-csrf-token", al_token)
 			}
 			this.headers.set("schema", "internal")
@@ -953,6 +957,31 @@ async function flushCache(){
 	})
 }
 
+async function writeCacheItem(key, value){
+	try{
+		return await apiCache.setItem(key, value);
+	}
+	catch(e){
+		if(e.name === "QuotaExceededError"){
+			console.error("Persistent storage quota exceeded. Attempting to purge expired items.")
+			try{
+				return await flushCache();
+			}
+			catch(flushErr){
+				try{
+					return await apiCache.clear();//clear all items in the store if flushing fails
+				}
+				catch(clearErr){
+					throw new Error(clearErr)
+				}
+			}
+		}
+		else{
+			throw new Error(e)
+		}
+	}
+}
+
 /**
  * Saves data to the API cache
  * @param {string} key - The key used to store the data.
@@ -966,28 +995,7 @@ async function saveCache(key, data, duration){
 		createdAt: NOW(),
 		expiresAt: duration ? NOW() + duration : undefined
 	};
-	try{
-		return apiCache.setItem(key, saltedHam);
-	}
-	catch(e){
-		if(e.name === "QuotaExceededError"){
-			console.error("Persistent storage quota exceeded. Attempting to purge expired items.")
-			try{
-				return flushCache();
-			}
-			catch(e){
-				try{
-					return apiCache.clear();//clear all items in the store if flushing fails
-				}
-				catch(e){
-					throw new Error(e)
-				}
-			}
-		}
-		else{
-			throw new Error(e)
-		}
-	}
+	return writeCacheItem(key, saltedHam);
 }
 
 /**
@@ -1003,28 +1011,7 @@ async function updateCache(key, newData){
 			data: newData,
 			updatedAt: NOW()
 		});
-		try{
-			return apiCache.setItem(key, data);
-		}
-		catch(e){
-			if(e.name === "QuotaExceededError"){
-				console.error("Persistent storage quota exceeded. Attempting to purge expired items.")
-				try{
-					return flushCache();
-				}
-				catch(e){
-					try{
-						return apiCache.clear();//clear all items in the store if flushing fails
-					}
-					catch(e){
-						throw new Error(e)
-					}
-				}
-			}
-			else{
-				throw new Error(e)
-			}
-		}
+		return writeCacheItem(key, data);
 	}
 	else{
 		throw new Error(`Key ${key} does not exist in cache.`)

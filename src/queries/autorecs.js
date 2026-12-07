@@ -65,7 +65,7 @@
 			list.filter(
 				media => media.score
 			).forEach(media => {
-				let adjustedScore = (media.score - statistics.meanScore)/statistics.standardDeviation;
+				let adjustedScore = (media.score - statistics.meanScore)/(statistics.standardDeviation || 1);
 				media.media.recommendations.nodes.forEach(rec => {
 					if(
 						rec.mediaRecommendation

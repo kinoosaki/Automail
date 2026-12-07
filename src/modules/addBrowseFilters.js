@@ -22,9 +22,17 @@ exportModule({
 		};
 		const customAnime = {EPISODES_DESC: "Episodes ↓", EPISODES: "Episodes ↑", DURATION_DESC: "Duration ↓", DURATION: "Duration ↑"};
 		const customManga = {CHAPTERS_DESC: "Chapters ↓", CHAPTERS: "Chapters ↑", VOLUMES_DESC: "Volumes ↓", VOLUMES: "Volumes ↑"};
-		const sorts = document.querySelector(".sort-wrap.sort-select");
 		function addSorts(){
-			const type = location.pathname.match(/^\/search\/(anime|manga)/)[1];
+			const typeMatch = location.pathname.match(/^\/search\/(anime|manga)/);
+			const sorts = document.querySelector(".sort-wrap.sort-select");
+			if(!typeMatch){
+				return;
+			}
+			if(!sorts || !sorts.__vue__ || !sorts.__vue__.sortOptions){
+				setTimeout(addSorts,200);
+				return;
+			}
+			const type = typeMatch[1];
 			Object.keys(sorts.__vue__.sortOptions).forEach(key => delete sorts.__vue__.sortOptions[key])
 			Object.assign(sorts.__vue__.sortOptions, customSorts, type === "anime" ? customAnime : customManga)
 		}

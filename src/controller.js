@@ -211,11 +211,14 @@ function handleScripts(url,oldUrl){
 			}
 			let banner = document.querySelector(".media .banner");
 			if(banner){
-				let bannerLink = document.querySelector(".hohDownload") || create("a","hohDownload",null,banner);
-				removeChildren(bannerLink);
-				bannerLink.title = translate("$download_banner_tooltip");
-				bannerLink.href = banner.style.backgroundImage.replace("url(","").replace(")","").replace('"',"").replace('"',"");
-				bannerLink.appendChild(svgAssets2.download.cloneNode(true))
+				let bgMatch = banner.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/);
+				if(bgMatch){
+					let bannerLink = document.querySelector(".hohDownload") || create("a","hohDownload",null,banner);
+					removeChildren(bannerLink);
+					bannerLink.title = translate("$download_banner_tooltip");
+					bannerLink.href = bgMatch[1];
+					bannerLink.appendChild(svgAssets2.download.cloneNode(true))
+				}
 			}
 			else{
 				setTimeout(adder,500)
@@ -261,7 +264,7 @@ function handleScripts(url,oldUrl){
 					return
 				}
 				let mainTitle = document.querySelector("h1");//fragile, just like your heterosexuality
-				if(mainTitle){
+				if(mainTitle && mainTitle.childNodes[0]){
 					mainTitle.id = "hohAliasHeading";
 					mainTitle.childNodes[0].textContent = alias
 				}
@@ -278,7 +281,7 @@ function handleScripts(url,oldUrl){
 					return
 				}
 				let mainTitle = document.querySelector("h1");
-				if(mainTitle){
+				if(mainTitle && mainTitle.childNodes[0]){
 					mainTitle.childNodes[0].textContent = mainTitle.childNodes[0].textContent.trim()
 				}
 				else{
@@ -364,6 +367,9 @@ function handleScripts(url,oldUrl){
 			return "Page refresh has been intercepted to avoid an accidental loss of work"
 		}
 	}
+	else if(oldURL && oldURL.match(/^https:\/\/anilist\.co\/edit/)){
+		window.onbeforeunload = null
+	}
 	if(useScripts.notifications && useScripts.accessToken && !useScripts.mobileFriendly){
 		notificationCake()
 	}
@@ -417,21 +423,27 @@ if(useScripts[script_type.toLowerCase() + "API"]){
 	if(document[script_type.toLowerCase() + "API"]){
 		console.warn("Multiple copies of the script running? Shutting down this instance.");
 		clearInterval(mainLoop);
-		clearInterval(likeLoop);
-		clearInterval(tweetLoop);
+		if(typeof likeLoop !== "undefined"){
+			clearInterval(likeLoop)
+		}
+		if(typeof tweetLoop !== "undefined"){
+			clearInterval(tweetLoop)
+		}
 	}
-	document[script_type.toLowerCase() + "API"] = {
-		scriptInfo: scriptInfo,
-		generalAPIcall: generalAPIcall,//query,variables,callback[,cacheKey[,timeFresh[,useLocalStorage]]]
-		authAPIcall: authAPIcall,
-		queryPacker: queryPacker,
-		api: anilistAPI,//APIv2
-		settings: useScripts,//this contains an access token, if granted. Be careful!
-		logOut: function(){
-			//makes the script forget the access token (but it's still valid)
-			//to disable an access token, go to https://anilist.co/settings/apps, and click "revoke app".
-			useScripts.accessToken = "";
-			useScripts.save()
+	else{
+		document[script_type.toLowerCase() + "API"] = {
+			scriptInfo: scriptInfo,
+			generalAPIcall: generalAPIcall,//query,variables,callback[,cacheKey[,timeFresh[,useLocalStorage]]]
+			authAPIcall: authAPIcall,
+			queryPacker: queryPacker,
+			api: anilistAPI,//APIv2
+			settings: useScripts,//this contains an access token, if granted. Be careful!
+			logOut: function(){
+				//makes the script forget the access token (but it's still valid)
+				//to disable an access token, go to https://anilist.co/settings/apps, and click "revoke app".
+				useScripts.accessToken = "";
+				useScripts.save()
+			}
 		}
 	}
 }

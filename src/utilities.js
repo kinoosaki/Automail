@@ -56,6 +56,11 @@ function create(
 	return element
 }
 
+//for the school/workplace methods
+let badWords = ["hentai","loli","nsfw","ecchi","sex","gore","porn","violence","lewd","fuck","waifu","nigger","卍"];//woooo so bad.
+const badTags = ["gore","nudity","ahegao","irrumatio","sex toys","ashikoki","defloration","paizuri","tekoki","nakadashi","large breasts","facial","futanari","public sex","flat chest","voyeur","fellatio","incest","threesome","anal sex","bondage","cunnilingus","harem","masturbation","slavery","gyaru","rape","netori","milf","handjob","blackmail","sumata","watersports","boobjob","femdom","exhibitionism","human pet","virginity","group sex"];
+badWords = badWords.concat(badTags);
+
 function safeURL(URL){
 /*
 	NOTE: DO NOT USE THIS FOR ANYTHING 'UNSAFE'!
@@ -199,10 +204,10 @@ function nativeTimeElement(timestamp){//time in seconds
 	let calculateTime = function(){
 		let now = new Date();
 		let diff = Math.round(now.valueOf()/1000) - Math.round(dateObj.valueOf()/1000);
-		if(diff === 0){
+		if(diff <= 0){
 			elem.innerText = translate("$time_now")
 		}
-		if(diff === 1){
+		else if(diff === 1){
 			elem.innerText = translate("$time_1second")
 		}
 		else if(diff < 60){
@@ -294,6 +299,7 @@ let wilson = function(positiveScore,total){
 
 
 //consider getting rid of this one
+//eslint-disable-next-line no-extend-native
 Number.prototype.roundPlaces = function(places){
 	return +(
 		Math.round(
@@ -404,6 +410,7 @@ const evalBackslash = function(text){
 			special = !special;
 		}
 		else{
+			special = false;
 			output += char;
 		}
 	});
@@ -440,11 +447,6 @@ const removeGroupedDuplicates = function(
 	});
 	return returnList
 };
-
-//for the school/workplace methods
-let badWords = ["hentai","loli","nsfw","ecchi","sex","gore","porn","violence","lewd","fuck","waifu","nigger","卍"];//woooo so bad.
-const badTags = ["gore","nudity","ahegao","irrumatio","sex toys","ashikoki","defloration","paizuri","tekoki","nakadashi","large breasts","facial","futanari","public sex","flat chest","voyeur","fellatio","incest","threesome","anal sex","bondage","cunnilingus","harem","masturbation","slavery","gyaru","rape","netori","milf","handjob","blackmail","sumata","watersports","boobjob","femdom","exhibitionism","human pet","virginity","group sex"];
-badWords = badWords.concat(badTags);
 
 function createCheckbox(target,id,checked){//target[,id]
 	let hohCheckbox = create("label",["hohCheckbox","el-checkbox__input"],false,target);		
@@ -713,13 +715,16 @@ function returnList(_list,skipProcessing){
 	//structuredClone is feature-detected; fall back to a JSON clone on older browsers.
 	//eslint-disable-next-line compat/compat
 	const list = typeof structuredClone === "function" ? structuredClone(_list) : JSON.parse(JSON.stringify(_list));
+	const lists = list && list.data && list.data.MediaListCollection && Array.isArray(list.data.MediaListCollection.lists)
+		? list.data.MediaListCollection.lists
+		: [];
 	let retl = [];
 	if(skipProcessing){
-		retl = list.data.MediaListCollection.lists.map(list => list.entries).flat();
+		retl = lists.map(list => list.entries || []).flat();
 	}
 	else {
-		retl = list.data.MediaListCollection.lists.map(list => {
-			return list.entries.map(entry => {
+		retl = lists.map(list => {
+			return (list.entries || []).map(entry => {
 				entry.isCustomList = list.isCustomList;
 				if(entry.isCustomList){
 					entry.listLocations = [list.name]
@@ -728,21 +733,23 @@ function returnList(_list,skipProcessing){
 					entry.listLocations = []
 				}
 				entry.scoreRaw = Math.min(entry.scoreRaw,100);
-				if(!entry.media.episodes && entry.media.nextAiringEpisode){
-					entry.media.episodes = entry.media.nextAiringEpisode.episode - 1
+				if(entry.media){
+					if(!entry.media.episodes && entry.media.nextAiringEpisode){
+						entry.media.episodes = entry.media.nextAiringEpisode.episode - 1
+					}
+					if(entry.media.a && entry.media.b){
+						entry.media.staff = removeGroupedDuplicates(
+							(entry.media.a.nodes || []).concat(
+								entry.media.b.nodes || []
+							),
+							e => e.id
+						);
+						delete entry.media.a;
+						delete entry.media.b;
+					}
 				}
 				if(entry.notes){
 					entry.listJSON = parseListJSON(entry.notes)
-				}
-				if(entry.media.a){
-					entry.media.staff = removeGroupedDuplicates(
-						entry.media.a.nodes.concat(
-							entry.media.b.nodes
-						),
-						e => e.id
-					);
-					delete entry.media.a;
-					delete entry.media.b;
 				}
 				if(entry.repeat > 10000){//counting eps as repeat, 10x One Piece as the plausibility baseline
 					entry.repeat = 0
@@ -904,6 +911,7 @@ function compatCheck(list,name,type,callback){
 
 //used by the stats module, and to safeguard the manga chapter guesses
 //publishing manga is a bit tricky, since Anilist doesn't track chapters
+//eslint-disable-next-line no-use-before-define
 const commonUnfinishedManga = m4_include(data/commonUnfinishedManga.json)
 if(NOW() - new Date(2026,8,17) > 365*24*60*60*1000){
 	console.log("remind hoh to update the commonUnfinishedManga list")
@@ -921,19 +929,32 @@ function emojiSanitize(string){
 }
 
 function looseMatcher(string,searcher){
-	return string.toLowerCase().includes(searcher.toLowerCase())
-	|| RegExp(searcher,"i").test(string.toLowerCase())
+	if(!string || !searcher){
+		return false
+	}
+	if(string.toLowerCase().includes(searcher.toLowerCase())){
+		return true
+	}
+	try{
+		return RegExp(searcher,"i").test(string.toLowerCase())
+	}
+	catch(e){
+		return false
+	}
 }
 
 const titlePicker = function(media){
-	let title = media.title.romaji
+	if(!media){
+		return ""
+	}
+	let title = (media.title && media.title.romaji) || "";
 	if(aliases.has(media.id)){
 		title = aliases.get(media.id)
 	}
-	else if(useScripts.titleLanguage === "NATIVE" && media.title.native){
+	else if(useScripts.titleLanguage === "NATIVE" && media.title && media.title.native){
 		title = media.title.native
 	}
-	else if(useScripts.titleLanguage === "ENGLISH" && media.title.english){
+	else if(useScripts.titleLanguage === "ENGLISH" && media.title && media.title.english){
 		title = media.title.english
 	}
 	if(useScripts.SFWmode){

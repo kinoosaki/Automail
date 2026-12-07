@@ -4,7 +4,7 @@ function cencorMediaPage(id){
 	}
 	let possibleLocation = document.querySelectorAll(".tags .tag .name");
 	if(possibleLocation.length){
-		if(possibleLocation.some(
+		if(Array.from(possibleLocation).some(
 			tag => badTags.some(
 				bad => tag.innerText.toLowerCase().includes(bad)
 			)

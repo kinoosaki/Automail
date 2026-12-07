@@ -50,12 +50,12 @@ function addFeedFilters(){
 			let blockRequire = true;
 			if(useScripts.blockWord && activityFeed.children[i].classList.contains("activity-text")){
 				try{
-					if(activityFeed.children[i].innerText.match(new RegExp(blockWordValue,"i"))){
+					if(activityFeed.children[i].innerText.match(new RegExp(useScripts.blockWordValue,"i"))){
 						blockRequire = false
 					}
 				}
 				catch(err){
-					if(activityFeed.children[i].innerText.toLowerCase().match(useScripts.blockWordValue.toLowerCase())){
+					if(activityFeed.children[i].innerText.toLowerCase().includes((useScripts.blockWordValue || "").toLowerCase())){
 						blockRequire = false
 					}
 				}
@@ -84,35 +84,38 @@ function addFeedFilters(){
 					"activityReread": "REPEATING"
 				};
 				if(activityFeed.children[i].classList.contains("activity-anime_list") || activityFeed.children[i].classList.contains("activity-manga_list")){
-					let status = blockerClassMap[
-							activityFeed.children[i].querySelector(".status").classList[1]
-						] || blockerMap[
-						Object.keys(blockerMap).find(
-							key => activityFeed.children[i].querySelector(".status").innerText.toLowerCase().includes(key)
-						)
-					]
-					if(status === "CURRENT"){
-						activityFeed.children[i].children[0].style.borderRightWidth = "0px";
-						activityFeed.children[i].children[0].style.marginRight = "0px"
-					}
-					else if(status === "COMPLETED"){
-						activityFeed.children[i].children[0].style.borderRightStyle = "solid";
-						activityFeed.children[i].children[0].style.borderRightWidth = "5px";
-						if(useScripts.CSSgreenManga && activityFeed.children[i].classList.contains("activity-anime_list")){
-							activityFeed.children[i].children[0].style.borderRightColor = "rgb(var(--color-blue))"
+					let statusEl = activityFeed.children[i].querySelector(".status");
+					if(statusEl){
+						let status = blockerClassMap[
+								statusEl.classList[1]
+							] || blockerMap[
+							Object.keys(blockerMap).find(
+								key => statusEl.innerText.toLowerCase().includes(key)
+							)
+						];
+						if(status === "CURRENT"){
+							activityFeed.children[i].children[0].style.borderRightWidth = "0px";
+							activityFeed.children[i].children[0].style.marginRight = "0px"
+						}
+						else if(status === "COMPLETED"){
+							activityFeed.children[i].children[0].style.borderRightStyle = "solid";
+							activityFeed.children[i].children[0].style.borderRightWidth = "5px";
+							if(useScripts.CSSgreenManga && activityFeed.children[i].classList.contains("activity-anime_list")){
+								activityFeed.children[i].children[0].style.borderRightColor = "rgb(var(--color-blue))"
+							}
+							else{
+								activityFeed.children[i].children[0].style.borderRightColor = "rgb(var(--color-green))"
+							}
+							activityFeed.children[i].children[0].style.marginRight = "-5px"
 						}
 						else{
-							activityFeed.children[i].children[0].style.borderRightColor = "rgb(var(--color-green))"
+							activityFeed.children[i].children[0].style.borderRightStyle = "solid";
+							activityFeed.children[i].children[0].style.borderRightWidth = "5px";
+							activityFeed.children[i].children[0].style.marginRight = "-5px";
+							activityFeed.children[i].children[0].style.borderRightColor = distributionColours[status];
 						}
-						activityFeed.children[i].children[0].style.marginRight = "-5px"
 					}
-					else{
-						activityFeed.children[i].children[0].style.borderRightStyle = "solid";
-						activityFeed.children[i].children[0].style.borderRightWidth = "5px";
-						activityFeed.children[i].children[0].style.marginRight = "-5px";
-						activityFeed.children[i].children[0].style.borderRightColor = distributionColours[status];
-					}
-				}	
+				}
 			}
 			const statusCheck = {
 				"planning": /^plans/i,
@@ -141,7 +144,10 @@ function addFeedFilters(){
 						blocker.media
 						&& (
 							activityFeed.children[i].classList.contains("activity-text")
-							|| activityFeed.children[i].querySelector(".status .title").href.match(/\/(anime|manga)\/(\d+)/)[2] !== blocker.media
+							|| (
+								activityFeed.children[i].querySelector(".status .title")
+								&& activityFeed.children[i].querySelector(".status .title").href.match(/\/(anime|manga)\/(\d+)/)[2] !== blocker.media
+							)
 						)
 					)
 					|| (

@@ -19,13 +19,15 @@ If you for any reason need the default look, you can click the "Show default not
 let prevLength = 0;
 let displayMode = "hoh";
 let notificationsObserver = null;
+let notificationPollTimer = null;
 
 let reasons = new Map();
 
 function enhanceNotifications(forceFlag){
 	//method: the real notifications are parsed, then hidden and a new list of notifications are created using a mix of parsed data and API calls.
 	//alternative method: auth (not implemented)
-	setTimeout(function(){
+	clearTimeout(notificationPollTimer);
+	notificationPollTimer = setTimeout(function(){
 		if((location.pathname === "/notifications" || location.pathname === "/notifications#") && !(useScripts.accessToken && false)){
 			enhanceNotifications()
 		}
@@ -168,6 +170,9 @@ You can also turn off this notice there.`,setting)
 				(data.data.Activity.replies.length <= 50 ? 0 : data.data.Activity.replies.length - 30),
 				data.data.Activity.replies.length
 			).forEach(function(reply){
+				if(!reply || !reply.user){
+					return
+				}
 				let quickCom = create("div","hohQuickCom",false,comment.children[1]);
 				let quickComName = create("span","hohQuickComName",reply.user.name,quickCom);
 				if(reply.user.name === whoAmI){
@@ -859,7 +864,7 @@ You can also turn off this notice there.`,setting)
 				active.text = (info.children[1] || {textContent: ""}).textContent
 			}
 		}
-		else{
+		else if(notification.children.length >= 2){
 			if(notification.innerText.includes("was recently added to the site")){
 				active.type = "newMedia";
 				active.text = notification.children[1].innerHTML
@@ -871,12 +876,14 @@ You can also turn off this notice there.`,setting)
 					expandReason.click()
 				}
 				setTimeout(function(){
-					active.text = notification.children[1].innerHTML;
-					findAct(active);
+					if(notification.children.length >= 2){
+						active.text = notification.children[1].innerHTML;
+						findAct(active);
+					}
 				},100);
 			}
 		}
-		if(active.type === "special"){
+		if(active.type === "special" && notification.children.length >= 2){
 			active.text = notification.children[1].innerHTML;//does not depend on user input
 			if(notification.children[1].children.length){
 				const info = notification.children[1].children[0];
@@ -922,7 +929,7 @@ You can also turn off this notice there.`,setting)
 				return
 			}
 			let type = data.data.Activity.type;
-			if(type === "ANIME_LIST" || type === "MANGA_LIST"){
+			if((type === "ANIME_LIST" || type === "MANGA_LIST") && data.data.Activity.media && data.data.Activity.media.coverImage){
 				Array.from(document.getElementsByClassName(data.data.Activity.id)).forEach(stuff => {
 					stuff.style.backgroundColor = data.data.Activity.media.coverImage.color || "rgb(var(--color-foreground))";
 					stuff.src = data.data.Activity.media.coverImage.large;
@@ -932,7 +939,7 @@ You can also turn off this notice there.`,setting)
 					}
 				})
 			}
-			else if(type === "TEXT"){
+			else if(type === "TEXT" && data.data.Activity.user && data.data.Activity.user.avatar){
 				Array.from(document.getElementsByClassName(data.data.Activity.id)).forEach(stuff => {
 					stuff.src = data.data.Activity.user.avatar.large;
 					stuff.classList.add("hohBackgroundUserCover");
@@ -945,9 +952,6 @@ You can also turn off this notice there.`,setting)
 					commentCallback(data)
 				}
 			}
-		};
-		let vars = {
-			find: i
 		};
 		if(activities[i].link[0] !== "a"){//activities with post link
 			let variables = {

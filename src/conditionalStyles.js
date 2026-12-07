@@ -427,6 +427,6 @@ if(useScripts.mediaTranslation && (languageFiles[useScripts.partialLocalisationL
 	})
 }
 if("ontouchstart" in document.documentElement){
-	document.documentElement.className += "hoh-touch-device";
+	document.documentElement.classList.add("hoh-touch-device");
 }
 //end "conditionalStyles.js"

@@ -1,4 +1,4 @@
-;(function(){
+void (function(){
 	const VERIFIED_KEY = "hohVerifiedUsers";
 	const LEGACY_VOID_KEY = "void-verified-users";
 	const STYLE_ID = "hohVerifiedUserStyles";
@@ -258,6 +258,7 @@
 		addInput.placeholder = translate("$vv_addUsernamePlaceholder");
 		const addBtn = create("button",["button","hohButton"],translate("$button_add"),addForm);
 		addBtn.type = "submit";
+		let renderRows;
 
 		let legacyRaw = null;
 		try{
@@ -306,7 +307,7 @@
 
 		const listWrap = create("div","hohVvUsersList",false,box);
 
-		const renderRows = function(){
+		renderRows = function(){
 			listWrap.textContent = "";
 			if(!users.length){
 				create("p",false,translate("$vv_noVerifiedUsers"),listWrap);

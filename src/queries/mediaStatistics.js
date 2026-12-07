@@ -36,9 +36,13 @@ fragment stuff on User{
 }`,
 			{userId: data.data.User.id},
 			function(stats){
+				if(!stats || !stats.data || !stats.data.User){
+					miscResults.innerText = "API error occurred";
+					return
+				}
 				let userList = [].concat(
 					...Object.keys(stats.data).map(
-						a => stats.data[a].following || []
+						a => (stats.data[a] && stats.data[a].following) || []
 					)
 				);
 				userList.push(stats.data.User);

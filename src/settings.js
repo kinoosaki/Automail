@@ -183,7 +183,11 @@ const useScriptsSettings = (function(){
 if(useScriptsSettings && typeof useScriptsSettings === "object" && !Array.isArray(useScriptsSettings)){
 	let keys = Object.keys(useScriptsSettings);
 	keys.forEach(//this is to keep the default settings if the version in local storage is outdated
-		key => useScripts[key] = useScriptsSettings[key]
+		key => {
+			if(key !== "save" && key !== "__proto__" && key !== "constructor" && key !== "prototype"){
+				useScripts[key] = useScriptsSettings[key]
+			}
+		}
 	)
 }
 if(hasOwn(useScripts,"automailAPI")){
@@ -197,19 +201,22 @@ function normalizeSettings(){
 		useScripts.softBlock = []
 	}
 	if(!useScripts.notificationColours || typeof useScripts.notificationColours !== "object" || Array.isArray(useScripts.notificationColours)){
-		useScripts.notificationColours = notificationColourDefaults
+		useScripts.notificationColours = {};
+		Object.keys(notificationColourDefaults).forEach(type => {
+			useScripts.notificationColours[type] = Object.assign({},notificationColourDefaults[type])
+		})
 	}
 	else{
 		Object.keys(notificationColourDefaults).forEach(type => {
 			const colour = useScripts.notificationColours[type];
 			if(!colour || typeof colour !== "object" || Array.isArray(colour)){
-				useScripts.notificationColours[type] = notificationColourDefaults[type]
+				useScripts.notificationColours[type] = Object.assign({},notificationColourDefaults[type])
 			}
 		})
 	}
 }
 normalizeSettings();
-if(userObject){
+if(userObject && userObject.options && userObject.options.titleLanguage){
 	useScripts.titleLanguage = userObject.options.titleLanguage
 }
 useScripts.save();

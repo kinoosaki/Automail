@@ -37,6 +37,7 @@ buttonFindChapters.onclick = function(){
 			return
 		}
 		let list = returnList(data,true).filter(a => a.status === "CURRENT" && a.media.status === "RELEASING");
+		let activeCount = list.filter(entry => !bannedEntries.has(entry.mediaId)).length;
 		let returnedItems = 0;
 		let goodItems = [];
 		let banContainer = create("div",false,false,scrollableContent.parentNode,"position:absolute;bottom:10px;left:10px");
@@ -68,14 +69,20 @@ buttonFindChapters.onclick = function(){
 				chapterClose.onclick = function(){
 					listing.remove();
 					bannedEntries.delete(item.id);
-					useScripts.bannedUpdates.splice(useScripts.bannedUpdates.findIndex(a => a.id === item.id));
+					let banIndex = useScripts.bannedUpdates.findIndex(a => a.id === item.id);
+					if(banIndex !== -1){
+						useScripts.bannedUpdates.splice(banIndex,1);
+					}
 					useScripts.save()
 				}
 			})
 		}
+		if(!activeCount){
+			loader.innerText = translate("$updates_noNewManga")
+		}
 		let checkListing = function(data){
 			returnedItems++;
-			if(returnedItems === list.length){
+			if(returnedItems === activeCount){
 				loader.innerText = "";
 				if(!goodItems.length){
 					loader.innerText = translate("$updates_noNewManga")
@@ -88,10 +95,13 @@ buttonFindChapters.onclick = function(){
 			let userIdCache = new Set();
 			data.data.Page.activities.forEach(function(activity){
 				if(activity.progress){
-					let chapterMatch = parseInt(activity.progress.match(/\d+$/)[0]);
-					if(!userIdCache.has(activity.userId) && chapterMatch !== 65535){
-						guesses.push(chapterMatch);
-						userIdCache.add(activity.userId)
+					let progressMatch = activity.progress.match(/\d+$/);
+					if(progressMatch){
+						let chapterMatch = parseInt(progressMatch[0]);
+						if(!userIdCache.has(activity.userId) && chapterMatch !== 65535){
+							guesses.push(chapterMatch);
+							userIdCache.add(activity.userId)
+						}
 					}
 				}
 			});

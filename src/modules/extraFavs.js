@@ -219,12 +219,12 @@ query($user: String!){
 				},
 				function(data){
 					favSection.style.maxHeight = (favSection.clientHeight || 615) + "px";
-					if(!data){
+					if(!data || !data.data || !data.data.User){
 						return//could be a private profile
 					}
 					let findTooltip = function(){
 						let possibleTooltip = document.querySelector(".tooltip.visible.animate-position");
-						if(possibleTooltip.innerText.match(/(TV|Movie)$/)){
+						if(possibleTooltip && possibleTooltip.innerText.match(/(TV|Movie)$/)){
 							possibleTooltip = null
 						}
 						if(
@@ -243,7 +243,7 @@ query($user: String!){
 					let elderText = null;
 					let elderRestorer = function(){
 						let possibleTooltip = findTooltip();
-						if(possibleTooltip){
+						if(possibleTooltip && elderText){
 							possibleTooltip.children[0].childNodes[0].textContent = elderText.title;
 							possibleTooltip.children[1].childNodes[0].textContent = elderText.extra;
 							possibleTooltip.style.transform = elderText.position;

@@ -178,14 +178,20 @@ function enhanceSocialTab(){
 		return
 	}
 	MakeStats();
+	let root = listOfFollowers[0].parentNode;
 	let idmap = {};//TODO, rewrite as actual map?
 	listOfFollowers.forEach(function(e,i){
 		if(!e.dataset.changed){
-			const avatarURL = e.querySelector(".avatar").dataset.src;
+			const avatarEl = e.querySelector(".avatar");
+			const avatarURL = avatarEl && avatarEl.dataset.src;
 			if(!avatarURL || avatarURL === "https://s4.anilist.co/file/anilistcdn/user/avatar/large/default.png"){
 				return
 			}
-			const id = avatarURL.split("/").pop().match(/\d+/g)[0];
+			const idMatches = avatarURL.split("/").pop().match(/\d+/g);
+			if(!idMatches){
+				return
+			}
+			const id = idMatches[0];
 			idmap[id] = i;
 			let change = scoreColors(e);
 			if(change){
@@ -213,6 +219,9 @@ function enhanceSocialTab(){
 			}`,
 			{users: Object.keys(idmap), media: mediaID},
 			function(res){
+				if(!res || !res.data || !res.data.Page || !res.data.Page.mediaList){
+					return
+				}
 				let unique = new Map();
 				res.data.Page.mediaList.forEach(media => {
 					unique.set(media.user.id,media)
@@ -248,13 +257,16 @@ function enhanceSocialTab(){
 		}
 	}
 /*add average score to social tab*/
-	let root = listOfFollowers[0].parentNode;
 	let distribution = {};
 	Object.keys(distributionColours).forEach(
 		status => distribution[status] = 0
 	);
 	listOfFollowers.forEach(function(follower){
-		let statusType = follower.querySelector(".status").innerText.toUpperCase();
+		let statusEl = follower.querySelector(".status");
+		if(!statusEl){
+			return
+		}
+		let statusType = statusEl.innerText.toUpperCase();
 		if(statusType === "WATCHING" || statusType === "READING"){
 			statusType = "CURRENT"
 		}
@@ -335,6 +347,9 @@ function enhanceSocialTab(){
 	}
 	let waiter = function(){
 		setTimeout(function(){
+			if(!location.pathname.match(/^\/(anime|manga)\/\d*(\/[\w-]*)?\/social/) || !root.isConnected){
+				return
+			}
 			if(root.childElementCount !== listOfFollowers.length){
 				enhanceSocialTab()
 			}

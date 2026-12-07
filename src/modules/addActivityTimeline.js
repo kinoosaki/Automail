@@ -24,7 +24,12 @@ async function addActivityTimeline(){
 		setTimeout(addActivityTimeline,200);
 		return
 	}
-	const status = document.querySelector(".actions .list .add").innerText;
+	const statusNode = document.querySelector(".actions .list .add");
+	if(!statusNode){
+		setTimeout(addActivityTimeline,200);
+		return
+	}
+	const status = statusNode.innerText;
 	let activityTimeline = create("div","#activityTimeline",false,followingLocation.parentNode);
 	let variables = {
 		mediaId: URLstuff[2],
@@ -56,7 +61,7 @@ query($userId: Int,$mediaId: Int,$page: Int){
 			cacheKey: `hohMediaTimeline${variables.mediaId}u${variables.userId}p${variables.page}`,
 			duration: 120*1000
 		});
-		if(data.errors){
+		if(!data || data.errors || !data.data || !data.data.Page){
 			return
 		}
 		if(data.data.Page.pageInfo.currentPage === 1){
@@ -224,7 +229,7 @@ query($userId: Int,$mediaId: Int,$page: Int){
 				removeChildren(searchResults);
 				Array.from(userList).sort((b,a) => 
 					(+a[1].first) - (+b[1].first)
-					|| a[1].scoreRaw - b[1].scoreRaw
+					|| a[1].score - b[1].score
 				).forEach(user => {
 					let row = create("p",false,false,searchResults);
 					create("a",false,user[0],row).href = "https://anilist.co/user/" + user[0];

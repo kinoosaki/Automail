@@ -1,7 +1,10 @@
 async function addActivityLinks(activityID){
 	async function arrowCallback(res){
+		if(!res){
+			return;
+		}
 		const {data, errors} = res;
-		if(errors){
+		if(errors || !data || !data.Activity){
 			return;
 		}
 		let adder = function(link){
@@ -182,23 +185,25 @@ query($userId: Int,$messengerId: Int,$createdAt: Int){
 		else{
 			res.previous = "FIRST";
 			const prevRes = await anilistAPI(queryPrevious, {variables});
-			const {data: pdata, errors} = prevRes;
-			if(!errors){
-				let link = create("a","hohPostLink","←",false,"left:-25px;");
-				link.title = "Previous activity";
-				link.rel = "prev";
-				link.href = pdata.Activity.siteUrl;
-				adder(link);
-				res.previous = pdata.Activity.siteUrl;
-				updateCache("hohActivity" + activityID, res);
-				pdata.Activity.type = data.Activity.type;
-				pdata.Activity.userId = variables.userId;
-				pdata.Activity.media = data.Activity.media;
-				pdata.Activity.messengerId = data.Activity.messengerId;
-				pdata.Activity.recipientId = data.Activity.recipientId;
-				pdata.Activity.recipient = data.Activity.recipient;
-				prevRes.next = document.URL;
-				saveCache("hohActivity" + pdata.Activity.id, Object.assign(prevRes,{data: pdata}), 20*60*1000);
+			if(prevRes){
+				const {data: pdata, errors} = prevRes;
+				if(!errors && pdata && pdata.Activity){
+					let link = create("a","hohPostLink","←",false,"left:-25px;");
+					link.title = "Previous activity";
+					link.rel = "prev";
+					link.href = pdata.Activity.siteUrl;
+					adder(link);
+					res.previous = pdata.Activity.siteUrl;
+					updateCache("hohActivity" + activityID, res);
+					pdata.Activity.type = data.Activity.type;
+					pdata.Activity.userId = variables.userId;
+					pdata.Activity.media = data.Activity.media;
+					pdata.Activity.messengerId = data.Activity.messengerId;
+					pdata.Activity.recipientId = data.Activity.recipientId;
+					pdata.Activity.recipient = data.Activity.recipient;
+					prevRes.next = document.URL;
+					saveCache("hohActivity" + pdata.Activity.id, Object.assign(prevRes,{data: pdata}), 20*60*1000);
+				}
 			}
 		}
 		if(res.next){
@@ -210,8 +215,11 @@ query($userId: Int,$messengerId: Int,$createdAt: Int){
 		}
 		else{
 			const nextRes = await anilistAPI(queryNext, {variables});
+			if(!nextRes){
+				return;
+			}
 			const {data: ndata, errors} = nextRes;
-			if(errors){
+			if(errors || !ndata || !ndata.Activity){
 				return;
 			}
 			let link = create("a","hohPostLink","→",false,"right:-25px;");

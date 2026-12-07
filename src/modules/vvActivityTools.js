@@ -1,4 +1,4 @@
-;(function(){
+void (function(){
 	const COLLAPSED_KEY = "hohCollapsedReplies";
 	const MAX_COLLAPSED_STORED = 500;
 
@@ -107,6 +107,25 @@
 		])
 	};
 
+	const scrollToReplyId = function(replyId){
+		if(!replyId){
+			return false
+		}
+		const reply = document.querySelector('.reply[data-hoh-reply-id="' + replyId + '"]');
+		if(!reply){
+			return false
+		}
+		const nav = document.querySelector(".nav");
+		const navHeight = nav ? nav.getBoundingClientRect().height : 60;
+		reply.style.scrollMarginTop = (navHeight + 12) + "px";
+		reply.scrollIntoView({behavior: "smooth", block: "start"});
+		reply.classList.add("hohReplyHighlightPulse");
+		setTimeout(() => {
+			reply.classList.remove("hohReplyHighlightPulse")
+		},2000);
+		return true
+	};
+
 	const processDirectReplyLinks = function(){
 		if(!useScripts.vvDirectReplyLinks){
 			return
@@ -153,25 +172,6 @@
 				actions.prepend(anchor)
 			}
 		})
-	};
-
-	const scrollToReplyId = function(replyId){
-		if(!replyId){
-			return false
-		}
-		const reply = document.querySelector('.reply[data-hoh-reply-id="' + replyId + '"]');
-		if(!reply){
-			return false
-		}
-		const nav = document.querySelector(".nav");
-		const navHeight = nav ? nav.getBoundingClientRect().height : 60;
-		reply.style.scrollMarginTop = (navHeight + 12) + "px";
-		reply.scrollIntoView({behavior: "smooth", block: "start"});
-		reply.classList.add("hohReplyHighlightPulse");
-		setTimeout(() => {
-			reply.classList.remove("hohReplyHighlightPulse")
-		},2000);
-		return true
 	};
 
 	let lastScrolledKey = "";

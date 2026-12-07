@@ -69,6 +69,9 @@ function moreImports(){
 	let selectedValues = {}
 
 	let apImport = function(type,file){
+		if(!file){
+			return;
+		}
 		let reader = new FileReader();
 		reader.readAsText(file,"UTF-8");
 		reader.onload = function(evt){
@@ -78,6 +81,7 @@ function moreImports(){
 			}
 			catch(e){
 				resultsErrors.innerText = "error parsing JSON";
+				return;
 			}
 			if(data.export.type !== type){
 				resultsErrors.innerText = "error wrong list";
@@ -632,6 +636,9 @@ function moreImports(){
 	let pushResultsAL = create("button",["hohButton","button"],"Import all",resultsAreaAL,"display:none;");
 	let resultsTableAL = create("div",false,false,resultsAreaAL);
 	let alImport = function(type,file){
+		if(!file){
+			return;
+		}
 		let reader = new FileReader();
 		reader.readAsText(file,"UTF-8");
 		reader.onload = function(evt){
@@ -641,6 +648,7 @@ function moreImports(){
 			}
 			catch(e){
 				resultsErrorsAL.innerText = "error parsing JSON";
+				return;
 			}
 			if(hasOwn(data, "user")){
 				resultsErrorsAL.innerText = "This is the Anilist JSON importer, but you uploaded a GDPR JSON file. You either uploaded the wrong file, or ment to use the importer further down the page.";
@@ -739,7 +747,7 @@ function moreImports(){
 									)
 								}
 								catch(e){
-									resultsWarningsAL.innerText += "\nAn error occured for mediaID " + show.mediaID;
+									resultsWarningsAL.innerText += "\nAn error occured for mediaID " + show.mediaId;
 								}
 								resultsStatusAL.innerText = (index + 1) + " of " + notAlready.length + " entries imported. Closing this tab will stop the import.";
 							};
@@ -790,6 +798,9 @@ function moreImports(){
 
 	gdpr_importInput.onchange = function(){
 		let file = gdpr_importInput.files[0];
+		if(!file){
+			return
+		}
 		let reader = new FileReader();
 		reader.readAsText(file,"UTF-8");
 		resultsStatusGDPR.innerText = "Loading GDPR JSON file...";
@@ -805,7 +816,7 @@ function moreImports(){
 				return
 			}
 			if(hasOwn(data, "User")){
-				resultsErrorsAL.innerText = "This is the GDPR JSON importer, but you uploaded a Anilist JSON file. You either uploaded the wrong file, or ment to use the importer further up the page.";
+				resultsErrorsGDPR.innerText = "This is the GDPR JSON importer, but you uploaded a Anilist JSON file. You either uploaded the wrong file, or ment to use the importer further up the page.";
 				return
 			}
 			if(data.user.display_name.toLowerCase() !== whoAmI.toLowerCase()){
@@ -842,7 +853,7 @@ function moreImports(){
 							return;
 						}
 						if(dataAnime.data.Viewer.name !== whoAmI){
-							alert("Signed in as\"" + whoAmI + "\" to Anilist, but as \"" + data.data.Viewer.name + "\" to the script.\n Go to settings > apps, revoke " + script_type + "'s permissions, and sign in with the scirpt again to fix this.");
+							alert("Signed in as\"" + whoAmI + "\" to Anilist, but as \"" + dataAnime.data.Viewer.name + "\" to the script.\n Go to settings > apps, revoke " + script_type + "'s permissions, and sign in with the scirpt again to fix this.");
 							return;
 						}
 						let listAnime = new Set(returnList(dataAnime,true).map(a => a.mediaId));

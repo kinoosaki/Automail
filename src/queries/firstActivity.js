@@ -20,6 +20,10 @@
 		}`;
 		generalAPIcall(userFirstQuery,{userId: userId},function(data){
 			miscResults.innerText = "";
+			if(!data || !data.data || !data.data.Activity){
+				miscResults.innerText = "No activity found";
+				return
+			}
 			let newPage = create("a",false,"https://anilist.co/activity/" + data.data.Activity.id,miscResults,"color:rgb(var(--color-blue));padding-right:30px;");
 			newPage.href = "/activity/" + data.data.Activity.id;
 			let createdAt = data.data.Activity.createdAt;
@@ -27,7 +31,7 @@
 			let possibleOlder = create("p",false,false,miscResults);
 			for(var i=1;i<=15;i++){
 				generalAPIcall(userFirstQuery,{userId: userId + i},function(data){
-					if(!data){return};
+					if(!data || !data.data || !data.data.Activity){return};
 					if(data.data.Activity.createdAt < createdAt){
 						createdAt = data.data.Activity.createdAt;
 						possibleOlder.innerText = "But the account is known to exist already at " + (new Date(createdAt * 1000));

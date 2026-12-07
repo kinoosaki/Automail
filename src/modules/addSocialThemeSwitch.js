@@ -19,11 +19,17 @@ function addSocialThemeSwitch(){
 	listView.onclick = function(){
 		document.querySelector(".hohThemeSwitch .active").classList.remove("active");
 		listView.classList.add("active");
-		document.querySelector(".user-social").classList.add("listView");
+		let socialEl = document.querySelector(".user-social");
+		if(socialEl){
+			socialEl.classList.add("listView");
+		}
 	}
 	cardView.onclick = function(){
 		document.querySelector(".hohThemeSwitch .active").classList.remove("active");
 		cardView.classList.add("active");
-		document.querySelector(".user-social.listView").classList.remove("listView");
+		let socialEl = document.querySelector(".user-social");
+		if(socialEl){
+			socialEl.classList.remove("listView");
+		}
 	}
 }

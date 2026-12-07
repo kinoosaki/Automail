@@ -55,7 +55,7 @@ exportModule({
 }
 .action.likes .button.liked .fa-heart,
 .like-wrap.thread_comment .button.liked .fa-heart {
-	color: var(--color-red);
+	color: rgb(var(--color-red));
 	stroke: rgba(0, 0, 0, 0);
 	stroke-width: 0;
 	font-size: 0.875em;

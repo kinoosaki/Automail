@@ -30,7 +30,7 @@ function addCompletedScores(){
 				}
 				scoreInfo.style.display = "none";
 				let callback = function(data){
-					if(!data){
+					if(!data || !data.data || !data.data.MediaList){
 						return
 					}
 					data = data.data.MediaList;
@@ -83,8 +83,14 @@ function addCompletedScores(){
 						scoreInfo.style.display = "inline"
 					}
 				};
+				const nameEl = status.parentNode.querySelector(".name") || (status.parentNode.children[0] !== status ? status.parentNode.children[0] : null);
+				const userMatch = location.pathname.match(/^\/user\/([^/]+)/);
+				const userName = nameEl ? nameEl.innerText.trim() : (userMatch ? decodeURIComponent(userMatch[1]) : "");
+				if(!userName){
+					return
+				}
 				const variables = {
-					userName: status.parentNode.children[0].innerText.trim(),
+					userName: userName,
 					mediaId: +mediaId[1]
 				};
 				const query = `

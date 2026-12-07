@@ -42,7 +42,7 @@ async function addMALscore(type,id){
 			cacheKey: "hohIDmal" + id,
 			duration: 30*60*1000
 		});
-		if(data.errors){
+		if(!data || data.errors || !data.data || !data.data.Media){
 			return
 		}
 		if(data.data.Media.idMal){
@@ -93,11 +93,11 @@ async function addMALscore(type,id){
 							"query($idMal:Int,$type:MediaType){Media(idMal:$idMal,type:$type){id title{romaji native english} coverImage{large color} siteUrl}}",
 							{
 								variables: {idMal:idMal,type:item[1].toUpperCase()},
-								cacheKey: "hohIDmalReverse" + idMal,
+								cacheKey: "hohIDmalReverse" + item[1] + idMal,
 								duration: 30*60*1000
 							}
 						);
-						if(reverseData.errors){
+						if(!reverseData || reverseData.errors || !reverseData.data || !reverseData.data.Media){
 							return
 						}
 						recImage.style.backgroundColor = reverseData.data.Media.coverImage.color || "rgb(var(--color-foreground))";

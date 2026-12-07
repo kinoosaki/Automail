@@ -1,4 +1,4 @@
-;(function(){
+void (function(){
 	const HOST_CONFIG_KEY = "hohImageHostConfig";
 	const GIF_STORAGE_KEY = "hohGifKeyboard";
 	const LEGACY_GIF_KEY = "void-verified-gif-keyboard";
@@ -781,26 +781,33 @@
 		const after = ta.value.slice(end);
 		const lines = (selection || "").split("\n");
 		const isRemoving = selection.startsWith(characters);
+		let firstLineDelta = 0;
 		let difference = 0;
-		const transformed = lines.map(line => {
+		const transformed = lines.map((line,index) => {
 			if(isRemoving && line.startsWith(characters)){
 				let removeLength = characters.length;
 				if(line.charAt(removeLength) === " "){
 					removeLength++
+				}
+				if(index === 0){
+					firstLineDelta = -removeLength
 				}
 				difference -= removeLength;
 				return line.slice(removeLength)
 			}
 			if(!isRemoving){
 				const prefix = characters + " ";
+				if(index === 0){
+					firstLineDelta = prefix.length
+				}
 				difference += prefix.length;
 				return prefix + line
 			}
 			return line
 		});
 		ta.value = before + transformed.join("\n") + after;
-		ta.selectionStart = start;
-		ta.selectionEnd = end + difference
+		ta.selectionStart = Math.max(firstLineStart,start + firstLineDelta);
+		ta.selectionEnd = Math.max(ta.selectionStart,end + difference)
 	};
 
 	const wrapVideoLink = function(ta,characters,regex){

@@ -30,7 +30,7 @@ async function addForumMediaNoAWC(){
 				let contextText = create("a",false,translate("$particle_by"),name);
 				name.appendChild(document.createTextNode(" "));
 				let nameWrap = create("a",false,false,name);
-				nameWrap.href = (thread.replyUser || thread.user).name;
+				nameWrap.href = "/user/" + (thread.replyUser || thread.user).name;
 				contextText.href = "/forum/thread/" + thread.id + "/comment/" + thread.replyCommentId;
 				let nameInner = create("span",false,(thread.replyUser || thread.user).name,nameWrap);
 			}
@@ -74,7 +74,7 @@ async function addForumMediaNoAWC(){
 					mediaTitle = mediaTitle.replace(/(2nd|Second) Season/,"2").replace(/\((\d+)\)/g,(string,year) => year);
 					let lastIndex = mediaTitle.slice(0,25).lastIndexOf(" ");
 					if(lastIndex > 20){
-						mediaTitle.slice(0,lastIndex);
+						mediaTitle = mediaTitle.slice(0,lastIndex);
 					}
 					else{
 						mediaTitle = mediaTitle.slice(0,20)

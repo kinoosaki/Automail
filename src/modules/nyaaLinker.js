@@ -1,5 +1,5 @@
 // Ported from Nyaa Linker by Metacor/eva (GPL-3.0), adapted for KinoList.
-;(function(){
+void (function(){
 	const BUTTON_CLASS = "hohNyaaBtn";
 	let hotkeyBound = false;
 	let observer = null;

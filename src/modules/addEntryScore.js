@@ -22,6 +22,9 @@ function addEntryScore(id,tries){
 					"query($id:Int,$name:String){MediaList(mediaId:$id,userName:$name){score progress media{episodes chapters}}}",
 					{id: id,name: whoAmI},
 					function(data){
+						if(!data || !data.data || !data.data.MediaList){
+							return
+						}
 						removeChildren(miniHolder);
 						let MediaList = data.data.MediaList;
 						let scoreSpanContainer = create("div","hohMediaScore",false,miniHolder);
@@ -45,12 +48,7 @@ function addEntryScore(id,tries){
 							if(useScripts.accessToken && ["POINT_100","POINT_10","POINT_10_DECIMAL","POINT_5"].includes(userObject.mediaListOptions.scoreFormat)){
 								let updateScore = function(isUp){
 									let score = MediaList.score;
-									if(isUp){
-										MediaList.score += stepSize
-									}
-									else{
-										MediaList.score -= stepSize
-									}
+									MediaList.score = (MediaList.score + (isUp ? stepSize : -stepSize)).roundPlaces(1);
 									if(MediaList.score >= minScore && MediaList.score <= maxScore){
 										scoreSpan.lastChild.remove();
 										scoreSpan.appendChild(scoreFormatter(MediaList.score,userObject.mediaListOptions.scoreFormat));
@@ -63,12 +61,9 @@ function addEntryScore(id,tries){
 											{id: id,score: MediaList.score},
 											data => {
 												if(!data){
-													if(isUp){
-														MediaList.score -= stepSize
-													}
-													else{
-														MediaList.score += stepSize
-													}
+													MediaList.score = score;
+													scoreSpan.lastChild.remove();
+													scoreSpan.appendChild(scoreFormatter(MediaList.score,userObject.mediaListOptions.scoreFormat));
 													scoreSpanContainer.style.color = "rgb(var(--color-red))";
 													scoreSpanContainer.title = "Updating score failed"
 												}
@@ -76,16 +71,13 @@ function addEntryScore(id,tries){
 										);
 										let blockingCache = parseStoredJSON(sessionStorage.getItem("hohEntryScore" + id + whoAmI));
 										if(blockingCache && blockingCache.data && blockingCache.data.data && blockingCache.data.data.MediaList){
-											blockingCache.data.data.MediaList.score = MediaList.score.roundPlaces(1);
+											blockingCache.data.data.MediaList.score = MediaList.score;
 											blockingCache.time = NOW();
 											sessionStorage.setItem("hohEntryScore" + id + whoAmI,JSON.stringify(blockingCache))
 										}
 									}
-									else if(MediaList.score < minScore){
-										MediaList.score = minScore
-									}
-									else if(MediaList.score > maxScore){
-										MediaList.score = maxScore
+									else{
+										MediaList.score = score
 									}
 								};
 								let changeMinus = create("span","hohChangeScore","-",false,"padding:2px;position:absolute;left:-1px;top:-2.5px;");
@@ -149,7 +141,7 @@ function addEntryScore(id,tries){
 					updateSubInfo(true)
 				}
 				setTimeout(function(){
-					if(!location.pathname.match(/^\/(anime|manga)/)){
+					if(!miniHolder.isConnected || !location.pathname.match(/^\/(anime|manga)/)){
 						return
 					}
 					editorChecker()

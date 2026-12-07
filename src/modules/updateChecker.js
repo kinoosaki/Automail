@@ -1,4 +1,4 @@
-;(function(){
+void (function(){
 	const RELEASES_API = "https://api.github.com/repos/kinoosaki/KinoList/releases?per_page=10";
 	const CACHE_KEY = "hohUpdateCheckCache";
 	const DISMISSED_KEY = "hohUpdateDismissed";

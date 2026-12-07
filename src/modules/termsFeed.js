@@ -24,7 +24,7 @@ If you use this feed, you may also be interested in the "Do not load images on t
 let page = 1;
 let searchParams = new URLSearchParams(location.search);
 if(searchParams.get("page")){
-	page = parseInt(searchParams.get("page"))
+	page = parseInt(searchParams.get("page")) || 1
 }
 let date = searchParams.get("date");
 let pageLocation = document.querySelector(".container");
@@ -79,7 +79,7 @@ if(searchParams.get("user")){
 	onlyUser.checked = true
 }
 if(searchParams.get("activity")){
-	onlyActivity = parseInt(searchParams.get("activity"))
+	onlyActivity = parseInt(searchParams.get("activity")) || null
 }
 onlyMediaInput.setAttribute("list","userMedialist");
 let feed = create("div","hohFeed",false,terms);
@@ -362,8 +362,7 @@ let viewSingleActivity = function(id){
 							user.href = "/user/" + reply.user.name + "/";
 							let text = create("div","status",false,rep,"padding-bottom:10px;margin-left:5px;max-width:100%;padding-top:10px;");
 							if(useScripts.termsFeedNoImages && !activity.renderingPermission){
-								let imgText = reply.text.replace(/<img.*?src=("|')(.*?)("|').*?>/g,img => {
-									let link = img.match(/<img.*?src=("|')(.*?)("|').*?>/)[2];
+								let imgText = reply.text.replace(/<img.*?src=("|')(.*?)("|').*?>/g,(img,_q1,link) => {
 									return "[<a href=\"" + link + "\">" + (link.length > 200 ? link.slice(0,200) + "…" : link) + "</a>]"
 								})
 								text.innerHTML = DOMPurify.sanitize(imgText)//reason for inner HTML: preparsed sanitized HTML from the Anilist API
@@ -514,12 +513,15 @@ let viewSingleActivity = function(id){
 				if(useScripts.termsFeedNoImages){
 					let imgCount = 0;
 					let webmCount = 0;
-					let imgText = activity.text.replace(/<img.*?src=("|')(.*?)("|').*?>/g,img => {
-						let link = img.match(/<img.*?src=("|')(.*?)("|').*?>/)[2];
+					let imgText = activity.text.replace(/<img.*?src=("|')(.*?)("|').*?>/g,(img,_q1,link) => {
 						imgCount++;
 						return "[<a href=\"" + link + "\">" + (link.length > 200 ? link.slice(0,200) + "…" : link) + "</a>]"
 					}).replace(/<video.*?video>/g,video => {
-						let link = video.match(/src=("|')(.*?)("|')/)[2];
+						let match = video.match(/src=("|')(.*?)("|')/);
+						if(!match){
+							return video
+						}
+						let link = match[2];
 						webmCount++;
 						return "[<a href=\"" + link + "\">" + (link.length > 200 ? link.slice(0,200) + "…" : link) + "</a>]"
 					})
@@ -1044,8 +1046,7 @@ let buildPage = function(activities,type,requestTime){
 						user.href = "/user/" + reply.user.name + "/";
 						let text = create("div","status",false,rep,"padding-bottom:10px;margin-left:5px;max-width:100%;padding-top:10px;");
 						if(useScripts.termsFeedNoImages && !activity.renderingPermission){
-							let imgText = reply.text.replace(/<img.*?src=("|')(.*?)("|').*?>/g,img => {
-								let link = img.match(/<img.*?src=("|')(.*?)("|').*?>/)[2];
+							let imgText = reply.text.replace(/<img.*?src=("|')(.*?)("|').*?>/g,(img,_q1,link) => {
 								return "[<a href=\"" + link + "\">" + (link.length > 200 ? link.slice(0,200) + "…" : link) + "</a>]"
 							})
 							text.innerHTML = DOMPurify.sanitize(imgText)//reason for inner HTML: preparsed sanitized HTML from the Anilist API
@@ -1197,12 +1198,15 @@ let buildPage = function(activities,type,requestTime){
 			if(useScripts.termsFeedNoImages){
 				let imgCount = 0;
 				let webmCount = 0;
-				let imgText = activity.text.replace(/<img.*?src=("|')(.*?)("|').*?>/g,img => {
-					let link = img.match(/<img.*?src=("|')(.*?)("|').*?>/)[2];
+				let imgText = activity.text.replace(/<img.*?src=("|')(.*?)("|').*?>/g,(img,_q1,link) => {
 					imgCount++;
 					return "[<a href=\"" + link + "\">" + (link.length > 200 ? link.slice(0,200) + "…" : link) + "</a>]"
 				}).replace(/<video.*?video>/g,video => {
-					let link = video.match(/src=("|')(.*?)("|')/)[2];
+					let match = video.match(/src=("|')(.*?)("|')/);
+					if(!match){
+						return video
+					}
+					let link = match[2];
 					webmCount++;
 					return "[<a href=\"" + link + "\">" + (link.length > 200 ? link.slice(0,200) + "…" : link) + "</a>]"
 				})
@@ -1824,7 +1828,7 @@ onlyMediaInput.onblur = function(){
 										else{
 											authAPIcall(
 												`mutation($progress: Int${(parseFloat(scoreInput.value) ? ",$score: Float" : "")},$id: Int){
-													SaveMediaListEntry(progress: $progress${(parseFloat(scoreInput.value) ? ", score: $score" : "")}),mediaId:$id){id}
+													SaveMediaListEntry(progress: $progress${(parseFloat(scoreInput.value) ? ", score: $score" : "")},mediaId:$id){id}
 												}`,
 												{id: media.id, progress: parseInt(progressInput.value), score: parseFloat(scoreInput.value)},
 												data => {

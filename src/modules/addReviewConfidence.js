@@ -9,7 +9,7 @@ exportModule({
 	},
 	code: function(){
 		let pageCount = 0;
-		const adultContent = userObject ? userObject.options.displayAdultContent : false;
+		const adultContent = userObject && userObject.options ? userObject.options.displayAdultContent : false;
 
 		const addReviewConfidence = async function(){
 			pageCount++
@@ -19,7 +19,7 @@ exportModule({
 				duration: 30*1000,
 				auth: adultContent // api doesn't return reviews for adult content unless authed + have the option enabled
 			})
-			if(errors){
+			if(errors || !data || !data.Page){
 				return;
 			}
 			const locationForIt = document.querySelector(".recent-reviews");
@@ -52,11 +52,13 @@ exportModule({
 				return;
 			}
 			const loadMore = container.querySelector(".load-more") || await watchElem(".load-more", container);
+			if(!loadMore.dataset.hohBound){
+				loadMore.dataset.hohBound = "true";
+				loadMore.addEventListener("click", () => {
+					checkMore() // a different load more button is created, so the listener needs to be reattached
+				})
+			}
 			addReviewConfidence()
-			loadMore.addEventListener("click", () => {
-				addReviewConfidence()
-				checkMore() // a different load more button is created, so the listener needs to be reattached
-			})
 			return;
 		};checkMore();
 	},

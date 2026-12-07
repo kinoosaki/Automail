@@ -211,7 +211,7 @@
 				return (media.episodes && media.episodes > 1000) || (media.duration && media.duration > 180);
 			}
 			else{
-				return (media.cahpters && media.chapters > 2000) || (media.volumes && media.volumes > 150);
+				return (media.chapters && media.chapters > 2000) || (media.volumes && media.volumes > 150);
 			}
 		},require: ["type","chapters","volumes","duration","episodes"]},
 		{name: "noSource",description: "No source",code: function(media){
@@ -303,7 +303,7 @@
 			return media.format === "MANGA" && media.status === "RELEASING" && (media.chapters || media.volumes)
 		},require: ["status","chapters","volumes"]},
 		{name: "duplicatedStudio",description: "Duplicated studio",code: function(media){
-			return (new Set(media.studios.nodes)).size !== media.studios.nodes.length;
+			return (new Set(media.studios.nodes.map(s => s.id))).size !== media.studios.nodes.length;
 		},require: ["studios{nodes{id}}"]},
 		{
 			name: "badEncoding",
@@ -403,7 +403,7 @@ query($type: MediaType,$page: Int){
 		});
 		if(res.errors){
 			if(res.errors.some(thing => thing.status === 429)){
-				const wait = Math.max(1000, NOW() - apiResetLimit*1000);
+				const wait = Math.max(1000, apiResetLimit*1000 - NOW());
 				return throttle = setTimeout(function(){checkData()},wait);
 			}
 			return create("p",false,"API error occurred",miscResults);

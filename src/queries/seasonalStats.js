@@ -167,7 +167,7 @@
 				if(formatDigest["ONE_SHOT"]){
 					create("p",false,"One shots: " + formatDigest["ONE_SHOT"],miscResults)
 				}
-				if(data.data.Page.activities[data.data.Page.activities.length - 1].createdAt*1000 >= limitTime){
+				if(data.data.Page.activities.length && data.data.Page.activities[data.data.Page.activities.length - 1].createdAt*1000 >= limitTime){
 					currentPage++;
 					create("p",false,"Loading more activities...",miscResults);
 					getData();

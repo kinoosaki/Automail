@@ -35,7 +35,8 @@ function betterReviewRatings(){
 	});
 	setTimeout(function(){//give anilist some time to generate them
 		reviews.forEach(likeElement => {
-			let likeExtra = document.getElementById(likeElement.attributes["aria-describedby"].value);
+			let describedBy = likeElement.attributes["aria-describedby"];
+			let likeExtra = describedBy && document.getElementById(describedBy.value);
 			if(likeExtra){
 				let matches = likeExtra.innerText.match(/(\d+) out of (\d+)/);
 				if(matches){

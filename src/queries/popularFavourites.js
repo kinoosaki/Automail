@@ -121,6 +121,9 @@ fragment stuff on User{
 				create("h1",false,translate("$heading_similarFavs"),miscResults,"color:rgb(var(--color-blue))");
 				let sharePerc = user => {
 					let total = user.favourites.anime.length + user.favourites.manga.length + me.favourites.anime.length + me.favourites.manga.length;
+					if(!total){
+						return 0
+					}
 					let shared = user.favourites.anime.filter(
 						a => me.favourites.anime.some(
 							b => a.id === b.id

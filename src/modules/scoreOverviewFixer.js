@@ -1,10 +1,10 @@
-function scoreOverviewFixer(){
-	if(!document.URL.match(/^https:\/\/anilist\.co\/(anime|manga)\//)){
+function scoreOverviewFixer(tries){
+	if(!document.URL.match(/^https:\/\/anilist\.co\/(anime|manga)\//) || (tries || 0) > 25){
 		return;
 	}
 	let overview = document.querySelector(".media .overview");
 	if(!overview){
-		setTimeout(scoreOverviewFixer,300);
+		setTimeout(() => scoreOverviewFixer((tries || 0) + 1),300);
 		return;
 	}
 	let follows = overview.querySelectorAll(".follow");
@@ -14,6 +14,6 @@ function scoreOverviewFixer(){
 		});
 	}
 	else{
-		setTimeout(scoreOverviewFixer,300);
+		setTimeout(() => scoreOverviewFixer((tries || 0) + 1),300);
 	}
 }

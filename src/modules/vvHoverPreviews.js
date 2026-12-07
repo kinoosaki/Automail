@@ -1,4 +1,4 @@
-;(function(){
+void (function(){
 	const miniProfilePopup = vvShared.createHoverPopup("hohMiniProfilePopup");
 	const miniMediaPopup = vvShared.createHoverPopup("hohMiniMediaPopup");
 	const imagePreviewPopup = vvShared.createHoverPopup("hohImagePreviewPopup");

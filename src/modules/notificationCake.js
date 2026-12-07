@@ -90,6 +90,6 @@ function notificationCake(){
 	}
 }
 
-if(useScripts.accessToken && !useScripts.mobileFriendly){
+if(useScripts.notifications && useScripts.accessToken && !useScripts.mobileFriendly){
 	setInterval(notificationCake,4*1000)
 }

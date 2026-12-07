@@ -485,6 +485,8 @@ function addComparisionPage(){
 		current = baseState + params;
 		history.replaceState({},"",baseState + params)
 	};
+	let addUser;
+	let deleteUser;
 	let drawUsers = function(){
 		removeChildren(table)
 		let userRow = create("tr");
@@ -694,7 +696,7 @@ function addComparisionPage(){
 		table.appendChild(userRow);
 		table.appendChild(headerRow)
 	};
-	let addUser = async function(userName,paramDemand){
+	addUser = async function(userName,paramDemand){
 		let handleData = function(data,cached){
 			users.push({
 				name: userName,
@@ -704,7 +706,7 @@ function addComparisionPage(){
 				status: false
 			});
 			let list = returnList(data,true);
-			if(!cached){
+			if(!cached || (list[0] && list[0].scoreRaw === undefined)){
 				let averageSum = 0;
 				let averageCount = 0;
 				list.forEach(alia => {
@@ -716,17 +718,17 @@ function addComparisionPage(){
 						averageCount++
 					}
 				});
-				averageSum = averageSum/averageCount;
+				averageSum = averageCount ? averageSum/averageCount : 0;
 				let varianceSum = 0;
 				list.forEach(alia => {
 					if(alia.scoreRaw){
 						varianceSum += Math.pow(alia.scoreRaw - averageSum,2)
 					}
 				})
-				let std = Math.sqrt(varianceSum/averageCount);
+				let std = averageCount ? Math.sqrt(varianceSum/averageCount) : 0;
 				list.forEach(alia => {
 					if(alia.scoreRaw){
-						alia.scoreNormal = (alia.scoreRaw - averageSum)/std
+						alia.scoreNormal = std ? (alia.scoreRaw - averageSum)/std : 0
 					}
 					else{
 						alia.scoreNormal = null
@@ -879,7 +881,7 @@ fragment mediaListEntry on MediaList{
 			const data = await anilistAPI(listQuery, {
 				variables: {name:userName,listType:type.toUpperCase()}
 			})
-			if(data.errors){
+			if(!data || data.errors || !data.data || !data.data.MediaListCollection || !data.data.MediaListCollection.user){
 				return
 			}
 			listCache[userName] = data;
@@ -887,11 +889,12 @@ fragment mediaListEntry on MediaList{
 		}
 		return
 	};
-	let deleteUser = function(index){
+	deleteUser = function(index){
 		users.splice(index,1);
 		shows.forEach(function(show){
 			show.score.splice(index,1);
 			show.scorePersonal.splice(index,1);
+			show.scoreNormal.splice(index,1);
 			show.status.splice(index,1);
 			show.progress.splice(index,1);
 			show.favourite.splice(index,1)
@@ -900,7 +903,10 @@ fragment mediaListEntry on MediaList{
 			return !show.status.every(status => status === "NOT")
 		});
 		if(guser === index){
-			guser = false
+			guser = false;
+			if(ratingMode === "user" || ratingMode === "userInverse"){
+				ratingMode = "average"
+			}
 		}
 		else if(guser > index){
 			guser--

@@ -189,9 +189,9 @@ fragment stuff on MediaList{
 											`mutation{SaveRecommendation(mediaId:${rec.first.id},mediaRecommendationId:${rec.second.id},rating:RATE_UP){id}}`,
 											{},
 											data => {
-												if(data.data){
+												if(data && data.data){
 													thumbsUpWrap.style.color = "rgb(var(--color-green))";
-													if(rec.userRating === "RATE_UP"){
+													if(rec.userRating === "RATE_DOWN"){
 														thumbsDownWrap.style.color = "inherit";
 														rec.rating++;
 													}

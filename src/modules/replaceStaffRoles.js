@@ -32,7 +32,9 @@ if(!insertParent && !insertParentCharacters){
 	setTimeout(selfcaller	,200);
 	return;
 }
-insertParentCharacters.classList.add("hohSubstitute");
+if(insertParentCharacters){
+	insertParentCharacters.classList.add("hohSubstitute");
+}
 let substitution = false;
 if(!insertParent){
 	insertParent = create("div",["media-roles","container","substitution"],false,insertParentCharacters.parentNode);
@@ -109,9 +111,15 @@ hohMediaSort.style.marginTop = "3px";
 let initPerformed = false;
 let UIinit = function(){
 	initPerformed = true;
-	insertParent.parentNode.insertBefore(hohMediaSort,insertParentCharacters);
-	insertParent.insertBefore(hohMediaRoles,insertParent.children[0]);
-	insertParentCharacters.insertBefore(hohCharacterRolesBox,insertParentCharacters.children[0]);
+	if(insertParentCharacters){
+		insertParent.parentNode.insertBefore(hohMediaSort,insertParentCharacters);
+		insertParent.insertBefore(hohMediaRoles,insertParent.children[0]);
+		insertParentCharacters.insertBefore(hohCharacterRolesBox,insertParentCharacters.children[0]);
+	}
+	else{
+		insertParent.parentNode.insertBefore(hohMediaSort,insertParent);
+		insertParent.insertBefore(hohMediaRoles,insertParent.children[0]);
+	}
 	if(document.querySelector(".filters.container")){
 		document.querySelector(".filters.container").remove()
 	}
@@ -534,7 +542,7 @@ let listRenderer = function(){
 					create("h3","hohYearHeading",voiceYear,hohCharacterRoles)
 				}
 				else if(!(anime.startDate.year || anime.endDate.year) && voiceYear > 0){
-					animeYear = 0;
+					voiceYear = 0;
 					create("h3","hohYearHeading","No date",hohCharacterRoles)
 				}
 			}
@@ -544,7 +552,7 @@ let listRenderer = function(){
 					create("h3","hohYearHeading",voiceYear,hohCharacterRoles)
 				}
 				else if(!(anime.startDate.year || anime.endDate.year) && voiceYear > 0){
-					animeYear = 0;
+					voiceYear = 0;
 					create("h3","hohYearHeading","No date",hohCharacterRoles)
 				}
 			}
@@ -704,7 +712,7 @@ let listRenderer = function(){
 		if(amountAnime + amountManga){
 			create("span",false,translate("$staff_meanScore"),digestStats);
 			let averageNode = create("span",false,((sumScoresAnime + sumScoresManga)/(amountAnime + amountManga)).roundPlaces(1),digestStats,"color:rgb(var(--color-blue))");
-			if(((sumScoresAnime + sumScoresManga)/(amountAnime + amountManga)) === 10 && userObject.mediaListOptions.scoreFormat === "POINT_10"){//https://anilist.co/activity/49407649
+			if(((sumScoresAnime + sumScoresManga)/(amountAnime + amountManga)) === 10 && userObject && userObject.mediaListOptions && userObject.mediaListOptions.scoreFormat === "POINT_10"){//https://anilist.co/activity/49407649
 				averageNode.innerText += "/100"
 			}
 			if(sumScoresAnime && sumScoresManga){
@@ -751,6 +759,98 @@ let refreshAutocomplete = function(){
 		value => create("option",false,false,dataList).value = value
 	)
 };
+const staffQuery = `
+query($id: Int,$page: Int,$type: MediaType){
+	Staff(id: $id){
+		staffMedia(
+			sort: POPULARITY_DESC,
+			type: $type,
+			page: $page
+		){
+			edges{
+				staffRole
+				node{
+					id
+					format
+					episodes
+					chapters
+					volumes
+					popularity
+					duration
+					status
+					averageScore
+					coverImage{large}
+					startDate{year month day}
+					endDate{year month day}
+					title{romaji native english}
+					tags{name}
+					genres
+					mediaListEntry{
+						status
+						progress
+						progressVolumes
+						repeat
+						notes
+						scoreRaw: score(format: POINT_100)
+					}
+				}
+			}
+			pageInfo{
+				currentPage
+				lastPage
+				hasNextPage
+			}
+		}
+	}
+}`;
+const staffVoice = `
+query($id: Int,$page: Int){
+	Staff(id: $id){
+		characters(
+			sort: ID,
+			page: $page
+		){
+			edges{
+				node{
+					id
+					image{large}
+					name{first last native}
+				}
+				role
+				media{
+					id
+					format
+					episodes
+					chapters
+					volumes
+					popularity
+					duration
+					status
+					averageScore
+					coverImage{large}
+					startDate{year month day}
+					endDate{year month day}
+					title{romaji native english}
+					tags{name}
+					genres
+					mediaListEntry{
+						status
+						progress
+						progressVolumes
+						repeat
+						notes
+						scoreRaw: score(format: POINT_100)
+					}
+				}
+			}
+			pageInfo{
+				currentPage
+				lastPage
+				hasNextPage
+			}
+		}
+	}
+}`;
 let animeHandler = function(data){
 	if(data.data.Staff.staffMedia.pageInfo.hasNextPage === true){
 		authAPIcall(
@@ -930,98 +1030,6 @@ let voiceHandler = function(data){
 	refreshAutocomplete();
 	listRenderer();
 };
-const staffQuery = `
-query($id: Int,$page: Int,$type: MediaType){
-	Staff(id: $id){
-		staffMedia(
-			sort: POPULARITY_DESC,
-			type: $type,
-			page: $page
-		){
-			edges{
-				staffRole
-				node{
-					id
-					format
-					episodes
-					chapters
-					volumes
-					popularity
-					duration
-					status
-					averageScore
-					coverImage{large}
-					startDate{year month day}
-					endDate{year month day}
-					title{romaji native english}
-					tags{name}
-					genres
-					mediaListEntry{
-						status
-						progress
-						progressVolumes
-						repeat
-						notes
-						scoreRaw: score(format: POINT_100)
-					}
-				}
-			}
-			pageInfo{
-				currentPage
-				lastPage
-				hasNextPage
-			}
-		}
-	}
-}`;
-const staffVoice = `
-query($id: Int,$page: Int){
-	Staff(id: $id){
-		characters(
-			sort: ID,
-			page: $page
-		){
-			edges{
-				node{
-					id
-					image{large}
-					name{first last native}
-				}
-				role
-				media{
-					id
-					format
-					episodes
-					chapters
-					volumes
-					popularity
-					duration
-					status
-					averageScore
-					coverImage{large}
-					startDate{year month day}
-					endDate{year month day}
-					title{romaji native english}
-					tags{name}
-					genres
-					mediaListEntry{
-						status
-						progress
-						progressVolumes
-						repeat
-						notes
-						scoreRaw: score(format: POINT_100)
-					}
-				}
-			}
-			pageInfo{
-				currentPage
-				lastPage
-				hasNextPage
-			}
-		}
-	}
-}`;
 const variables = {
 	page: 1,
 	id: URLstuff[1]

@@ -22,10 +22,11 @@ query($page: Int){
 			{page: page},
 			data => {
 				data.data.Page.activities.forEach(function(message){
+					let pureMessage = message.pure || "";
 					if(
-						message.pure.includes("AWC")
-						|| message.pure.match(/^.{0,8}(thanks|tha?n?x|thank|ty).*follow.{0,10}(http.*(jpg|png|gif))?.{0,10}$/i)
-						|| message.pure.match(/for( the)? follow/i)
+						pureMessage.includes("AWC")
+						|| pureMessage.match(/^.{0,8}(thanks|tha?n?x|thank|ty).*follow.{0,10}(http.*(jpg|png|gif))?.{0,10}$/i)
+						|| pureMessage.match(/for( the)? follow/i)
 					){
 						return
 					};

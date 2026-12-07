@@ -83,16 +83,14 @@ exportModule({
 					let rows = 3;
 					let mode = fitMode.value;
 
-					displayBox.parentNode.querySelector(".hohDisplayBoxClose").onclick = function(){
-						displayBox.parentNode.remove();
+					displayBox.parentNode.querySelector(".hohDisplayBoxClose").addEventListener("click",function(){
 						keepUpdating = false;
-						cardList.forEach(function(card){
+						document.querySelectorAll(".entry-card.row,.entry.row").forEach(function(card){
 							card.draw3x3selected = false;
 							card.style.borderStyle = "none"
 						});
-						counter = 0;
 						linkList = []
-					};
+					});
 
 					let finalCanvas = create("canvas",false,false,displayBox,"max-height: 60%;max-width: 90%");
 					let ctx = finalCanvas.getContext("2d");
@@ -403,28 +401,30 @@ exportModule({
 			let filterBox = document.querySelector(".entry-filter input");
 			let searchParams = new URLSearchParams(location.search);
 			let paramSearch = searchParams.get("search");
-			if(paramSearch){
-				filterBox.value = decodeURIComponent(paramSearch);
-				let event = new Event("input");
-				filterBox.dispatchEvent(event)
+			if(filterBox){
+				if(paramSearch){
+					filterBox.value = decodeURIComponent(paramSearch);
+					let event = new Event("input");
+					filterBox.dispatchEvent(event)
+				}
+				let filterChange = function(){
+					let newURL = location.protocol + "//" + location.host + location.pathname 
+					if(filterBox.value === ""){
+						searchParams.delete("search")
+					}
+					else{
+						searchParams.set("search",encodeURIComponent(filterBox.value));
+						newURL += "?" + searchParams.toString()
+					}
+					current = newURL;
+					history.replaceState({},"",newURL);
+					if(document.querySelector(".el-icon-circle-close")){
+						document.querySelector(".el-icon-circle-close").onclick = filterChange
+					}
+				}
+				filterBox.oninput = filterChange;
+				filterChange();
 			}
-			let filterChange = function(){
-				let newURL = location.protocol + "//" + location.host + location.pathname 
-				if(filterBox.value === ""){
-					searchParams.delete("search")
-				}
-				else{
-					searchParams.set("search",encodeURIComponent(filterBox.value));
-					newURL += "?" + searchParams.toString()
-				}
-				current = newURL;
-				history.replaceState({},"",newURL);
-				if(document.querySelector(".el-icon-circle-close")){
-					document.querySelector(".el-icon-circle-close").onclick = filterChange
-				}
-			}
-			filterBox.oninput = filterChange;
-			filterChange();
 			let mutationConfig = {
 				attributes: false,
 				childList: true,
@@ -454,65 +454,68 @@ exportModule({
 				if(document.querySelector(".medialist").classList.contains("POINT_5")){
 					maxScore = 5;
 				}
-				let scoreChanger = function(){
-					observer.disconnect();
-					lists.querySelectorAll(".list-entries .row .score").forEach(function(entry){
-						if(!entry.childElementCount){
-							let updateScore = function(isUp){
-								let score = parseFloat(entry.attributes.score.value);
-								if(isUp){
-									score += stepSize
-								}
-								else{
-									score -= stepSize
-								}
-								if(score >= minScore && score <= maxScore){
-									let id = parseInt(entry.previousElementSibling.children[0].href.match(/(anime|manga)\/(\d+)/)[2]);
-									lists.querySelectorAll("[href=\"" + entry.previousElementSibling.children[0].attributes.href.value + "\"]").forEach(function(rItem){
-										rItem.parentNode.nextElementSibling.attributes.score.value = score.roundPlaces(1);
-										rItem.parentNode.nextElementSibling.childNodes[1].textContent = " " + score.roundPlaces(1) + " "
-									});
-									authAPIcall(
-										`mutation($id:Int,$score:Float){
-											SaveMediaListEntry(mediaId:$id,score:$score){
-												score
-											}
-										}`,
-										{id:id,score:score},function(data){
-											if(!data){
-												if(isUp){
-													score -= stepSize
-												}
-												else{
-													score += stepSize
-												}
-												lists.querySelectorAll("[href=\"" + entry.previousElementSibling.children[0].attributes.href.value + "\"]").forEach(function(rItem){
-													rItem.parentNode.nextElementSibling.attributes.score.value = score.roundPlaces(1);
-													rItem.parentNode.nextElementSibling.childNodes[1].textContent = " " + score.roundPlaces(1) + " "
-												})
-											}
-										}
-									);
-								}
-							};
-							let changeMinus = create("span","hohChangeScore","-");
-							entry.insertBefore(changeMinus,entry.firstChild);
-							let changePluss = create("span","hohChangeScore","+",entry);
-							if(useScripts.CSSdecimalPoint){
-								entry.classList.add("hohNeedsPositioning");
-								changePluss.style.position = "absolute";
-								changePluss.style.right = "calc(50% - 2em)";
-							}
-							changeMinus.onclick = function(){updateScore(false)};
-							changePluss.onclick = function(){updateScore(true)}
-						}
-					});
-					observer.observe(lists,mutationConfig)
-				}
 				let lists = document.querySelector(".lists");
-				let observer = new MutationObserver(scoreChanger);
-				observer.observe(lists,mutationConfig);
-				scoreChanger()
+				if(lists){
+					let observer;
+					let scoreChanger = function(){
+						observer.disconnect();
+						lists.querySelectorAll(".list-entries .row .score").forEach(function(entry){
+							if(!entry.childElementCount){
+								let updateScore = function(isUp){
+									let score = parseFloat(entry.attributes.score.value);
+									if(isUp){
+										score += stepSize
+									}
+									else{
+										score -= stepSize
+									}
+									if(score >= minScore && score <= maxScore){
+										let id = parseInt(entry.previousElementSibling.children[0].href.match(/(anime|manga)\/(\d+)/)[2]);
+										lists.querySelectorAll("[href=\"" + entry.previousElementSibling.children[0].attributes.href.value + "\"]").forEach(function(rItem){
+											rItem.parentNode.nextElementSibling.attributes.score.value = score.roundPlaces(1);
+											rItem.parentNode.nextElementSibling.childNodes[1].textContent = " " + score.roundPlaces(1) + " "
+										});
+										authAPIcall(
+											`mutation($id:Int,$score:Float){
+												SaveMediaListEntry(mediaId:$id,score:$score){
+													score
+												}
+											}`,
+											{id:id,score:score},function(data){
+												if(!data){
+													if(isUp){
+														score -= stepSize
+													}
+													else{
+														score += stepSize
+													}
+													lists.querySelectorAll("[href=\"" + entry.previousElementSibling.children[0].attributes.href.value + "\"]").forEach(function(rItem){
+														rItem.parentNode.nextElementSibling.attributes.score.value = score.roundPlaces(1);
+														rItem.parentNode.nextElementSibling.childNodes[1].textContent = " " + score.roundPlaces(1) + " "
+													})
+												}
+											}
+										);
+									}
+								};
+								let changeMinus = create("span","hohChangeScore","-");
+								entry.insertBefore(changeMinus,entry.firstChild);
+								let changePluss = create("span","hohChangeScore","+",entry);
+								if(useScripts.CSSdecimalPoint){
+									entry.classList.add("hohNeedsPositioning");
+									changePluss.style.position = "absolute";
+									changePluss.style.right = "calc(50% - 2em)";
+								}
+								changeMinus.onclick = function(){updateScore(false)};
+								changePluss.onclick = function(){updateScore(true)}
+							}
+						});
+						observer.observe(lists,mutationConfig)
+					}
+					observer = new MutationObserver(scoreChanger);
+					observer.observe(lists,mutationConfig);
+					scoreChanger()
+				}
 			}
 		};waiter()
 	}

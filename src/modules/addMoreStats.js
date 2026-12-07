@@ -60,7 +60,8 @@ function addMoreStats(){
 			user = nameContainer.innerText
 		}
 		else{
-			user = decodeURIComponent(document.URL.match(/user\/(.+)\/stats\/?/)[1])
+			let userMatch = document.URL.match(/user\/([^/?#]+)/);
+			user = userMatch ? decodeURIComponent(userMatch[1]) : ""
 		}
 		const loginMessage = "Requires being signed in to the script. You can do that at the bottom of the settings page https://anilist.co/settings/apps";
 		let statusSearchCache = [];

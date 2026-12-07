@@ -1,4 +1,4 @@
-;(function(){
+void (function(){
 	const IMPORT_FLAG = "hohVoidVerifiedImportVersion";
 	const IMPORT_VERSION = 1;
 	const HOST_CONFIG_KEY = "hohImageHostConfig";
