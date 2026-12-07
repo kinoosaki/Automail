@@ -1265,22 +1265,22 @@
 }
 .hohTaskbarRange{
 	width: 70px;
-	margin-right: 4px;
+	margin-right: 2px;
 	accent-color: rgb(var(--color-text-lighter));
 }
 .hohTaskbarValue{
 	display: inline-flex;
 	align-items: center;
-	justify-content: flex-end;
+	justify-content: center;
 	align-self: center;
-	min-width: 34px;
+	min-width: 28px;
 	padding: 3px 0;
 	border: 1px solid transparent;
 	font-size: 1.2rem;
 	line-height: normal;
 	font-variant-numeric: tabular-nums;
 	color: rgb(var(--color-text-lighter));
-	margin-right: 4px;
+	margin-right: 2px;
 }
 .hohDraftRow{
 	display: flex;
