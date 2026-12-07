@@ -120,7 +120,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-**Kinosaki fork (Automail)** — releases v1.0-v1.4.12 before the KinoList rebrand. Pre-release builds (v1.1-dev, v1.2-dev, v1.3-dev) are omitted because they duplicate the stable releases that followed.
+**Kinosaki fork (Automail)** — releases v1.0-v1.4.12 before the KinoList rebrand. Pre-release builds are omitted because they duplicate the stable releases that followed.
 
 ## v1.4.12
 
@@ -379,6 +379,7 @@ New API wrapper (synthtech)
 ### Changed
 
 - Changed mobile tag voting, to work with the native site change
+- Updated Portuguese translation. (samOAK)
 
 ### Removed
 
@@ -388,10 +389,6 @@ New API wrapper (synthtech)
 ### Broken
 
 - Genres and tags table accidentally affected by tag description change. Upgrade to v9.99.78
-
-### Changed
-
-- Updated Portuguese translation. (samOAK)
 
 ## v9.99.73
 
