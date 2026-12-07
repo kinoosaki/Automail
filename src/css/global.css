@@ -9,7 +9,7 @@ body{
 	display: none;
 }
 .apps + #hohSettings{
-	display: inline;
+	display: block;
 }
 #hohSettings textarea,
 #hohSettings input,

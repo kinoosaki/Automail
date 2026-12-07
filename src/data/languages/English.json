@@ -447,6 +447,7 @@
 "$relations_button_followBack": "Follow Back",
 "$relations_button_following": "Following",
 "$relations_button_unfollow": "Unfollow",
+"$relations_button_retrying": "Retrying in {0}s...",
 "$relations_button_retry": "Retry",
 "$relations_button_retryNow": "Retry Now",
 "$relations_rateLimit_waiting": "Rate limited by AniList API ({0}). Retrying automatically in {1}s...",

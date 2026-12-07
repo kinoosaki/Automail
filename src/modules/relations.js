@@ -678,45 +678,108 @@ exportModule({
 			}
 		};
 
+		const toggleButtonsInFlight = new Map();
+
+		const isRateLimitResponse = function(res){
+			return Boolean(
+				res
+				&& res.errors
+				&& res.errors.some(err => err.status === 429 || err.status === null)
+			)
+		};
+
 		const toggleFollowUser = async function(user,button){
-			if(button.disabled){
+			const pendingButton = toggleButtonsInFlight.get(user.id);
+			if(pendingButton){
+				toggleButtonsInFlight.set(user.id,button);
+				button.disabled = true;
 				return
 			}
+			toggleButtonsInFlight.set(user.id,button);
 			button.disabled = true;
-			const res = await anilistAPI(
-				"mutation($userId: Int){ToggleFollow(userId: $userId){id name isFollowing}}",
-				{
-					variables: {userId: user.id},
-					auth: true
+			const getActiveButton = function(){
+				const activeButton = toggleButtonsInFlight.get(user.id);
+				return activeButton && document.body.contains(activeButton) ? activeButton : null
+			};
+			try{
+				let res = null;
+				for(let retryAttempt = 0; retryAttempt <= MAX_RATE_LIMIT_RETRIES; retryAttempt++){
+					//eslint-disable-next-line no-await-in-loop
+					res = await anilistAPI(
+						"mutation($userId: Int){ToggleFollow(userId: $userId){id name isFollowing}}",
+						{
+							variables: {userId: user.id},
+							auth: true
+						}
+					);
+					if(!isActiveSession()){
+						return
+					}
+					if(!isRateLimitResponse(res) || retryAttempt >= MAX_RATE_LIMIT_RETRIES){
+						break
+					}
+					const delayMs = getRetryDelayMs(retryAttempt);
+					const retryAt = NOW() + delayMs;
+					let activeButton = getActiveButton();
+					if(activeButton){
+						activeButton.classList.add("is-retrying")
+					}
+					while(NOW() < retryAt){
+						if(!isActiveSession()){
+							return
+						}
+						activeButton = getActiveButton();
+						if(activeButton){
+							activeButton.textContent = translate("$relations_button_retrying",[Math.max(1,Math.ceil((retryAt - NOW()) / 1000))])
+						}
+						//eslint-disable-next-line no-await-in-loop
+						await new Promise(resolve => { setTimeout(resolve,1000); })
+					}
+					activeButton = getActiveButton();
+					if(activeButton){
+						activeButton.classList.remove("is-retrying");
+						applyFollowButtonState(activeButton,user)
+					}
 				}
-			);
-			if(!isActiveSession() || !document.body.contains(button)){
-				return
-			}
-			button.disabled = false;
-			if(!res || res.errors || !res.data || !res.data.ToggleFollow){
-				button.classList.add("is-error");
-				setTimeout(() => {
-					button.classList.remove("is-error")
-				},1500);
-				return
-			}
-			const nowFollowing = Boolean(res.data.ToggleFollow.isFollowing);
-			syncFollowStateAcrossMaps(user,nowFollowing);
-			applyFollowButtonState(button,user);
-			updateAllTabCounts();
+				if(!res || res.errors || !res.data || !res.data.ToggleFollow){
+					const activeButton = getActiveButton();
+					if(activeButton){
+						applyFollowButtonState(activeButton,user);
+						activeButton.classList.add("is-error");
+						setTimeout(() => {
+							activeButton.classList.remove("is-error")
+						},1500)
+					}
+					return
+				}
+				const nowFollowing = Boolean(res.data.ToggleFollow.isFollowing);
+				syncFollowStateAcrossMaps(user,nowFollowing);
+				const activeButton = getActiveButton();
+				if(activeButton){
+					applyFollowButtonState(activeButton,user)
+				}
+				updateAllTabCounts();
 
-			const effectiveMyId = whoAmIid || myUserId || (isOwnProfile ? targetUserId : 0);
-			if(effectiveMyId){
-				apiCache.removeItem("hohFollowingCount" + effectiveMyId)
-			}
-			apiCache.removeItem("hohFollowersCount" + user.id);
+				const effectiveMyId = whoAmIid || myUserId || (isOwnProfile ? targetUserId : 0);
+				if(effectiveMyId){
+					apiCache.removeItem("hohFollowingCount" + effectiveMyId)
+				}
+				apiCache.removeItem("hohFollowersCount" + user.id);
 
-			if(isOwnProfile){
-				const followingCountEl = document.getElementById("hohFollowingCount");
-				if(followingCountEl && /^\d+$/.test(followingCountEl.textContent.trim())){
-					const currentNum = parseInt(followingCountEl.textContent.trim(),10);
-					followingCountEl.textContent = Math.max(0,currentNum + (nowFollowing ? 1 : -1))
+				if(isOwnProfile){
+					const followingCountEl = document.getElementById("hohFollowingCount");
+					if(followingCountEl && /^\d+$/.test(followingCountEl.textContent.trim())){
+						const currentNum = parseInt(followingCountEl.textContent.trim(),10);
+						followingCountEl.textContent = Math.max(0,currentNum + (nowFollowing ? 1 : -1))
+					}
+				}
+			}
+			finally{
+				const activeButton = getActiveButton();
+				toggleButtonsInFlight.delete(user.id);
+				if(activeButton){
+					activeButton.classList.remove("is-retrying");
+					activeButton.disabled = false
 				}
 			}
 		};
