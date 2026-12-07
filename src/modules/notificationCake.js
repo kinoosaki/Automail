@@ -1,6 +1,6 @@
 function notificationCake(){
 	let notificationDot = document.querySelector(".notification-dot");
-	if(notificationDot && (!notificationDot.childElementCount)){
+	if(notificationDot && (!notificationDot.querySelector(".hohNotificationCake"))){
 		authAPIcall(
 			queryAuthNotifications,
 			{page:1,name:whoAmI},
@@ -63,14 +63,13 @@ function notificationCake(){
 					cakeCtx.fillStyle = "#fff2f2";
 					cakeCtx.fillText(User.unreadNotificationCount,60,76);
 					cakeCanvas.title = names.join("\n");
-					const oldDismisser = document.querySelector(".hohDismiss");
-					if(oldDismisser){
-						oldDismisser.remove()
-					}
 					if(useScripts.dismissDot){
-						let dismisser = create("span","hohDismiss",".",notificationDot.parentNode);
+						notificationDot.style.overflow = "visible";
+						let dismisser = create("span","hohDismiss",".",notificationDot);
 						dismisser.title = "Dismiss notifications";
-						dismisser.onclick = function(){
+						dismisser.onclick = function(event){
+							event.preventDefault();
+							event.stopPropagation();
 							authAPIcall("query{Notification(resetNotificationCount:true){... on ActivityLikeNotification{id}}}",{},function(data){
 								notificationDot.style.display = "none";
 								notificationDot.textContent = "";
@@ -82,10 +81,6 @@ function notificationCake(){
 				else{
 					notificationDot.style.display = "none";
 					notificationDot.textContent = "";
-					const dismisser = document.querySelector(".hohDismiss");
-					if(dismisser){
-						dismisser.style.display = "none"
-					}
 					if(User.unreadNotificationCount){
 						authAPIcall("query{Notification(resetNotificationCount:true){... on ActivityLikeNotification{id}}}",{},function(data){})
 					}
