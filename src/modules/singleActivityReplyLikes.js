@@ -8,12 +8,16 @@ exportModule({
 		return url.match(/^https:\/\/anilist\.co\/activity\/(\d+)/)
 	},
 	code: function singleActivityReplyLikes(){
-		let id = parseInt(document.URL.match(/^https:\/\/anilist\.co\/activity\/(\d+)/)[1])
+		let urlMatch = document.URL.match(/^https:\/\/anilist\.co\/activity\/(\d+)/);
+		if(!urlMatch){
+			return
+		}
+		let id = parseInt(urlMatch[1])
 		let adder = function(data){
-			if(!data){
+			if(!data || !data.data || !data.data.Activity){
 				return//private actitivites, mostly. Doesn't matter as there aren't many people there.
 			}
-			if(!document.URL.includes("activity/" + id || !data)){
+			if(!document.URL.includes("activity/" + id)){
 				return
 			}
 			let post = document.querySelector(".activity-entry > .wrap > .actions .action.likes");
@@ -36,8 +40,9 @@ exportModule({
 					return
 				}
 				actionLikes.forEach((node,index) => {
-					if(node.querySelector(".count") && !(parseInt(node.querySelector(".count").innerText) <= 5)){
-						node.title = data.data.Activity.replies[index].likes.map(like => like.name).join("\n")
+					let reply = data.data.Activity.replies[index];
+					if(reply && node.querySelector(".count") && !(parseInt(node.querySelector(".count").innerText) <= 5)){
+						node.title = reply.likes.map(like => like.name).join("\n")
 					}
 				});
 			};

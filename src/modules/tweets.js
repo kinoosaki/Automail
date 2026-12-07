@@ -11,7 +11,7 @@ This works by running Twitter's official embedding script. Be advised that Twitt
 })
 
 const isPublishedMozillaAddon = false;
-let tweetLoop;
+var tweetLoop;
 if(useScripts.tweets && !isPublishedMozillaAddon){
 	tweetLoop = setInterval(function(){
 		document.querySelectorAll(

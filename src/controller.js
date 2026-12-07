@@ -367,7 +367,7 @@ function handleScripts(url,oldUrl){
 			return "Page refresh has been intercepted to avoid an accidental loss of work"
 		}
 	}
-	else if(oldURL && oldURL.match(/^https:\/\/anilist\.co\/edit/)){
+	else if(oldUrl && oldUrl.match(/^https:\/\/anilist\.co\/edit/)){
 		window.onbeforeunload = null
 	}
 	if(useScripts.notifications && useScripts.accessToken && !useScripts.mobileFriendly){

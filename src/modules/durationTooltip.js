@@ -39,12 +39,14 @@ exportModule({
 			try{
 				let found = false
 				Array.from(side.children).forEach(child => {
-					if(child.querySelector(".type")){
-						if(["Episodes",translate("$dataSet_episodes")].includes(child.querySelector(".type").innerText)){
-							eps = parseInt(child.querySelector(".value").innerText)
+					let typeEl = child.querySelector(".type");
+					let valueEl = child.querySelector(".value");
+					if(typeEl && valueEl){
+						if(["Episodes",translate("$dataSet_episodes")].includes(typeEl.innerText)){
+							eps = parseInt(valueEl.innerText)
 						}
-						else if(["Duration","Episode Duration",translate("$dataSet_episodeDuration"),translate("$dataSet_duration")].includes(child.querySelector(".type").innerText)){
-							anchor = child.querySelector(".value");
+						else if(["Duration","Episode Duration",translate("$dataSet_episodeDuration"),translate("$dataSet_duration")].includes(typeEl.innerText)){
+							anchor = valueEl;
 							found = true;
 							let hours = parseInt((anchor.innerText.match(/(\d+) hours?/) || [null,"0"])[1]);
 							let minutes = parseInt((anchor.innerText.match(/(\d+) mins?/) || [null,"0"])[1]);

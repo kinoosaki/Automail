@@ -43,11 +43,11 @@ async function getAnime(){
 		const data = await anilistAPI(animeQuery, {page});
 		if(data.errors){
 			if(data.errors.some(thing => thing.status === 429)){
-				const wait = Math.max(1000, Date.now() - apiResetLimit*1000);
+				const wait = Math.max(1000, apiResetLimit*1000 - Date.now());
 				await new Promise(res => {setTimeout(res, wait)})
 			}
 			else{
-				console.error(errors)
+				console.error(data.errors)
 			}
 		}
 		else{
@@ -67,7 +67,7 @@ async function getAnime(){
 					sequels.add(entry.id)
 				}
 			})
-			nextPage = data.data.Page.pageInfo.hasNextPage === true && !maxPage || data.data.Page.pageInfo.currentPage < maxPage;
+			nextPage = data.data.Page.pageInfo.hasNextPage === true && (!maxPage || data.data.Page.pageInfo.currentPage < maxPage);
 			if(nextPage){
 				page = data.data.Page.pageInfo.currentPage + 1;
 				await new Promise(res => {setTimeout(res, (Math.floor(Math.random()*3)+1)*1000)})

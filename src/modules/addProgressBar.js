@@ -17,11 +17,17 @@ function addProgressBar(){
 			pBar.min = 0;
 			pBar.max = progressInformation[2];
 			card.parentNode.insertBefore(pBar,card);
-			card.parentNode.parentNode.parentNode.querySelector(".plus-progress").onclick = function(){
-				pBar.value++;
-				setTimeout(function(){
-					pBar.value = card.innerText.match(/Progress: (\d+)\/(\d+)/)[1]
-				},1000)
+			let plusBtn = card.parentNode.parentNode.parentNode.querySelector(".plus-progress");
+			if(plusBtn){
+				plusBtn.onclick = function(){
+					pBar.value++;
+					setTimeout(function(){
+						let match = card.innerText.match(/Progress: (\d+)\/(\d+)/);
+						if(match){
+							pBar.value = match[1]
+						}
+					},1000)
+				}
 			}
 		}
 	});

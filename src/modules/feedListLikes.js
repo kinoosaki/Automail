@@ -6,7 +6,7 @@ exportModule({
 	visible: false
 })
 
-let likeLoop = setInterval(function(){
+var likeLoop = setInterval(function(){
 	document.querySelectorAll(
 		".activity-entry > .wrap > .actions .action.likes:not(.hohHandledLike)"
 	).forEach(thingy => {

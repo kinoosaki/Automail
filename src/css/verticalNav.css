@@ -8,7 +8,7 @@
 	max-width: 555px;
 }
 .user .overview{
- 	grid-template-columns: calc(25% + 200px) 55% !important;;
+ 	grid-template-columns: calc(25% + 200px) 55% !important;
 }
 .media .activity-entry .cover{
 	display: none;

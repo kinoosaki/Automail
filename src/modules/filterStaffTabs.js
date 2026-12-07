@@ -20,9 +20,11 @@ exportModule({
 			let filterer = function(){
 				let val = filterBox.value;
 				Array.from(staffGrid.children).forEach(card => {
+					let nameEl = card.querySelector(".name");
+					let roleEl = card.querySelector(".role");
 					if(
-						looseMatcher(card.querySelector(".name").innerText,val)
-						|| looseMatcher(card.querySelector(".role").innerText,val)
+						(nameEl && looseMatcher(nameEl.innerText,val))
+						|| (roleEl && looseMatcher(roleEl.innerText,val))
 					){
 						card.style.display = "inline-grid"
 					}
@@ -46,13 +48,19 @@ exportModule({
 			let buildStaffRoles = function(){
 				let autocomplete = new Set();
 				Array.from(staffGrid.children).forEach(card => {
-					autocomplete.add(card.querySelector(".name").innerText);
-					autocomplete.add(card.querySelector(".role").innerText.replace(/\s*\(.*\)\.?\s*/,""));
-					if(card.querySelector(".role").innerText.includes("OP")){
-						autocomplete.add("OP")
+					let nameEl = card.querySelector(".name");
+					let roleEl = card.querySelector(".role");
+					if(nameEl){
+						autocomplete.add(nameEl.innerText);
 					}
-					if(card.querySelector(".role").innerText.includes("ED")){
-						autocomplete.add("ED")
+					if(roleEl){
+						autocomplete.add(roleEl.innerText.replace(/\s*\(.*\)\.?\s*/,""));
+						if(roleEl.innerText.includes("OP")){
+							autocomplete.add("OP")
+						}
+						if(roleEl.innerText.includes("ED")){
+							autocomplete.add("ED")
+						}
 					}
 				})
 				removeChildren(dataList);

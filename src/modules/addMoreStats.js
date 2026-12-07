@@ -2302,7 +2302,10 @@ function addMoreStats(){
 				}
 				if(mangaStaff.querySelector(".jsonExport")){
 					mangaStaff.querySelector(".jsonExport").remove();
-					mangaStaff.querySelector(".csvExport").remove()
+					let csvBtn = mangaStaff.querySelector(".csvExport");
+					if(csvBtn){
+						csvBtn.remove()
+					}
 				}
 				else{
 					mangaStaff.innerText = "";
@@ -2576,15 +2579,25 @@ function addMoreStats(){
 		let tabMenu = filterGroup.querySelectorAll(".filter-group > a");
 		tabMenu.forEach(tab => {
 			tab.onclick = function(){
-				Array.from(document.querySelector(".stats-wrap").children).forEach(child => {
-					child.style.display = "initial";
-				});
+				let statsWrapEl = document.querySelector(".stats-wrap");
+				if(statsWrapEl){
+					Array.from(statsWrapEl.children).forEach(child => {
+						child.style.display = "initial";
+					});
+				}
 				Array.from(document.getElementsByClassName("hohActive")).forEach(child => {
 					child.classList.remove("hohActive");
 				});
-				document.getElementById("hohStats").style.display = "none";
-				document.getElementById("hohGenres").style.display = "none";
-				document.querySelector(".page-content .user").classList.remove("hohSpecialPage")
+				if(hohStats){
+					hohStats.style.display = "none";
+				}
+				if(hohGenres){
+					hohGenres.style.display = "none";
+				}
+				let userPageEl = document.querySelector(".page-content .user");
+				if(userPageEl){
+					userPageEl.classList.remove("hohSpecialPage")
+				}
 			}
 		});
 		if(!tabMenu.length){
@@ -2611,7 +2624,10 @@ function addMoreStats(){
 	hohStatsTrigger.onclick = function(){
 		hohStatsTrigger.classList.add("hohActive");
 		hohGenresTrigger.classList.remove("hohActive");
-		document.querySelector(".page-content .user").classList.add("hohSpecialPage");
+		let userPageEl = document.querySelector(".page-content .user");
+		if(userPageEl){
+			userPageEl.classList.add("hohSpecialPage");
+		}
 		let otherActive = filterGroup.querySelector(".router-link-active");
 		if(otherActive){
 			otherActive.classList.remove("router-link-active");
@@ -2620,13 +2636,20 @@ function addMoreStats(){
 		document.querySelectorAll(".stats-wrap > div").forEach(
 			module => module.style.display = "none"
 		);
-		hohStats.style.display = "initial";
-		hohGenres.style.display = "none"
+		if(hohStats){
+			hohStats.style.display = "initial";
+		}
+		if(hohGenres){
+			hohGenres.style.display = "none"
+		}
 	};
 	hohGenresTrigger.onclick = function(){
 		hohStatsTrigger.classList.remove("hohActive");
 		hohGenresTrigger.classList.add("hohActive");
-		document.querySelector(".page-content .user").classList.add("hohSpecialPage");
+		let userPageEl = document.querySelector(".page-content .user");
+		if(userPageEl){
+			userPageEl.classList.add("hohSpecialPage");
+		}
 		let otherActive = filterGroup.querySelector(".router-link-active");
 		if(otherActive){
 			otherActive.classList.remove("router-link-active");
@@ -2635,7 +2658,11 @@ function addMoreStats(){
 		document.querySelectorAll(".stats-wrap > div").forEach(
 			module => module.style.display = "none"
 		);
-		hohStats.style.display = "none";
-		hohGenres.style.display = "initial"
+		if(hohStats){
+			hohStats.style.display = "none";
+		}
+		if(hohGenres){
+			hohGenres.style.display = "initial"
+		}
 	}
 }

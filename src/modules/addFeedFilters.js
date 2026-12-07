@@ -138,6 +138,7 @@ function addFeedFilters(){
 				&& blockList.every(
 					blocker => (
 						blocker.user
+						&& activityFeed.children[i].querySelector(".name")
 						&& activityFeed.children[i].querySelector(".name").textContent.trim().toLowerCase() !== blocker.user.toLowerCase()
 					)
 					|| (
@@ -146,7 +147,7 @@ function addFeedFilters(){
 							activityFeed.children[i].classList.contains("activity-text")
 							|| (
 								activityFeed.children[i].querySelector(".status .title")
-								&& activityFeed.children[i].querySelector(".status .title").href.match(/\/(anime|manga)\/(\d+)/)[2] !== blocker.media
+								&& (activityFeed.children[i].querySelector(".status .title").href.match(/\/(anime|manga)\/(\d+)/) || [])[2] !== blocker.media
 							)
 						)
 					)
@@ -165,16 +166,19 @@ function addFeedFilters(){
 							)
 							|| (
 								statusCheck[blocker.status]
+								&& activityFeed.children[i].querySelector(".status")
 								&& !activityFeed.children[i].querySelector(".status").textContent.trim().match(statusCheck[blocker.status])
 							)
 						)
 					)
 				)
 			){
+				let markdownEl = activityFeed.children[i].querySelector(".activity-markdown");
 				if(
 					useScripts.SFWmode
 					&& activityFeed.children[i].classList.contains("activity-text")
-					&& badWords.some(word => activityFeed.children[i].querySelector(".activity-markdown").innerText.match(word))
+					&& markdownEl
+					&& badWords.some(word => markdownEl.innerText.match(word))
 				){
 					activityFeed.children[i].style.opacity= 0.5
 				}

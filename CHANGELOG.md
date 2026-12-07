@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## v2.0.12
+
+### Fixed
+
+- **Core & Userscript Metadata:** Fixed `oldURL` typo to `oldUrl` when clearing `window.onbeforeunload` on leaving `/edit` in `src/controller.js`, eliminated Temporal Dead Zone (`ReferenceError`) for `likeLoop`/`tweetLoop` during multi-instance shutdown across `src/modules/feedListLikes.js` and `src/modules/tweets.js`, normalized rate-limit header coercion and `window.al_token` references in `src/graphql.js`, added `// @connect myanimelist.net` in `src/kinolist.m4`, and corrected the `localisation.js` / `conditionalStyles.js` include order in `src/boneless.m4`.
+- **Modules:** Fixed inverted parenthesis and missing activity/reply guards in `src/modules/singleActivityReplyLikes.js`, parameterized `$search` (preventing GraphQL syntax/injection failures on quotes in media titles) and guarded DOM controls in `src/modules/rangeSetter.js`, parameterized `$userId`/`$mediaId` and guarded missing list/activity fields in `src/modules/expandedListNotes.js`, set clickable `title.href` links and removed dead fallback assignment in `src/modules/betterListPreview.js`, wired `?activity=` filtering and invalid-date checks in `src/modules/termsFeed.js`, and added null/regex guards across `addSubTitleInfo.js`, `addProgressBar.js`, `mangaGuess.js`, `addFeedFilters.js`, `addForumMedia.js`, `dubMarker.js`, `addMoreStats.js`, `documentTitleManager.js`, `durationTooltip.js`, `filterStaffTabs.js`, `meanScoreBack.js`, `reinaDark.js`, and `addStudioBrowseSwitch.js`.
+- **Stylesheets & Tooling:** Removed stray closing `}` braces in `src/css/displayBox.css` and `src/css/global.css` (and duplicate `display` rule), removed an extra semicolon in `src/css/verticalNav.css`, fixed backwards `429` rate-limit backoff and undefined `errors` logging in `src/data/sequel_scripts/getAnimeSequels.mjs`, updated Firefox `manifest.json` icon entries to standard sizes (`16`, `32`, `48`, `96`, `128`), and fixed incremental prerequisites plus `clean` / `.PHONY` / `mkdir -p` targets in `src/makefile`.
+
 ## v2.0.11
 
 ### Fixed

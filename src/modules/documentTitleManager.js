@@ -5,7 +5,11 @@ let titleObserver = new MutationObserver(mutations => {
 		mutated = false;
 		return
 	}
-	let title = document.querySelector("head > title").textContent;
+	let titleEl = document.querySelector("head > title");
+	if(!titleEl){
+		return
+	}
+	let title = titleEl.textContent;
 	let titleMatch = title.match(/(.*)\s\((\d+)\)\s\((.*)\s\(\2\)\)(.*)/);//ugly nested paranthesis like "Tetsuwan Atom (1980) (Astro Boy (1980)) · AniList"
 	if(titleMatch){
 		//change to the form "Tetsuwan Atom (Astro Boy 1980) · AniList"

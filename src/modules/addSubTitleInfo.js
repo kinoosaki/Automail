@@ -16,7 +16,8 @@ function addSubTitleInfo(){
 		let diff = sidebar.getBoundingClientRect().top - cover_inner.getBoundingClientRect().bottom;
 		if(diff < 20){
 			if(sidebar.style.marginTop){
-				sidebar.style.marginTop = Math.round(20 - diff + parseInt(sidebar.style.marginTop.match(/\d+/)[0])) + "px"
+				let marginMatch = sidebar.style.marginTop.match(/\d+/);
+				sidebar.style.marginTop = Math.round(20 - diff + parseInt((marginMatch && marginMatch[0]) || "0")) + "px"
 			}
 			else{
 				sidebar.style.marginTop = Math.round(20 - diff) + "px"
@@ -44,7 +45,10 @@ function addSubTitleInfo(){
 			}
 		}
 		else if(pair.innerText === "Release Date" || pair.innerText === "Start Date"){
-			infoNeeded.year = pair.nextElementSibling.innerText.match(/\d{4}/)[0]
+			let yearMatch = pair.nextElementSibling.innerText.match(/\d{4}/);
+			if(yearMatch){
+				infoNeeded.year = yearMatch[0]
+			}
 		}
 		else if(pair.innerText === "Studios"){
 			infoNeeded.studios = pair.nextElementSibling.innerText.split("\n");
@@ -58,6 +62,9 @@ function addSubTitleInfo(){
 		return
 	}
 	let title = document.querySelector(".content > h1");
+	if(!title){
+		return
+	}
 	let extraBox = create("div","hohExtraBox");
 	title.parentNode.insertBefore(extraBox,title.nextElementSibling);
 	let subTitle = create("p","value","",extraBox,"margin:2px;font-style:italic;");

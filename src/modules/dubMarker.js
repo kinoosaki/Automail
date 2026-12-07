@@ -5,8 +5,12 @@ function dubMarker(){
 	if(document.getElementById("dubNotice")){
 		return
 	}
+	let mediaMatch = document.URL.match(/\/anime\/(\d+)/);
+	if(!mediaMatch){
+		return
+	}
 	const variables = {
-		id: document.URL.match(/\/anime\/(\d+)\//)[1],
+		id: mediaMatch[1],
 		page: 1,
 		language: useScripts.dubMarkerLanguage.toUpperCase()
 	};

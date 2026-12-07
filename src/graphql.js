@@ -906,8 +906,8 @@ class RequestOptions{
 	}
 	isInternal(internal){
 		if(internal === true){
-			if(typeof al_token === "string" && al_token){
-				this.headers.set("x-csrf-token", al_token)
+			if(typeof window.al_token === "string" && window.al_token){
+				this.headers.set("x-csrf-token", window.al_token)
 			}
 			this.headers.set("schema", "internal")
 		}
@@ -920,10 +920,10 @@ class RequestOptions{
  */
 function updateLimit(res){
 	if(res.headers.has("x-ratelimit-limit")){
-		APIlimit = res.headers.get("x-ratelimit-limit");
+		APIlimit = Number(res.headers.get("x-ratelimit-limit"));
 	}
 	if(res.headers.has("x-ratelimit-remaining")){
-		APIcallsUsed = APIlimit - res.headers.get("x-ratelimit-remaining");
+		APIcallsUsed = APIlimit - Number(res.headers.get("x-ratelimit-remaining"));
 	}
 }
 

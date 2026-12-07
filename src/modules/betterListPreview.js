@@ -226,6 +226,7 @@ function betterListPreview(){
 						}
 					}
 					let title = create("a","title",air.media.title.userPreferred,content,"font-size: 1.4rem;");
+					title.href = cover.href;
 					let info = create("div",["info","hasMeter"],false,content,"bottom: 12px;color: rgb(var(--color-text-lighter));font-size: 1.2rem;left: 12px;position: absolute;");
 					let pBar;
 					if(air.media.episodes && useScripts.progressBar){
@@ -319,8 +320,9 @@ function betterListPreview(){
 						}
 						if(air.media.nextAiringEpisode){
 							if(air.progress === air.media.nextAiringEpisode.episode - 1){
-								if(card.querySelector(".behind-accent")){
-									card.querySelector(".behind-accent").remove()
+								let behindAccent = card.querySelector(".behind-accent");
+								if(behindAccent){
+									behindAccent.remove()
 								}
 							}
 						}
@@ -328,10 +330,7 @@ function betterListPreview(){
 						e.preventDefault();
 						return false
 					}
-					let fallback = create("span","hohFallback",air.media.title.userPreferred,card,"background-color: rgb(var(--color-foreground),0.6);padding: 3px;border-radius: 3px;");
-					if(useScripts.titleLanguage === "ROMAJI"){
-						fallback.innerText = air.media.title.userPreferred
-					}
+					create("span","hohFallback",air.media.title.userPreferred,card,"background-color: rgb(var(--color-foreground),0.6);padding: 3px;border-radius: 3px;");
 					
 				})
 			};

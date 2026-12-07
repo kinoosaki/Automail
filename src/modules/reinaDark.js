@@ -730,7 +730,10 @@ if(useScripts.reinaDark){
 			darkContrastSwitch.title = translate("$theme_highContrastDark");//not quite the same as the native tooltip, but that's a minor issue that can be fixed later
 			darkContrastSwitch.onclick = function(){
 				if(!useScripts.reinaDarkEnable){
-					document.querySelector(".el-tooltip.theme-preview.dark").click();//fallback theme
+					let darkTheme = document.querySelector(".el-tooltip.theme-preview.dark");
+					if(darkTheme){
+						darkTheme.click();//fallback theme
+					}
 					useScripts.reinaDarkEnable = true;
 					useScripts.save();
 					darkContrastStyle.textContent = style

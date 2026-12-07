@@ -2075,7 +2075,6 @@ body.TMPreviewScore > .el-tooltip__popper{
 	overflow: hidden;
 	position: relative;
 }
-}
 .hohPinned .text .header{
 	display: flex;
 	align-items: center;
@@ -2096,7 +2095,6 @@ body.TMPreviewScore > .el-tooltip__popper{
 	margin-left: 12px;
 	vertical-align: top;
 	color: rgb(var(--color-blue));
-	display: inline-block;
 	font-size: 1.4rem;
 }
 .hohPinned .activity-markdown{

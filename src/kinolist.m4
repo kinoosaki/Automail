@@ -1,6 +1,6 @@
 m4_divert(-1)m4_dnl
 m4_changequote(<m4<,>m4>)
-m4_define(KINOLIST_VERSION,2.0.11)
+m4_define(KINOLIST_VERSION,2.0.12)
 m4_divert(0)m4_dnl
 // ==UserScript==
 // @name         KinoList
@@ -18,6 +18,7 @@ m4_divert(0)m4_dnl
 // @connect      catbox.moe
 // @connect      api.imgbb.com
 // @connect      api.imgur.com
+// @connect      myanimelist.net
 // @license      GPL-3.0-or-later
 // ==/UserScript==
 // SPDX-FileCopyrightText: 2019-2026 hoh, Kinosaki, and the KinoList contributors

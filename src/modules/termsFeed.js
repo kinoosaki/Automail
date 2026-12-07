@@ -114,6 +114,9 @@ let changeURL = function(){
 	if(date){
 		params.push("date=" + date)
 	}
+	if(onlyActivity){
+		params.push("activity=" + onlyActivity)
+	}
 	if(params.length){
 		params = "?" + params.join("&")
 	}
@@ -1563,11 +1566,13 @@ Viewer{unreadNotificationCount}
 		)
 	}
 	else{
+		let dateTs = date ? (new Date(date)).valueOf() : NaN;
+		let dateFilter = !isNaN(dateTs) ? ",createdAt_greater: " + (dateTs/1000) + ",createdAt_lesser: " + (dateTs/1000 + 24*60*60) : "";
 		authAPIcall(
 			`
 query($page: Int,$types: [ActivityType]){
 Page(page: $page){
-	activities(${(onlyUser.checked || onlyGlobal.checked ? "" : "isFollowing: true,")}sort: ID_DESC,type_not_in: $types${(onlyReplies.checked ? ",hasReplies: true" : "")}${(onlyUser.checked ? ",userId: " + userID : "")}${(onlyGlobal.checked ? ",hasRepliesOrTypeText: true" : "")}${onlyMedia.checked && onlyMediaResult.id ? ",mediaId: " + onlyMediaResult.id : ""}${date ? ",createdAt_greater: " + ((new Date(date)).valueOf()/1000) + ",createdAt_lesser: " + ((new Date(date)).valueOf()/1000 + 24*60*60) : ""}){
+	activities(${(onlyActivity ? "id: " + onlyActivity : (onlyUser.checked || onlyGlobal.checked ? "" : "isFollowing: true,") + "sort: ID_DESC,type_not_in: $types" + (onlyReplies.checked ? ",hasReplies: true" : "") + (onlyUser.checked ? ",userId: " + userID : "") + (onlyGlobal.checked ? ",hasRepliesOrTypeText: true" : "") + (onlyMedia.checked && onlyMediaResult.id ? ",mediaId: " + onlyMediaResult.id : "") + dateFilter)}){
 		... on MessageActivity{
 			id
 			type
@@ -1673,6 +1678,7 @@ onlyGlobal.onchange = function(){
 	loading.innerText = translate("$loading");
 	statusInputTitle.style.display = "none";
 	inputArea.placeholder = translate("$placeholder_status");
+	onlyActivity = null;
 	onlyUser.checked = false;
 	onlyForum.checked = false;
 	onlyReviews.checked = false;
@@ -1680,6 +1686,7 @@ onlyGlobal.onchange = function(){
 };
 onlyStatus.onchange = function(){
 	loading.innerText = translate("$loading");
+	onlyActivity = null;
 	onlyForum.checked = false;
 	onlyReviews.checked = false;
 	onlyMedia.checked = false;
@@ -1687,18 +1694,21 @@ onlyStatus.onchange = function(){
 };
 onlyReplies.onchange = function(){
 	loading.innerText = translate("$loading");
+	onlyActivity = null;
 	onlyReviews.checked = false;
 	requestPage(1)
 };
 onlyUser.onchange = function(){
 	setInputs();
 	loading.innerText = translate("$loading");
+	onlyActivity = null;
 	onlyGlobal.checked = false;
 	requestPage(1)
 };
 onlyForum.onchange = function(){
 	setInputs();
 	loading.innerText = translate("$loading");
+	onlyActivity = null;
 	onlyGlobal.checked = false;
 	onlyStatus.checked = false;
 	onlyReviews.checked = false;
@@ -1707,10 +1717,12 @@ onlyForum.onchange = function(){
 onlyMedia.onchange = function(){
 	setInputs();
 	loading.innerText = translate("$loading");
+	onlyActivity = null;
 	requestPage(1)
 };
 onlyReviews.onchange = function(){
 	setInputs();
+	onlyActivity = null;
 	onlyGlobal.checked = false;
 	onlyStatus.checked = false;
 	onlyForum.checked = false;
@@ -1855,7 +1867,10 @@ onlyMediaInput.onblur = function(){
 						onlyMediaResult.type = media.type
 					}
 					result.onclick = function(){
-						mediaDisplayResults.querySelector(".selected").classList.toggle("selected");
+						let prevSelected = mediaDisplayResults.querySelector(".selected");
+						if(prevSelected){
+							prevSelected.classList.remove("selected");
+						}
 						result.classList.add("selected");
 						onlyMediaResult.id = media.id;
 						onlyMediaResult.type = media.type;

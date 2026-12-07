@@ -48,15 +48,20 @@ if(useScripts.rangeSetter && useScripts.accessToken){
 					seriesID = parseInt(secondPosition.src.match(/cover\/.*\/[a-z]?[a-z]?(\d+)-/)[1]);
 				}
 				else{//oh no! pray the query is fast enough
-					let title = inputPlace.parentNode.parentNode.parentNode.querySelector(".title").innerText;
-					generalAPIcall(
-`query{Media(search:"${title}"){id}}`,{},function(data){
-							if(!data){
-								return
+					let titleEl = inputPlace.parentNode.parentNode.parentNode.querySelector(".title");
+					let title = titleEl ? titleEl.innerText : "";
+					if(title){
+						generalAPIcall(
+							"query($search:String){Media(search:$search){id}}",
+							{search: title},
+							function(data){
+								if(!data || !data.data || !data.data.Media){
+									return
+								}
+								seriesID = data.data.Media.id
 							}
-							seriesID = data.data.Media.id
-						}
-					)
+						)
+					}
 				}
 			}
 			let changer = function(){
@@ -67,8 +72,14 @@ if(useScripts.rangeSetter && useScripts.accessToken){
 					return
 				}
 				realInput.onclick = null;
-				inputPlace.querySelector(".el-input-number__decrease").onclick = null;
-				inputPlace.querySelector(".el-input-number__increase").onclick = null;
+				let decreaseBtn = inputPlace.querySelector(".el-input-number__decrease");
+				let increaseBtn = inputPlace.querySelector(".el-input-number__increase");
+				if(decreaseBtn){
+					decreaseBtn.onclick = null
+				}
+				if(increaseBtn){
+					increaseBtn.onclick = null
+				}
 				rangeSetter.style.display = "block";
 			}
 			realInput.oninput = function(){

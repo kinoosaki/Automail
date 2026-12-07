@@ -12,12 +12,19 @@ exportModule({
 	code: function(){
 		let clickHandler = function(){
 			let URLstuff = document.URL.match(/^https:\/\/anilist\.co\/user\/(.+)\/(anime|manga)list\/?/);
+			if(!URLstuff){
+				return
+			}
 			let name = decodeURIComponent(URLstuff[1]);
 			Array.from(document.querySelectorAll(".list-entries .notes")).forEach(note => {
 				note.onclick = function(){
 					//getting the title is tricky since the layouts vary
 					let title_element = note.parentNode.querySelector(".title a");
-					let id = title_element.href.match(/(anime|manga)\/(\d+)\//)[2];
+					let idMatch = title_element && title_element.href.match(/(anime|manga)\/(\d+)\//);
+					if(!idMatch){
+						return
+					}
+					let id = idMatch[2];
 					let title = titlePicker({//hack: pretend we have all this fancy API info
 						title: {
 							native: title_element.innerText,
@@ -35,10 +42,14 @@ exportModule({
 					generalAPIcall(
 						"query($name:String){User(name:$name){id}}",
 						{name: name},
-						function(nameData){generalAPIcall(`
-							query{
+						function(nameData){
+							if(!nameData || !nameData.data || !nameData.data.User){
+								return
+							}
+							generalAPIcall(`
+							query($userId: Int, $mediaId: Int){
 								Page{
-									activities(userId: ${nameData.data.User.id},mediaId: ${id}, sort: ID_DESC){
+									activities(userId: $userId,mediaId: $mediaId, sort: ID_DESC){
 										... on ListActivity{
 											status
 											progress
@@ -52,8 +63,11 @@ exportModule({
 									}
 								}
 							}`,
-							{},
+							{userId: nameData.data.User.id, mediaId: parseInt(id)},
 							function(data){
+								if(!data || !data.data || !data.data.Page || !data.data.Page.activities){
+									return
+								}
 								data.data.Page.activities.forEach(activity => {
 									create("hr",false,false,floatyWindowThingy);
 									let activityEntry = create("div","hohTimelineEntry",false,floatyWindowThingy);

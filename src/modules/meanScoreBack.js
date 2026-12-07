@@ -28,9 +28,10 @@ function meanScoreBack(){
 			return;
 		}
 		let adder = function(){
+			let pathMatch = location.pathname.match(userRegex);
 			if(
-				!userRegex.test(location.pathname)
-				|| location.pathname.match(userRegex)[1] !== URLstuff[1]
+				!pathMatch
+				|| pathMatch[1] !== URLstuff[1]
 			){
 				return
 			}
@@ -43,7 +44,10 @@ function meanScoreBack(){
 						create("div","label",translate("$milestones_totalEpisodes"),statAnime);
 						let totalDays = possibleStatsWrap[0].children[1].children[0].innerText;
 						possibleStatsWrap[0].children[1].remove();
-						possibleStatsWrap[0].parentNode.querySelector(".milestone:nth-child(2)").innerText = translate("$milestones_daysWatched",totalDays);
+						let milestone = possibleStatsWrap[0].parentNode.querySelector(".milestone:nth-child(2)");
+						if(milestone){
+							milestone.innerText = translate("$milestones_daysWatched",totalDays);
+						}
 						possibleStatsWrap[0].parentNode.classList.add("hohMilestones")
 					}
 					if(data.data.User.statistics.manga.meanScore){
@@ -52,7 +56,10 @@ function meanScoreBack(){
 						create("div","label",translate("$milestones_totalVolumes"),statManga);
 						let totalChapters = possibleStatsWrap[1].children[1].children[0].innerText;
 						possibleStatsWrap[1].children[1].remove();
-						possibleStatsWrap[1].parentNode.querySelector(".milestone:nth-child(2)").innerText = translate("$milestones_chaptersRead",totalChapters);
+						let milestone = possibleStatsWrap[1].parentNode.querySelector(".milestone:nth-child(2)");
+						if(milestone){
+							milestone.innerText = translate("$milestones_chaptersRead",totalChapters);
+						}
 						possibleStatsWrap[1].parentNode.classList.add("hohMilestones")
 					}
 				}
@@ -63,7 +70,10 @@ function meanScoreBack(){
 						create("div","label",translate("$milestones_totalVolumes"),statManga);
 						let totalChapters = possibleStatsWrap[0].children[1].children[0].innerText;
 						possibleStatsWrap[0].children[1].remove();
-						possibleStatsWrap[0].parentNode.querySelector(".milestone:nth-child(2)").innerText = translate("$milestones_chaptersRead",totalChapters);
+						let milestone = possibleStatsWrap[0].parentNode.querySelector(".milestone:nth-child(2)");
+						if(milestone){
+							milestone.innerText = translate("$milestones_chaptersRead",totalChapters);
+						}
 						possibleStatsWrap[0].parentNode.classList.add("hohMilestones")
 					}
 				}

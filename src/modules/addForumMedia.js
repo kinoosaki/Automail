@@ -9,7 +9,11 @@ exportModule({
 		return url.includes("https://anilist.co/forum/recent?media=")
 	},
 	code: async function(){
-		let id = parseInt(document.URL.match(/\d+$/)[0]);
+		let idMatch = document.URL.match(/\d+$/);
+		if(!idMatch){
+			return
+		}
+		let id = parseInt(idMatch[0]);
 		let adder = function(data){
 			if(!document.URL.includes(id) || !data){
 				return
@@ -36,7 +40,7 @@ exportModule({
 			cacheKey: "hohMediaLookup" + id,
 			duration: 30*60*1000
 		})
-		if(data.errors){
+		if(!data || data.errors || !data.data || !data.data.Media){
 			return
 		}
 		adder(data)
