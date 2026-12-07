@@ -164,7 +164,12 @@ document.hohTypeScriptRunning = script_type;
 let forceRebuildFlag = false;
 
 useScripts.save = function(){
-	localStorage.setItem("hohSettings",JSON.stringify(useScripts))
+	try{
+		localStorage.setItem("hohSettings",JSON.stringify(useScripts))
+	}
+	catch(e){
+		console.warn("Could not save " + script_type + " settings.",e)
+	}
 };
 const useScriptsSettings = (function(){
 	try{
@@ -175,12 +180,35 @@ const useScriptsSettings = (function(){
 		return null
 	}
 })();
-if(useScriptsSettings){
+if(useScriptsSettings && typeof useScriptsSettings === "object" && !Array.isArray(useScriptsSettings)){
 	let keys = Object.keys(useScriptsSettings);
 	keys.forEach(//this is to keep the default settings if the version in local storage is outdated
 		key => useScripts[key] = useScriptsSettings[key]
 	)
 }
+if(hasOwn(useScripts,"automailAPI")){
+	if(!hasOwn(useScripts,"kinolistAPI")){
+		useScripts.kinolistAPI = useScripts.automailAPI
+	}
+	delete useScripts.automailAPI
+}
+function normalizeSettings(){
+	if(!Array.isArray(useScripts.softBlock)){
+		useScripts.softBlock = []
+	}
+	if(!useScripts.notificationColours || typeof useScripts.notificationColours !== "object" || Array.isArray(useScripts.notificationColours)){
+		useScripts.notificationColours = notificationColourDefaults
+	}
+	else{
+		Object.keys(notificationColourDefaults).forEach(type => {
+			const colour = useScripts.notificationColours[type];
+			if(!colour || typeof colour !== "object" || Array.isArray(colour)){
+				useScripts.notificationColours[type] = notificationColourDefaults[type]
+			}
+		})
+	}
+}
+normalizeSettings();
 if(userObject){
 	useScripts.titleLanguage = userObject.options.titleLanguage
 }

@@ -74,10 +74,12 @@ function addEntryScore(id,tries){
 												}
 											}
 										);
-										let blockingCache = JSON.parse(sessionStorage.getItem("hohEntryScore" + id + whoAmI));
-										blockingCache.data.data.MediaList.score = MediaList.score.roundPlaces(1);
-										blockingCache.time = NOW();
-										sessionStorage.setItem("hohEntryScore" + id + whoAmI,JSON.stringify(blockingCache));
+										let blockingCache = parseStoredJSON(sessionStorage.getItem("hohEntryScore" + id + whoAmI));
+										if(blockingCache && blockingCache.data && blockingCache.data.data && blockingCache.data.data.MediaList){
+											blockingCache.data.data.MediaList.score = MediaList.score.roundPlaces(1);
+											blockingCache.time = NOW();
+											sessionStorage.setItem("hohEntryScore" + id + whoAmI,JSON.stringify(blockingCache))
+										}
 									}
 									else if(MediaList.score < minScore){
 										MediaList.score = minScore

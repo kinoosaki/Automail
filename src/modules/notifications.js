@@ -18,6 +18,7 @@ If you for any reason need the default look, you can click the "Show default not
 
 let prevLength = 0;
 let displayMode = "hoh";
+let notificationsObserver = null;
 
 let reasons = new Map();
 
@@ -47,8 +48,12 @@ function enhanceNotifications(forceFlag){
 				possibleButton.childNodes[0].textContent = translate("$notifications_button_reset")
 			}
 			possibleButton.onclick = function(){
+				const hohNotifications = document.getElementById("hohNotifications");
+				if(!hohNotifications){
+					return
+				}
 				Array.from(
-					document.getElementById("hohNotifications").children
+					hohNotifications.children
 				).forEach(child => {
 					child.classList.remove("hohUnread")
 				})
@@ -70,8 +75,8 @@ function enhanceNotifications(forceFlag){
 			softBlockSpan.onclick = function(){
 				let manager = createDisplayBox("width:600px;height:500px;top:100px;left:220px","Soft block");
 				create("p",false,translate("$notifications_softBlock_description1"),manager);
-				create("p",false,translate("$notifications_softBlock_description1"),manager);
-				create("p",false,translate("$notifications_softBlock_description1"),manager);
+				create("p",false,translate("$notifications_softBlock_description2"),manager);
+				create("p",false,translate("$notifications_softBlock_description3"),manager);
 				let form = create("div",false,false,manager);
 				create("span",false,"Username: ",form);
 				let userInput = create("input","hohNativeInput",false,form);
@@ -152,6 +157,9 @@ You can also turn off this notice there.`,setting)
 		}
 	}
 	let commentCallback = function(data){
+		if(!data || !data.data || !data.data.Activity){
+			return
+		}
 		let listOfComments = Array.from(document.getElementsByClassName("b" + data.data.Activity.id));
 		listOfComments.forEach(function(comment){
 			removeChildren(comment.children[1])
@@ -184,7 +192,7 @@ You can also turn off this notice there.`,setting)
 							"mutation($id:Int){ToggleLike(id:$id,type:ACTIVITY_REPLY){id}}",
 							{id: reply.id},
 							function(data){
-								if(!data){
+								if(!data || !data.data || !data.data.ToggleLike){
 									authAPIcall(//try again once if it fails
 										"mutation($id:Int){ToggleLike(id:$id,type:ACTIVITY_REPLY){id}}",
 										{id: reply.id},
@@ -243,6 +251,10 @@ You can also turn off this notice there.`,setting)
 					{text: inputArea.value,activityId: data.data.Activity.id},
 					function(retur){
 						loading.innerText = "";
+						if(!retur || !retur.data || !retur.data.SaveActivityReply){
+							loading.innerText = translate("$error_connection");
+							return
+						}
 						data.data.Activity.replies.push({
 							text: retur.data.SaveActivityReply.text,
 							user: retur.data.SaveActivityReply.user,
@@ -256,17 +268,20 @@ You can also turn off this notice there.`,setting)
 						});
 						localStorage.setItem("hohListActivityCall" + data.data.Activity.id,saltedHam);
 						commentCallback(data);
+						inputArea.value = "";
+						cancelButton.style.display = "none";
+						publishButton.style.display = "none";
+						document.activeElement.blur()
 					}
 				);
-				inputArea.value = "";
-				cancelButton.style.display = "none";
-				publishButton.style.display = "none";
-				document.activeElement.blur()
 			}
 		})
 	};
 	let findAct = function(act){
-		let modi = document.querySelector("#hohNotifications [href='" + act.href + "'");
+		if(!act.href){
+			return
+		}
+		let modi = document.querySelector("#hohNotifications [href='" + act.href + "']");
 		let ide = act.href.match(/(anime|manga)\/(\d+)\//);
 		if(modi){
 			modi.parentNode.querySelector(".hohDataChange").innerHTML = DOMPurify.sanitize(act.text);
@@ -310,14 +325,16 @@ You can also turn off this notice there.`,setting)
 				this.classList.remove("hohUnread");
 				let notiCount = document.getElementsByClassName("notification-dot");
 				if(notiCount.length){
-					const actualCount = parseInt(notiCount[0].textContent);
-					if(actualCount < 2){
-						if(possibleButton){
-							possibleButton.click()
+					const actualCount = parseInt(notiCount[0].textContent,10);
+					if(!isNaN(actualCount)){
+						if(actualCount < 2){
+							if(possibleButton){
+								possibleButton.click()
+							}
 						}
-					}
-					else{
-						notiCount[0].innerText = (actualCount - 1)
+						else{
+							notiCount[0].innerText = (actualCount - 1)
+						}
 					}
 				}
 			};
@@ -345,13 +362,13 @@ You can also turn off this notice there.`,setting)
 					let notNotImage = create("a",false,false,notNotImageContainer);
 					create("img",["hohMediaImage",activities[i + counter].link],false,notNotImage);
 					notNotImage.href = activities[i + counter].directLink;
-					let possibleDirect = activities[i + counter].directLink.match(/activity\/(\d+)/);
+					let possibleDirect = (activities[i + counter].directLink && activities[i + counter].directLink.match(/activity\/(\d+)/));
 					if(possibleDirect){
 						cheapReload(notNotImage,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
 					}
 				}
 				text.href = activities[i].directLink;
-				let possibleDirect = activities[i].directLink.match(/activity\/(\d+)/);
+				let possibleDirect = (activities[i].directLink && activities[i].directLink.match(/activity\/(\d+)/));
 				if(possibleDirect){
 					cheapReload(text,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
 				}
@@ -437,7 +454,7 @@ You can also turn off this notice there.`,setting)
 					if(counter > 1){
 						text.style.marginTop = "45px";
 						activities[i].textName += " x" + counter;
-						textSpan.innerText = translate("$notification_reply_1person_1reply")
+						textSpan.innerText = translate("$notification_reply_1person_Mreply")
 					}
 				}
 				else{
@@ -453,7 +470,7 @@ You can also turn off this notice there.`,setting)
 					}
 				}
 				text.href = activities[i].directLink;
-				let possibleDirect = activities[i].directLink.match(/activity\/(\d+)/);
+				let possibleDirect = (activities[i].directLink && activities[i].directLink.match(/activity\/(\d+)/));
 				if(possibleDirect){
 					cheapReload(text,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
 					cheapReload(notNotImage,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
@@ -512,7 +529,7 @@ You can also turn off this notice there.`,setting)
 					}
 				}
 				text.href = activities[i].directLink;
-				let possibleDirect = activities[i].directLink.match(/activity\/(\d+)/);
+				let possibleDirect = (activities[i].directLink && activities[i].directLink.match(/activity\/(\d+)/));
 				if(possibleDirect){
 					cheapReload(text,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
 					cheapReload(notNotImage,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
@@ -576,7 +593,7 @@ You can also turn off this notice there.`,setting)
 					}
 				}
 				text.href = activities[i].directLink;
-				let possibleDirect = activities[i].directLink.match(/activity\/(\d+)/);
+				let possibleDirect = (activities[i].directLink && activities[i].directLink.match(/activity\/(\d+)/));
 				if(possibleDirect){
 					cheapReload(text,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
 					cheapReload(notNotImage,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
@@ -594,7 +611,7 @@ You can also turn off this notice there.`,setting)
 				create("img",["hohMediaImage",activities[i].link],false,notNotImage);
 				notNotImage.href = activities[i].directLink;
 				text.href = activities[i].directLink;
-				let possibleDirect = activities[i].directLink.match(/activity\/(\d+)/);
+				let possibleDirect = (activities[i].directLink && activities[i].directLink.match(/activity\/(\d+)/));
 				if(possibleDirect){
 					cheapReload(text,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
 					cheapReload(notNotImage,{name: "Activity", params: {id: parseInt(possibleDirect[1])}});
@@ -612,7 +629,7 @@ You can also turn off this notice there.`,setting)
 			else if(activities[i].type === "airing"){
 				textSpan.innerHTML = DOMPurify.sanitize(activities[i].text);//reason for innerHTML: preparsed sanitized HTML from the Anilist API
 				text.appendChild(textSpan);
-				if(useScripts.partialLocalisationLanguage !== "English"){
+				if(useScripts.partialLocalisationLanguage !== "English" && textSpan.childNodes.length >= 5){
 					let episodeNumber = parseInt(textSpan.childNodes[1].textContent.trim());
 					let episodeLink = textSpan.childNodes[4].outerHTML;
 					if(episodeNumber){
@@ -671,7 +688,10 @@ You can also turn off this notice there.`,setting)
 			else if(activities[i].type === "newMedia"){
 				textSpan.classList.add("hohNewMedia");
 				textSpan.innerHTML = DOMPurify.sanitize(activities[i].text);
-				textSpan.querySelector(".context").innerText = translate("$notification_newMedia");
+				const context = textSpan.querySelector(".context");
+				if(context){
+					context.innerText = translate("$notification_newMedia")
+				}
 				text.appendChild(textSpan);
 				notImage.style.width = "51px";
 				text.href = activities[i].href
@@ -751,7 +771,14 @@ You can also turn off this notice there.`,setting)
 	let observer = new MutationObserver(function(){
 		enhanceNotifications(true)
 	});
-	observer.observe(document.querySelector(".page-content .notifications"),mutationConfig);
+	if(notificationsObserver){
+		notificationsObserver.disconnect()
+	}
+	notificationsObserver = observer;
+	const notificationsRoot = document.querySelector(".page-content .notifications");
+	if(notificationsRoot){
+		observer.observe(notificationsRoot,mutationConfig)
+	}
 	if(useScripts.accessToken && reasons.size === 0){
 		authAPIcall(`query{
     Page{
@@ -768,6 +795,9 @@ You can also turn off this notice there.`,setting)
     }
   }
 }`,{},function(data){
+			if(!data || !data.data || !data.data.Page || !Array.isArray(data.data.Page.notifications)){
+				return
+			}
 			data.data.Page.notifications.forEach(noti => {
 				if(noti.mediaId){
 					reasons.set(noti.mediaId,noti.reason)
@@ -776,6 +806,9 @@ You can also turn off this notice there.`,setting)
 		})
 	}
 	Array.from(notifications).forEach(function(notification){//parse real notifications
+		if(notification.children.length < 2){
+			return
+		}
 		notification.already = true;
 		notification.style.display = "none";
 		let active = {
@@ -833,7 +866,10 @@ You can also turn off this notice there.`,setting)
 			}
 			else if(notification.innerText.includes("received site data changes")){
 				active.type = "dataChange";
-				notification.querySelector(".expand-reason").click();
+				const expandReason = notification.querySelector(".expand-reason");
+				if(expandReason){
+					expandReason.click()
+				}
 				setTimeout(function(){
 					active.text = notification.children[1].innerHTML;
 					findAct(active);
@@ -881,10 +917,10 @@ You can also turn off this notice there.`,setting)
 			break
 		}
 		let imageCallBack = function(data){
-			if(!data){
+			pending[activities[i].link] = false;
+			if(!data || !data.data || !data.data.Activity){
 				return
 			}
-			pending[data.data.Activity.id + ""] = false;
 			let type = data.data.Activity.type;
 			if(type === "ANIME_LIST" || type === "MANGA_LIST"){
 				Array.from(document.getElementsByClassName(data.data.Activity.id)).forEach(stuff => {

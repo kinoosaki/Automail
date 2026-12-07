@@ -21,11 +21,8 @@ function addFeedFilters(){
 	let likeFilterBoxInput;
 	let likeFilterBoxLabel;
 	let allFilterBox;
-	let blockList = localStorage.getItem("blockList");
-	if(blockList){
-		blockList = JSON.parse(blockList)
-	}
-	else{
+	let blockList = parseStoredJSON(localStorage.getItem("blockList"), []);
+	if(!Array.isArray(blockList)){
 		blockList = []
 	}
 	let postRemover = function(){

@@ -121,6 +121,8 @@ exportModule({
 					return targetUserId
 				}
 				return null
+			}).finally(() => {
+				targetUserPromise = null
 			});
 			return targetUserPromise
 		};
@@ -146,6 +148,8 @@ exportModule({
 					return myUserId
 				}
 				return null
+			}).finally(() => {
+				myUserPromise = null
 			});
 			return myUserPromise
 		};
@@ -369,6 +373,14 @@ exportModule({
 
 		const MAX_RATE_LIMIT_RETRIES = 6;
 
+		const isRateLimitResponse = function(res){
+			return Boolean(
+				res
+				&& res.errors
+				&& res.errors.some(err => err.status === 429)
+			)
+		};
+
 		const getRetryDelayMs = function(attempt){
 			if(typeof apiResetLimit !== "undefined" && apiResetLimit){
 				const msUntilReset = Math.ceil(apiResetLimit * 1000 - NOW());
@@ -485,11 +497,7 @@ exportModule({
 				}
 				if(!res || res.errors || !res.data || !res.data.p1){
 					const errObj = res && res.errors && res.errors[0];
-					const isRateLimit = Boolean(
-						res
-						&& res.errors
-						&& res.errors.some(err => err.status === 429 || err.status === null)
-					);
+					const isRateLimit = isRateLimitResponse(res);
 					if(isRateLimit && retryAttempt < MAX_RATE_LIMIT_RETRIES){
 						const delayMs = getRetryDelayMs(retryAttempt);
 						retryAttempt++;
@@ -556,7 +564,8 @@ exportModule({
 			state.errors[datasetKey] = null;
 			state.progress[datasetKey] = {loaded: 0, total: null};
 
-			const promise = (async function(){
+			let promise;
+			promise = (async function(){
 				const uid = isMine ? await resolveMyUserId() : await resolveTargetUser();
 				if(!isActiveSession() || runToken !== state.runToken){
 					return {aborted: true}
@@ -564,17 +573,23 @@ exportModule({
 				if(!uid){
 					const errMsg = translate("$relations_error_user");
 					state.errors[datasetKey] = errMsg;
-					delete state.promises[datasetKey];
+					if(state.promises[datasetKey] === promise){
+						delete state.promises[datasetKey]
+					}
 					return {error: errMsg}
 				}
 				const result = await fetchFollowList(kind,uid,datasetKey,runToken);
 				if(result.aborted){
-					delete state.promises[datasetKey];
+					if(state.promises[datasetKey] === promise){
+						delete state.promises[datasetKey]
+					}
 					return result
 				}
 				if(result.error){
 					state.errors[datasetKey] = result.error;
-					delete state.promises[datasetKey];
+					if(state.promises[datasetKey] === promise){
+						delete state.promises[datasetKey]
+					}
 					return result
 				}
 				state[datasetKey] = result.map;
@@ -584,7 +599,9 @@ exportModule({
 				if(isOwnProfile && datasetKey === "theirFollowers"){
 					state.myFollowers = result.map
 				}
-				delete state.promises[datasetKey];
+				if(state.promises[datasetKey] === promise){
+					delete state.promises[datasetKey]
+				}
 				return {error: null, map: result.map}
 			})();
 
@@ -680,14 +697,6 @@ exportModule({
 
 		const toggleButtonsInFlight = new Map();
 
-		const isRateLimitResponse = function(res){
-			return Boolean(
-				res
-				&& res.errors
-				&& res.errors.some(err => err.status === 429 || err.status === null)
-			)
-		};
-
 		const toggleFollowUser = async function(user,button){
 			const pendingButton = toggleButtonsInFlight.get(user.id);
 			if(pendingButton){
@@ -754,9 +763,18 @@ exportModule({
 				}
 				const nowFollowing = Boolean(res.data.ToggleFollow.isFollowing);
 				syncFollowStateAcrossMaps(user,nowFollowing);
-				const activeButton = getActiveButton();
-				if(activeButton){
-					applyFollowButtonState(activeButton,user)
+				const activeTab = state.activeTab;
+				const refreshedList = activeTab ? getTabUsers(activeTab) : null;
+				if(activeTab && refreshedList !== null){
+					state.displayedTab = activeTab;
+					state.displayedUsers = refreshedList;
+					renderGrid()
+				}
+				else{
+					const activeButton = getActiveButton();
+					if(activeButton){
+						applyFollowButtonState(activeButton,user)
+					}
 				}
 				updateAllTabCounts();
 

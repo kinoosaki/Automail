@@ -708,7 +708,7 @@ let makeHtml = function(markdown){
 
 function returnList(_list,skipProcessing){
 	if(!_list){
-		return null
+		return []
 	}
 	//structuredClone is feature-detected; fall back to a JSON clone on older browsers.
 	//eslint-disable-next-line compat/compat
@@ -836,8 +836,15 @@ function compatCheck(list,name,type,callback){
 		listType: type
 	};
 	generalAPIcall(queryMediaListCompat,variables,function(data){
+		if(!data){
+			return
+		}
+		const returnedList = returnList(data);
+		if(!returnedList){
+			return
+		}
 		list.sort((a,b) => a.mediaId - b.mediaId);
-		let list2 = returnList(data).filter(element => element.scoreRaw);
+		let list2 = returnedList.filter(element => element.scoreRaw);
 		let list3 = [];
 		let indeks1 = 0;
 		let indeks2 = 0;
@@ -946,6 +953,25 @@ function cheapReload(linkElement,vueData){
 		catch(e){
 			console.warn("vue routes are outdated!")
 		}
+	}
+}
+
+/**
+ * Safely parse a JSON string from storage.
+ * Returns the fallback when the value is missing or invalid.
+ * @param {string|null|undefined} value
+ * @param {any} [fallback=null]
+ * @returns {any}
+ */
+function parseStoredJSON(value, fallback = null){
+	if(typeof value !== "string" || value === ""){
+		return fallback
+	}
+	try{
+		return JSON.parse(value)
+	}
+	catch(e){
+		return fallback
 	}
 }
 

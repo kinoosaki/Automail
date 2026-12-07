@@ -10,10 +10,14 @@ if(useScripts.shortRomaji){
 	aliasFlag = true
 }
 
-const titleAliases = JSON.parse(localStorage.getItem("titleAliases"));
-if(titleAliases){
+const titleAliases = parseStoredJSON(localStorage.getItem("titleAliases"), []);
+if(Array.isArray(titleAliases) && titleAliases.length){
 	aliasFlag = true;
-	titleAliases.forEach(createAlias)
+	titleAliases.forEach(alias => {
+		if(Array.isArray(alias) && typeof alias[0] === "string" && typeof alias[1] === "string"){
+			createAlias(alias)
+		}
+	})
 }
 
 if(useScripts.mediaTranslation && (languageFiles[useScripts.partialLocalisationLanguage].mediaTitlesAnime || languageFiles[useScripts.partialLocalisationLanguage].mediaTitlesManga)){
@@ -401,11 +405,13 @@ documentHead.appendChild(customStyle);
 
 
 let aliases = new Map();
+const storedAliases = parseStoredJSON(localStorage.getItem("titleAliases"), []);
 shortRomaji.concat(
-	JSON.parse(
-		localStorage.getItem("titleAliases")
-	) || []
+	Array.isArray(storedAliases) ? storedAliases : []
 ).forEach(alias => {
+	if(!Array.isArray(alias) || typeof alias[0] !== "string" || typeof alias[1] !== "string"){
+		return
+	}
 	let matches = alias[0].match(/^\/(anime|manga)\/(\d+)\/$/);
 	if(matches){
 		aliases.set(parseInt(matches[2]),alias[1])

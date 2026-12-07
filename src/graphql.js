@@ -465,7 +465,7 @@ function generalAPIcall(query,variables,callback,cacheKey,timeFresh,useLocalStor
 		query = query.query;
 	}
 	if(cacheKey && ((useLocalStorage && window.localStorage) || (!useLocalStorage && window.sessionStorage))){
-		let cacheItem = JSON.parse(
+		let cacheItem = parseStoredJSON(
 			(useLocalStorage ? localStorage.getItem(cacheKey) : sessionStorage.getItem(cacheKey))
 		);
 		if(cacheItem){
@@ -591,7 +591,7 @@ function deleteCacheItem(key){
 function queryPacker(rawQueries,possibleCallback){//get a list of query calls, and pack them into one query. The result is then split up again and sent back to each call.
 	let queries = rawQueries.filter(function(query){//filter out those that have data in our local cache
 		if(query.cacheKey){
-			let cacheItem = JSON.parse(sessionStorage.getItem(query.cacheKey));
+			let cacheItem = parseStoredJSON(sessionStorage.getItem(query.cacheKey));
 			if(cacheItem){
 				if(
 					!cacheItem.duration
@@ -736,7 +736,7 @@ function authAPIcall(query,variables,callback,cacheKey,timeFresh,useLocalStorage
 		query = query.query;
 	}
 	if(cacheKey){
-		let cacheItem = JSON.parse(
+		let cacheItem = parseStoredJSON(
 			(useLocalStorage ? localStorage.getItem(cacheKey) : sessionStorage.getItem(cacheKey))
 		);
 		if(cacheItem){

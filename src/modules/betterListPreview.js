@@ -372,7 +372,7 @@ function betterListPreview(){
 			buildPreview(data,true)
 		}
 	);
-	buildPreview(JSON.parse(localStorage.getItem("hohListPreview")),false);
+	buildPreview(parseStoredJSON(localStorage.getItem("hohListPreview")),false);
 	}
 	catch(e){
 		errorHandler(e)

@@ -89,8 +89,9 @@ function addMoreStats(){
 			let customTags = new Map();
 			let regularTags = new Map();
 			let customLists = new Map();
+			let storedRegularTags = parseStoredJSON(localStorage.getItem("regularTags" + title), []);
 			(
-				JSON.parse(localStorage.getItem("regularTags" + title)) || []
+				Array.isArray(storedRegularTags) ? storedRegularTags : []
 			).forEach(
 				tag => regularTags.set(tag,{
 					name : tag,
@@ -409,7 +410,10 @@ function addMoreStats(){
 				let regularTagsSettingContent = create("span",false,false,regularTagsSetting);
 				let regularTagsSettingNew = create("input",false,false,regularTagsSetting);
 				let regularTagsSettingAdd = create("button",["hohButton","button"],"+",regularTagsSetting);
-				let regularTags = JSON.parse(localStorage.getItem("regularTags" + formatter.title)) || [];
+				let regularTags = parseStoredJSON(localStorage.getItem("regularTags" + formatter.title), []);
+				if(!Array.isArray(regularTags)){
+					regularTags = []
+				}
 				for(let i=0;i<regularTags.length;i++){
 					let tag = create("span","hohRegularTag",false,regularTagsSettingContent);
 					let tagContent = create("span",false,regularTags[i],tag);

@@ -391,7 +391,7 @@ let mainLoop = setInterval(() => {
 console.log(script_type + " " + scriptInfo.version);
 Object.keys(localStorage).forEach(key => {
 	if(key.includes("hohListActivityCall")){
-		let cacheItem = JSON.parse(localStorage.getItem(key));
+		let cacheItem = parseStoredJSON(localStorage.getItem(key));
 		if(cacheItem){
 			if(NOW() > cacheItem.time + cacheItem.duration){
 				localStorage.removeItem(key)
