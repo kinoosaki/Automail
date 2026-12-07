@@ -342,7 +342,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-Entries below use upstream Automail's version numbering (v10.x and earlier) and predate the Kinosaki fork.
+Entries below use upstream Automail's version numbering (v10.x and earlier) and predate the Kinosaki fork. Some upstream tags are not individually listed because upstream did not document them.
 
 ## v10.0 [Unreleased]
 
