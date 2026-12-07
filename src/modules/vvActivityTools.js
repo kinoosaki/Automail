@@ -648,10 +648,10 @@
 	const boostTimer = setInterval(() => {
 		boostReplyButtons();
 		boostTicks++;
-		if(boostTicks >= 40){
+		if(boostTicks >= 20){
 			clearInterval(boostTimer)
 		}
-	},250);
+	},500);
 
 	if(/^\/activity\/\d+/.test(location.pathname)){
 		handleScrollToReplyFromUrl()

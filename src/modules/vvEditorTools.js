@@ -1269,9 +1269,15 @@
 	accent-color: rgb(var(--color-text-lighter));
 }
 .hohTaskbarValue{
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	align-self: center;
 	min-width: 34px;
-	text-align: right;
-	font-size: 1.1rem;
+	padding: 3px 0;
+	border: 1px solid transparent;
+	font-size: 1.2rem;
+	line-height: normal;
 	font-variant-numeric: tabular-nums;
 	color: rgb(var(--color-text-lighter));
 	margin-right: 4px;
