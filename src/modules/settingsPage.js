@@ -67,6 +67,11 @@ const FULL_BACKUP_EXCLUDED_PREFIXES = [
 	"hohFollowersCount",
 	"hohFollowingCount"
 ];
+//Excluded from the backup, so restoring must not delete the current values.
+const FULL_BACKUP_PRESERVED_ON_RESTORE = [
+	"hohUpdateDismissed",
+	"hohLastSeenVersion"
+];
 
 const isFullBackupKey = function(key){
 	if(key === "blockList" || key === "titleAliases" || key === "auth"){
@@ -91,12 +96,25 @@ const getFullBackupFormat = function(backup){
 	return null
 };
 
+const parseBackupSettings = function(value){
+	if(typeof value !== "string"){
+		return null
+	}
+	try{
+		const settings = JSON.parse(value);
+		return settings && typeof settings === "object" && !Array.isArray(settings) ? settings : null
+	}
+	catch(e){
+		return null
+	}
+};
+
 const isValidFullBackup = function(backup){
 	return getFullBackupFormat(backup) === FULL_BACKUP_FORMAT
 		&& backup.data
 		&& typeof backup.data === "object"
 		&& !Array.isArray(backup.data)
-		&& typeof backup.data.hohSettings === "string"
+		&& parseBackupSettings(backup.data.hohSettings) !== null
 };
 
 const migrateLegacySettings = function(settings){
@@ -147,6 +165,9 @@ const restoreFullBackup = function(backup){
 		return false
 	}
 	Object.keys(localStorage).forEach(key => {
+		if(FULL_BACKUP_PRESERVED_ON_RESTORE.includes(key)){
+			return
+		}
 		if(key.indexOf("hoh") === 0 || key === "blockList" || key === "titleAliases"){
 			localStorage.removeItem(key)
 		}
@@ -157,11 +178,9 @@ const restoreFullBackup = function(backup){
 		}
 		let value = backup.data[key];
 		if(key === "hohSettings"){
-			try{
-				value = JSON.stringify(migrateLegacySettings(JSON.parse(value)))
-			}
-			catch(e){
-				//Keep the original value if the settings JSON is malformed.
+			const settings = parseBackupSettings(value);
+			if(settings){
+				value = JSON.stringify(migrateLegacySettings(settings))
 			}
 		}
 		localStorage.setItem(key,value)

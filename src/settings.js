@@ -166,7 +166,15 @@ let forceRebuildFlag = false;
 useScripts.save = function(){
 	localStorage.setItem("hohSettings",JSON.stringify(useScripts))
 };
-const useScriptsSettings = JSON.parse(localStorage.getItem("hohSettings"));
+const useScriptsSettings = (function(){
+	try{
+		return JSON.parse(localStorage.getItem("hohSettings"))
+	}
+	catch(e){
+		console.warn("Could not parse saved " + script_type + " settings. Using defaults.", e);
+		return null
+	}
+})();
 if(useScriptsSettings){
 	let keys = Object.keys(useScriptsSettings);
 	keys.forEach(//this is to keep the default settings if the version in local storage is outdated
