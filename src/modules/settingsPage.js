@@ -229,7 +229,10 @@ exportModule({
 				create("p",false,"Faded options only have limited functionallity without signing in to the script (scroll down to the bottom of the page for that) which also requires persistent cookies",scriptStats)
 			}
 			else{
-				create("p",false,"Faded options only have limited functionallity without signing in to the script (scroll down to the bottom of the page for that) which also requires persistent cookies, see https://github.com/kinoosaki/KinoList/blob/master/doc/using%20KinoList%20without%20persistent%20storage.txt",scriptStats)
+				let signInHint = create("p",false,"Faded options only have limited functionallity without signing in to the script (scroll down to the bottom of the page for that) which also requires persistent cookies, see ",scriptStats);
+				let signInHintLink = create("a","external","using KinoList without persistent storage",signInHint);
+				signInHintLink.href = "https://github.com/kinoosaki/KinoList/blob/master/doc/using%20KinoList%20without%20persistent%20storage.txt";
+				create("span",false,".",signInHint);
 			}
 		}
 		let categories = create("div",["container","hohCategories"],false,scriptStats);

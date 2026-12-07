@@ -1,6 +1,6 @@
 m4_divert(-1)m4_dnl
 m4_changequote(<m4<,>m4>)
-m4_define(KINOLIST_VERSION,2.0.1)
+m4_define(KINOLIST_VERSION,2.0.2)
 m4_divert(0)m4_dnl
 // ==UserScript==
 // @name         KinoList
