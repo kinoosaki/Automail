@@ -4,6 +4,346 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## v2.0.10
+
+### Changed
+
+- Reduced the gap between the editor image-width slider and its numeric value.
+- Centered the value in a smaller fixed-width box so the `%`/`px` toggle stays stable as the number changes.
+
+## v2.0.9
+
+### Fixed
+
+- Anchored the dismiss-notifications speck to the notification badge's top-left corner so it cannot drift into the profile dropdown.
+- Fixed notification-cake rebuilds after the cake was dismissed or removed.
+
+### Removed
+
+- Obsolete vertical-navbar dismiss-dot override.
+
+## v2.0.8
+
+### Added
+
+- Shared `parseStoredJSON()` helper for safe reads from local and session storage.
+
+### Fixed
+
+- Corrupt stored JSON no longer breaks startup or individual modules; settings, caches, title aliases, block lists, and custom tags fall back safely.
+- Full-backup restore no longer deletes keys that are missing from the backup.
+- Settings import only applies known setting keys and cannot overwrite internal methods such as `save`.
+- Notification colours and soft-block data are normalized after loading or importing settings.
+- In-place upgrades from Automail migrate the `automailAPI` setting to `kinolistAPI`.
+- Notifications: fixed a malformed selector, guarded nullable activity responses, handled failed reply publishing, corrected the like retry condition, stopped duplicate MutationObservers, cleared pending state on failures, and added missing DOM guards.
+- Notification cake: fixed the shadowed function name that prevented rebuilds, restored hidden dots correctly, and removed stale sibling references.
+- Relations: failed user-ID lookups retry, promise cleanup is identity-checked, only real 429 responses are retried, and the visible list refreshes after follow/unfollow.
+- `returnList()` now returns an empty array instead of `null` when data is missing.
+- The dismiss dot is correctly displayed in the vertical navbar.
+
+### Changed
+
+- Consolidated duplicate rate-limit detection in the relations module.
+- Removed unused canvas/font detection and an unused binding from the settings page.
+
+## v2.0.7
+
+### Fixed
+
+- Moved the dismiss-notifications dot under the user avatar in the horizontal navbar, away from the dropdown chevron.
+- Preserved the vertical-navbar placement.
+
+### Removed
+
+- Reverted the ineffective notifications-page margin adjustment from v2.0.6.
+
+## v2.0.6
+
+### Fixed
+
+- The notifications page's "Mark all as read" button no longer overlaps the fixed navbar or the user menu.
+- The page now measures the actual navbar overlap and adds only the missing top offset.
+
+## v2.0.5
+
+### Fixed
+
+- Follow/Unfollow requests that are rate-limited now retry automatically with a visible countdown instead of failing silently.
+- Duplicate clicks are coalesced into one request, and follow state and counts stay in sync when the card grid re-renders.
+- The KinoList settings section now gets its intended top margin.
+
+## v2.0.4
+
+### Fixed
+
+- Full backups with malformed or non-object `hohSettings` JSON are rejected.
+- Corrupt stored settings fall back to defaults with a warning instead of preventing startup.
+- Restoring a full backup no longer deletes `hohUpdateDismissed` or `hohLastSeenVersion`.
+
+## v2.0.3
+
+### Fixed
+
+- Removed an invalid sparse array from the additional-translation rules.
+- List data is always cloned before processing, with a JSON fallback when `structuredClone` is unavailable.
+- `hasOwn()` now uses `Object.prototype.hasOwnProperty.call` for older browsers.
+- Full-backup validation now requires `hohSettings` to be a JSON string.
+- Removed duplicate Japanese and Norwegian translation keys while preserving the effective values.
+- Removed a trailing comma from the English (short) language file.
+- Excluded the `settings.js` build fragment from ESLint.
+
+## v2.0.2
+
+### Fixed
+
+- The persistent-storage hint on the Apps settings page no longer overflows the panel.
+- The documentation URL is now a clickable link instead of a raw URL.
+
+## v2.0.1
+
+### Fixed
+
+- v1.x full backups import correctly via the legacy `_automailFullBackup` marker.
+- The `automailAPI` setting is migrated to `kinolistAPI` during backup restore and settings import.
+- Full-backup and settings validation now share one code path.
+- Malformed `hohSettings` data is preserved instead of aborting the restore.
+
+## v2.0.0
+
+### Changed
+
+- Renamed the project from Automail to KinoList.
+- Renamed the userscript, manifest, package, build outputs, icons, docs, and translations.
+- Renamed the exposed API to `document.kinolistAPI`; the `automailAPI` setting becomes `kinolistAPI`.
+- Storage identifiers now use the `kinolist` prefix; existing `hohSettings` and saved settings are preserved.
+- Versioning restarted at 2.0.0 because storage identifiers and built asset names changed.
+
+---
+
+**Kinosaki fork (Automail)** — releases v1.0-v1.4.12 before the KinoList rebrand. Pre-release builds (v1.1-dev, v1.2-dev, v1.3-dev) are omitted because they duplicate the stable releases that followed.
+
+## v1.4.12
+
+### Fixed
+
+- Centered the numeric taskbar width readout vertically with the `px`/`%` button, matching the taskbar buttons' font, padding, and border height.
+- Reduced the reply-button startup boost from 40×250ms to 20×500ms for lower overhead while keeping buttons prompt.
+- Audited module IDs, English translation keys, and VV settings for duplicates or missing entries.
+
+## v1.4.11
+
+### Added
+
+- The markdown editor taskbar now shows the current image width numerically next to the slider and unit button, e.g. `420 px` or `50 %`.
+- The readout updates while dragging the slider, toggling `px`/`%`, or changing the width in the Image Host settings.
+
+## v1.4.10
+
+### Changed
+
+- Darkened the markdown editor taskbar controls: upload, host select, settings gear, unit button, and Drafts now use dark surfaces with light text and a subtle blue border.
+- Link/IMG toggles stay dark when off and use a dark blue-tinted active state; the width slider uses a neutral accent.
+
+### Maintenance
+
+- Removed the unused `keepAlive` branch from the fork.
+
+## v1.4.9
+
+### Fixed
+
+- Hover popups (mini profile, mini media, image preview, and tooltips) now hide on page scroll, resize, blur, and tab visibility changes instead of staying stuck on screen.
+- Scrolling inside a popup, such as the mini profile bio, no longer dismisses it.
+- Popups whose anchor was removed by an AniList re-render now hide instead of appearing in the wrong place.
+
+## v1.4.8
+
+### Fixed
+
+- Reply direct-link and mention buttons no longer appear late.
+- DOM passes now preserve pending mutations and reschedule, schedule when a pass is registered, and observe `document.body` so SPA root changes do not stop them.
+- Added a 10-second startup boost so reply buttons appear promptly after feed replies render.
+- Reply mention lookup falls back to a single visible reply editor outside the activity container.
+
+## v1.4.7
+
+### Added
+
+- Thin reply line: the reply collapse bar is now a 3px visible line with a 9px clickable area.
+- Reply mention button (`@`) beside the direct reply link inserts `@author ` into the open reply editor.
+- New `vvReplyMention` toggle under Feeds.
+- If the reply editor is not open, the button shows a warning instead of guessing.
+
+## v1.4.6
+
+### Removed
+
+- Removed the automatic piracy link filter completely: no external-link scanning, hashed bad-domain checks, link replacement, or unconditional `.sense-wrap` hiding.
+- Removed the Nyaa button exemption and deleted `src/data/badDomains.json`.
+- External links, including Nyaa/Sukebei and activity/forum links, are now left untouched.
+
+## v1.4.5
+
+### Fixed
+
+- The Nyaa Linker button is exempt from the piracy-link filter, so its text and href no longer flicker.
+- Nyaa title parsing falls back to general `.type` labels when the sidebar layout differs.
+- Nyaa's observer watches the document body to keep the button stable through SPA/root re-renders.
+
+## v1.4.4
+
+### Fixed
+
+- Fixed the Nyaa Linker button flickering and resetting because the anti-piracy filter was replacing its text and href every 2 seconds.
+- The Nyaa button is explicitly marked as an allowed external link; other blocked links are still filtered.
+
+## v1.4.3
+
+### Added
+
+- Nyaa Linker integration on anime and manga pages: a "Search on Nyaa" button under the cover, automatic Sukebei use for adult titles, hiding in SFW mode, and Romaji/English title matching with optional base-title matching.
+- Nyaa settings under Media: filter, category, query style, sort field and order, custom search text, hide-button option, and hotkey settings.
+- Ported from Nyaa Linker by Metacor/eva (GPL-3.0).
+
+## v1.4.2
+
+### Added
+
+- Full backup export/import in Settings → Apps, including settings and module toggles, image-host configuration and API keys, the access token, the AniList `auth` entry, verified users and flags, custom markdown shortcuts, GIF keyboard media, drafts, block list, and title aliases.
+- Disposable caches and update state are excluded; export warns about plaintext secrets and import confirms before overwriting.
+- The normal "Export settings" remains shareable and redacts the access token.
+
+## v1.4.1
+
+### Fixed
+
+- "Reset All Automail Data" now resets all Automail-owned data, not just `hohSettings`: image-host configuration and keys, verified users and flags, markdown shortcuts, collapsed replies, GIF media, drafts, block list, title aliases, and other `hoh*` keys.
+- Added a confirmation prompt and updated the reset description.
+- The reset keeps the VoidVerified auto-import guard and leaves the AniList login untouched; Automail's own token is cleared, so re-authorization may be needed.
+
+## v1.4.0
+
+### Added
+
+- VoidVerified parity: imports settings, image-host credentials, mini media/profile configuration, time format, hotkeys, verified users, drafts, GIFs, and collapsed replies, with automatic import on a fresh install.
+- VoidVerified markdown shortcut keymap with header, list, code block, YouTube, WebM, and image commands.
+- Mini profile options (favourites count, bio/anime/manga/character/staff display, hover tags) and mini media hover/hide controls with relations, characters, and staff sections.
+- Timestamp date format and 12-hour clock settings.
+- Per-user verified flags: sign, copy colour, activity/reply highlight, and link colour.
+- Paste image-link wrapping, single-line input uploads, and taskbar wrap-link, wrap-image, width, and `px`/`%` controls with reply-aware character limits.
+
+### Fixed
+
+- Toggling a setting no longer wipes module CSS; restored the profile follower/following box, two-column feed layout, and other module styles.
+- Moved shared hover popup, tooltip, and loading styles to global CSS so disabling toasts no longer breaks previews or tooltips.
+- Split mini profile, mini media, image preview, reply tools, taskbar, GIF keyboard, shortcuts, and host-modal styles by owning module, so toggling one feature cannot break another.
+- Two-column feed layout updates dynamically when the vertical-nav preference changes.
+- GIF and shortcut controls no longer wrap onto a second toolbar row.
+- Taskbar link/IMG toggles show the correct state, and the missing tooltip translation is fixed.
+- Preserved per-user verified flags during the in-modal VoidVerified import.
+- Ignored repeated and IME-composing keydown events for markdown shortcuts.
+- Narrowed paste/drop binding to text entry fields and excluded Automail's own dialogs and taskbar.
+- Fixed two-column feed CSS not being restored after settings changes.
+
+## v1.3.5
+
+### Changed
+
+- DOM observer: prevented self-triggered re-runs, paused idle fallback checks while the tab is hidden, and relaxed the fallback interval from 1.5s to 3s.
+- Verified user styles: added a `hasUserSelector` helper and skipped rewriting unchanged CSS.
+- Activity indexing: skipped passes unless at least one dependent feature is enabled.
+- Editor uploads: consolidated paste, drop, and file picker uploads into one helper.
+- Update checker: extracted `buildFallbackRelease` to deduplicate fallback modal construction.
+
+## v1.3.4
+
+### Changed
+
+- Removed the "Convert emojis so they work on anilist" (`unicodifier`) module and its localization and help link, as AniList now supports emojis natively.
+- Added an inline Release notes button in Settings → Apps even when up to date, or when update checks fail or are disabled.
+
+## v1.3.3
+
+### Fixed
+
+- Respect the unicodifier toggle when disabled instead of converting textarea emojis every 2 seconds.
+- Avoid modifying textareas when no emojis need conversion.
+
+## v1.3.2
+
+### Fixed
+
+- Hover previews: fixed the `bindAnchor is not a function` error by binding anchors directly; added HTTP(S) checks and hover-state validation on async image loads.
+- Verified users: fixed the profile dropdown Verify/Unverify button capturing the first visited username across SPA navigation; fixed profile colour normalization.
+- Activity tools: cancelled pending scroll-to-reply timers when navigating away.
+- Editor tools: replaced `:is(...)` selectors in GIF like buttons for older Chrome/Safari; extended markdown taskbar support to `.markdown-editor + .input.el-textarea`; added safe JSON error parsing for ImgBB/Imgur; fixed hotkey Reset state reuse; capped in-memory drafts at 50.
+
+## v1.3.1
+
+### Fixed
+
+- Removed the Install update button from the release notes modal when viewing the installed or an older version.
+- Made the changelog-on-update setting opt-in (`updateShowChangelog`, false by default).
+- Added update checks every 15 minutes (30-minute cache) and on tab refocus; stale update banners clear once up to date.
+
+## v1.3
+
+### Added
+
+- Verified users and styling: customizable verified badges, profile Verify/Unverify option, automatic profile colour copying, Manage Verified Users modal with VoidVerified import, activity/reply highlight borders, and coloured activity/reply links.
+- Activity and reply tools: collapsible replies with remembered state, Reply To text-selection quoting, direct reply links, URL reply auto-scroll, and locale-formatted timestamp tooltips.
+- Hover previews: mini profile card, media overview card, and image preview popup.
+- Markdown editor and uploads: editor taskbar with drafts, character/word count, and image uploads; customizable shortcuts; GIF and image keyboard with like buttons; clipboard and drag-drop uploads (Catbox, ImgBB, Imgur).
+- Script utilities: toast notifications, repeated API error backoff, and automatic changelog display on update.
+- NEW badges and category indicator dots for new settings, with a configurable 1-5 day expiry.
+
+## v1.2
+
+### Added
+
+- Native userscript `@updateURL` and `@downloadURL` headers for automatic stable updates.
+- In-script update checker with a Check for updates button on `anilist.co/settings/apps`, release notes modal, 1-click update links, and a dismissible banner.
+- Opt-in "Include pre-release builds when checking for updates" toggle (`updateIncludePrerelease`, off by default).
+- `api.github.com` host permission so update checks also work in the Firefox add-on.
+
+### Removed
+
+- Removed the legacy "Newly Added" category tab while keeping all modules under their regular categories.
+
+## v1.1
+
+### Added
+
+- Overhauled the social page relations feature with Not Following You and You Don't Follow tabs, plus Mutuals, Shared Following, and Shared Followers.
+- Live username search, sorting, refresh, readable card/list views, and one-click Follow, Follow Back, and Unfollow actions when signed in.
+- Automatic rate-limit retry with a live countdown, Retry Now button, and resume-from-last-page progress, packing 3 pages per GraphQL request.
+
+### Fixed
+
+- Status text overlap, SPA navigation race conditions, pagination, and list/card layout issues.
+
+### Changed
+
+- GitHub Actions build workflow now runs on pushes to `dev` as well as `master`.
+
+## v1.0
+
+### Added
+
+- Follower and following counters on every profile banner, with live Follow/Unfollow updates and direct links to the Social tab.
+
+### Fixed
+
+- Follow counter bugs on the Social tab and banner layout across screen sizes and RTL.
+
+### Changed
+
+- Rebranded fork metadata and updated links to the Kinosaki repository.
+
+---
+
+Entries below use upstream Automail's version numbering (v10.x and earlier) and predate the Kinosaki fork.
+
 ## v10.0 [Unreleased]
 
 ### Changed
