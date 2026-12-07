@@ -49,6 +49,11 @@ const resetAllKinoListStorage = function(){
 };
 
 const FULL_BACKUP_FORMAT = 1;
+//v1.x (Automail) backups use _automailFullBackup instead of _kinolistFullBackup.
+const FULL_BACKUP_MARKERS = ["_kinolistFullBackup","_automailFullBackup"];
+const LEGACY_SETTING_IDS = {
+	automailAPI: "kinolistAPI"
+};
 const FULL_BACKUP_EXCLUDED_KEYS = [
 	"hohUpdateCheckCache",
 	"hohUpdateDismissed",
@@ -71,6 +76,44 @@ const isFullBackupKey = function(key){
 		return false
 	}
 	return !FULL_BACKUP_EXCLUDED_PREFIXES.some(prefix => key.indexOf(prefix) === 0)
+};
+
+const getFullBackupFormat = function(backup){
+	if(!backup || typeof backup !== "object"){
+		return null
+	}
+	for(let index = 0; index < FULL_BACKUP_MARKERS.length; index++){
+		const marker = FULL_BACKUP_MARKERS[index];
+		if(hasOwn(backup,marker)){
+			return backup[marker]
+		}
+	}
+	return null
+};
+
+const isValidFullBackup = function(backup){
+	return getFullBackupFormat(backup) === FULL_BACKUP_FORMAT
+		&& backup.data
+		&& typeof backup.data === "object"
+		&& !Array.isArray(backup.data)
+		&& hasOwn(backup.data,"hohSettings")
+};
+
+const migrateLegacySettings = function(settings){
+	if(!settings || typeof settings !== "object" || Array.isArray(settings)){
+		return settings
+	}
+	Object.keys(LEGACY_SETTING_IDS).forEach(legacyId => {
+		if(!hasOwn(settings,legacyId)){
+			return
+		}
+		const currentId = LEGACY_SETTING_IDS[legacyId];
+		if(!hasOwn(settings,currentId)){
+			settings[currentId] = settings[legacyId]
+		}
+		delete settings[legacyId]
+	});
+	return settings
 };
 
 const exportFullBackup = function(){
@@ -100,13 +143,7 @@ const exportFullBackup = function(){
 };
 
 const restoreFullBackup = function(backup){
-	if(
-		!backup
-		|| backup._kinolistFullBackup !== FULL_BACKUP_FORMAT
-		|| !backup.data
-		|| typeof backup.data !== "object"
-		|| !hasOwn(backup.data,"hohSettings")
-	){
+	if(!isValidFullBackup(backup)){
 		return false
 	}
 	Object.keys(localStorage).forEach(key => {
@@ -115,9 +152,19 @@ const restoreFullBackup = function(backup){
 		}
 	});
 	Object.keys(backup.data).forEach(key => {
-		if(isFullBackupKey(key) && typeof backup.data[key] === "string"){
-			localStorage.setItem(key,backup.data[key])
+		if(!isFullBackupKey(key) || typeof backup.data[key] !== "string"){
+			return
 		}
+		let value = backup.data[key];
+		if(key === "hohSettings"){
+			try{
+				value = JSON.stringify(migrateLegacySettings(JSON.parse(value)))
+			}
+			catch(e){
+				//Keep the original value if the settings JSON is malformed.
+			}
+		}
+		localStorage.setItem(key,value)
 	});
 	if(!localStorage.getItem("hohVoidVerifiedImportVersion")){
 		localStorage.setItem("hohVoidVerifiedImportVersion","1")
@@ -868,10 +915,11 @@ query{
 					alert(translate("$error_JSONparsing"))
 					return
 				}
-				if(!hasOwn(data, "socialTab")){//sanity check
+				if(!data || typeof data !== "object" || Array.isArray(data) || !hasOwn(data, "socialTab")){//sanity check
 					alert(translate("$settings_import_error_invalid_file"))
 					return
 				}
+				migrateLegacySettings(data);
 				Object.keys(data).forEach(//this is to keep the default settings if the version imported is outdated
 					key => {
 						if(key === "accessToken"){
@@ -915,13 +963,7 @@ query{
 					alert(translate("$error_JSONparsing"));
 					return
 				}
-				if(
-					!data
-					|| data._kinolistFullBackup !== FULL_BACKUP_FORMAT
-					|| !data.data
-					|| typeof data.data !== "object"
-					|| !hasOwn(data.data,"hohSettings")
-				){
+				if(!isValidFullBackup(data)){
 					alert(translate("$settings_fullBackup_importError"));
 					return
 				}
