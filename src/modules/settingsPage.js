@@ -96,7 +96,7 @@ const isValidFullBackup = function(backup){
 		&& backup.data
 		&& typeof backup.data === "object"
 		&& !Array.isArray(backup.data)
-		&& hasOwn(backup.data,"hohSettings")
+		&& typeof backup.data.hohSettings === "string"
 };
 
 const migrateLegacySettings = function(settings){

@@ -710,7 +710,9 @@ function returnList(_list,skipProcessing){
 	if(!_list){
 		return null
 	}
-	const list = window.structuredClone ? structuredClone(_list) : _list;
+	//structuredClone is feature-detected; fall back to a JSON clone on older browsers.
+	//eslint-disable-next-line compat/compat
+	const list = typeof structuredClone === "function" ? structuredClone(_list) : JSON.parse(JSON.stringify(_list));
 	let retl = [];
 	if(skipProcessing){
 		retl = list.data.MediaListCollection.lists.map(list => list.entries).flat();
@@ -954,7 +956,7 @@ function cheapReload(linkElement,vueData){
  * @returns {boolean}
  */
 function hasOwn(obj, prop){
-	return Object.hasOwn ? Object.hasOwn(obj, prop) : Object.prototype.hasOwnProperty.call(obj, prop)
+	return Object.prototype.hasOwnProperty.call(obj, prop)
 }
 
 /**
