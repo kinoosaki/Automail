@@ -41,15 +41,6 @@ function enhanceNotifications(forceFlag){
 	}
 	let possibleButton = document.querySelector(".reset-btn");
 	if(possibleButton){
-		const notificationsContainer = possibleButton.closest(".container") || possibleButton.parentNode;
-		const navbar = document.querySelector(".nav");
-		if(notificationsContainer && navbar && !window.scrollY){
-			const overlap = navbar.getBoundingClientRect().bottom - notificationsContainer.getBoundingClientRect().top;
-			if(overlap > 0){
-				const currentMargin = parseFloat(getComputedStyle(notificationsContainer).marginTop) || 0;
-				notificationsContainer.style.marginTop = (currentMargin + overlap + 10) + "px"
-			}
-		}
 		if(!possibleButton.flag){
 			possibleButton.flag = true;
 			if(useScripts.additionalTranslation){

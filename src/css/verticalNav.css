@@ -210,6 +210,7 @@
 /*--------------VERTICAL-NAV----------------*/
 /*modified code from Kuwabara: https://userstyles.org/styles/161017/my-little-anilist-theme-can-not-be-this-cute*/
 .hohDismiss{
+	position: static;
 	transform: translate(17.5px,-40px);
 	margin-left: 0px!important;
 }

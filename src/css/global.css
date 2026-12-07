@@ -613,10 +613,13 @@ tr.hohAnimeTable:nth-child(2n+1){
 }
 .hohDismiss{
 	cursor: pointer;
-	transform: translate(20px,-11px);
+	position: absolute;
+	left: 30px;
+	bottom: 1px;
 	width: 10px;
 	height: 5px;
-	margin-left: -10px;
+	margin-left: 0;
+	z-index: 2;
 }
 .substitution .media-roles:not(.substitution){
 	display: none;
