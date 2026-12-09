@@ -1,0 +1,72 @@
+name: Build
+
+on:
+  push:
+    branches: [ master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build KinoList
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y m4
+
+      - name: Compile KinoList
+        run: make -C src
+
+      - name: Verify build outputs
+        run: |
+          test -s src/build/kinolist.user.js
+          ls -lh src/build/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: kinolist-build
+          path: src/build/kinolist.user.js
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          awk -v ver="$version" '
+            $0 == "## v" ver { inside = 1; next }
+            inside && /^## / { exit }
+            inside { print }
+          ' CHANGELOG.md > release-notes.md
+
+          args=( "$TAG" src/build/kinolist.user.js --title "KinoList $TAG" --verify-tag )
+          if [ -s release-notes.md ]; then
+            args+=( --notes-file release-notes.md )
+          else
+            args+=( --generate-notes )
+          fi
+
+          gh release create "${args[@]}"
