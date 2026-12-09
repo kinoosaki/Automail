@@ -1,6 +1,6 @@
 m4_divert(-1)m4_dnl
 m4_changequote(<m4<,>m4>)
-m4_define(KINOLIST_VERSION,2.0.12)
+m4_define(KINOLIST_VERSION,2.0.13)
 m4_divert(0)m4_dnl
 // ==UserScript==
 // @name         KinoList
@@ -31,7 +31,6 @@ const scriptInfo = {
 	"name" : "KinoList",
 	"link" : "https://github.com/kinoosaki/KinoList",
 	"repo" : "https://github.com/kinoosaki/KinoList",
-	"firefox" : "https://github.com/kinoosaki/KinoList/releases",
 	"chrome" : "NO KNOWN BUILDS",
 	"author" : "Kinosaki",
 	"authorLink" : "https://github.com/kinoosaki",

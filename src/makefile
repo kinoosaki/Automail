@@ -1,11 +1,11 @@
 SHELL := /bin/bash
-EXECUTABLES = sed rm mkdir date zip m4 cp cat
+EXECUTABLES = sed rm mkdir date m4 cp cat
 K := $(foreach exec,$(EXECUTABLES),\
 	$(if $(shell which $(exec)),some string,$(error "Could not find the dependency '$(exec)'. If you are unable to install it, there are complete builds of KinoList at https://github.com/kinoosaki/KinoList/releases")))
 
 .PHONY: all pre-build post-build clean
 
-all: pre-build build build/kinolist.user.js build/firefox_addon.zip post-build
+all: pre-build build build/kinolist.user.js post-build
 
 pre-build:
 	rm -f build/userModules.js
@@ -29,12 +29,6 @@ build/userModules.js: $(wildcard modules/*)
 
 build:
 	mkdir -p build
-
-build/firefox_addon.zip: build/kinolist.user.js ../icons manifest.json
-	$(info )
-	$(info Creating Firefox addon)
-	cd build && cp -rp ../../icons/ icons/ && cp -p ../manifest.json . && cp -p kinolist.user.js kinolist.js && \
-	zip -FS firefox_addon.zip -r kinolist.js icons/ manifest.json && rm -fr icons manifest.json kinolist.js
 
 clean:
 	rm -rf build

@@ -10,10 +10,6 @@ void (function(){
 	let inFlightCheck = null;
 	let startupScheduled = false;
 
-	const isUserscript = function(){
-		return typeof GM_info !== "undefined" || typeof GM_xmlhttpRequest === "function"
-	};
-
 	const isSafeGithubUrl = function(targetUrl){
 		return typeof targetUrl === "string" && /^https:\/\/github\.com\/kinoosaki\/KinoList\//.test(targetUrl)
 	};
@@ -137,7 +133,6 @@ void (function(){
 		}
 		const assets = Array.isArray(rel.assets) ? rel.assets : [];
 		const userscriptAsset = assets.find(a => a && a.name === "kinolist.user.js");
-		const firefoxAsset = assets.find(a => a && a.name === "firefox_addon.zip");
 		return {
 			tagName: rel.tag_name,
 			version: rel.tag_name.replace(/^v/i,""),
@@ -148,9 +143,6 @@ void (function(){
 			htmlUrl: isSafeGithubUrl(rel.html_url) ? rel.html_url : scriptInfo.repo + "/releases",
 			userscriptUrl: userscriptAsset && isSafeGithubUrl(userscriptAsset.browser_download_url)
 				? userscriptAsset.browser_download_url
-				: null,
-			firefoxUrl: firefoxAsset && isSafeGithubUrl(firefoxAsset.browser_download_url)
-				? firefoxAsset.browser_download_url
 				: null
 		}
 	};
@@ -244,16 +236,10 @@ void (function(){
 	};
 
 	const getInstallTarget = function(release){
-		if(isUserscript() && release.userscriptUrl){
+		if(release.userscriptUrl){
 			return {
 				url: release.userscriptUrl,
 				label: translate("$update_installUserscript")
-			}
-		}
-		if(!isUserscript() && release.firefoxUrl){
-			return {
-				url: release.firefoxUrl,
-				label: translate("$update_downloadAddon")
 			}
 		}
 		return {

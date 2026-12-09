@@ -679,7 +679,6 @@
 "$update_prereleaseBadge": "Pre-release",
 "$update_currentVersion": "Current: {0}",
 "$update_installUserscript": "Install update",
-"$update_downloadAddon": "Download add-on",
 "$update_viewRelease": "View release",
 "$update_releaseNotes": "Release notes",
 "$update_dismiss": "Dismiss",

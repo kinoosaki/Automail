@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## v2.0.13
+
+### Removed
+
+- Removed the Firefox add-on build target, WebExtension manifest (`src/manifest.json`), `icons/`, CI packaging/upload steps, and all Firefox add-on-specific code (`updateChecker.js`, `tweets.js`, `scriptInfo.firefox`, `$update_downloadAddon`, and related docs).
+
 ## v2.0.12
 
 ### Fixed

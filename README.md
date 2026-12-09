@@ -14,14 +14,14 @@ KinoList primarily deals with:
 ## Available releases
 
 Repository: https://github.com/kinoosaki/KinoList  
-Releases (userscript & Firefox addon): https://github.com/kinoosaki/KinoList/releases
+Releases (userscript): https://github.com/kinoosaki/KinoList/releases
 
 ## Build from source
 
 "src/" contains a makefile, run "make" there.
 Requires make, m4 and basic shell utilities
 
-Will build the userscript and a Firefox addon in src/build/
+Will build the userscript in src/build/
 
 Source code: https://github.com/kinoosaki/KinoList
 

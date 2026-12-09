@@ -10,9 +10,8 @@ This works by running Twitter's official embedding script. Be advised that Twitt
 	boneless_disabled: true
 })
 
-const isPublishedMozillaAddon = false;
 var tweetLoop;
-if(useScripts.tweets && !isPublishedMozillaAddon){
+if(useScripts.tweets){
 	tweetLoop = setInterval(function(){
 		document.querySelectorAll(
 			`.markdown a[href^="https://twitter.com/"][href*="/status/"]`

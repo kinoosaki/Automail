@@ -8,10 +8,6 @@ purify.js:
 	/src/data/commonUnfinishedManga.json contains a mini-database of unfinished manga.
 	edit the timestamp in /src/utilities.js to make it stop nagging
 
-How do I publish the firefox addon?
-	You have to register a firefox account, and publish it separately.
-	The existing firefox addon is currently not kept up to date
-
 sequels.json, sequels_manga.json
 	These are also databases, and must manually be kept up to date.
 	/src/data/sequel_scripts has some code, were you run the calli() function with page numbers (wait some time, or get throttled) until the entire database is scanned.
