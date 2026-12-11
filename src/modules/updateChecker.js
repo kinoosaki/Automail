@@ -171,7 +171,8 @@ void (function(){
 	const readCache = function(){
 		try{
 			const raw = localStorage.getItem(CACHE_KEY);
-			return raw ? JSON.parse(raw) : null
+			const parsed = raw ? JSON.parse(raw) : null;
+			return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null
 		}
 		catch(e){
 			return null

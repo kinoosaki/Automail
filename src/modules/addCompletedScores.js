@@ -7,12 +7,13 @@ function addCompletedScores(){
 	let bigQuery = [];
 	let statusCollection = document.querySelectorAll(".status");
 	statusCollection.forEach(function(status){
+		let firstNodeText = status.childNodes[0] && status.childNodes[0].textContent ? status.childNodes[0].textContent.trim() : "";
 		if(
 			(useScripts.completedScore
 				&& (
 					/^completed/i.test(status.innerText)
-					|| status.childNodes[0].textContent.trim() === "Rewatched"
-					|| status.childNodes[0].textContent.trim() === "Reread"
+					|| firstNodeText === "Rewatched"
+					|| firstNodeText === "Reread"
 					|| status.classList.contains("activityCompleted")
 					|| status.classList.contains("activityRewatched")
 					|| status.classList.contains("activityReread")
@@ -22,21 +23,26 @@ function addCompletedScores(){
 			|| /^\/activity/.test(location.pathname)
 		){
 			if(!hasOwn(status, "hohScoreMatched")){
-				status.hohScoreMatched = true;
-				let scoreInfo = create("span","hohFeedScore",false,status);
-				const mediaId = /\/(\d+)\//.exec(status.children[0].href);
+				const statusLink = status.children[0];
+				if(!statusLink || typeof statusLink.href !== "string"){
+					return
+				}
+				const mediaId = /\/(\d+)\//.exec(statusLink.href);
 				if(!mediaId || !mediaId.length){
 					return
 				}
+				status.hohScoreMatched = true;
+				let scoreInfo = create("span","hohFeedScore",false,status);
 				scoreInfo.style.display = "none";
 				let callback = function(data){
 					if(!data || !data.data || !data.data.MediaList){
 						return
 					}
 					data = data.data.MediaList;
+					let scoreFormat = data.user && data.user.mediaListOptions ? data.user.mediaListOptions.scoreFormat : "";
 					let scoreSuffix = scoreFormatter(
 						data.score,
-						data.user.mediaListOptions.scoreFormat
+						scoreFormat
 					);
 					let noteContent = parseListJSON(data.notes);
 					let noteSuffix = "";
@@ -46,7 +52,7 @@ function addCompletedScores(){
 						}
 					}
 					let rewatchSuffix = "";
-					if(data.repeat > 0){
+					if(data.repeat > 0 && data.media){
 						if(data.media.type === "ANIME"){
 							if(data.repeat === 1){
 								rewatchSuffix = " " + translate("$rewatch_suffix_1")

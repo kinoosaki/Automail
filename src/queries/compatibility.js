@@ -10,6 +10,10 @@
 	let loadingStatus = create("p",false,false,miscResults);
 	loadingStatus.innerText = "Looking up ID...";
 	generalAPIcall("query($name:String){User(name:$name){id}}",{name: user},function(data){
+		if(!data || !data.data || !data.data.User || !data.data.User.id){
+			loadingStatus.innerText = "Could not look up that user.";
+			return
+		}
 		let userId = data.data.User.id;
 		let currentLocation = location.pathname;
 		loadingStatus.innerText = "Loading media list...";
@@ -21,6 +25,10 @@
 				listType: typeList
 			},
 			function(data){
+				if(!data || !data.data || !data.data.MediaListCollection){
+					loadingStatus.innerText = "Could not load the media list.";
+					return
+				}
 				loadingStatus.innerText = "Loading users...";
 				let comDisplay = create("div","hohComDisplay",false,miscResults);
 				let list = returnList(data).filter(element => element.scoreRaw);

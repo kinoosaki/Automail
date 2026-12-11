@@ -200,20 +200,52 @@ function normalizeSettings(){
 	if(!Array.isArray(useScripts.softBlock)){
 		useScripts.softBlock = []
 	}
-	if(!useScripts.notificationColours || typeof useScripts.notificationColours !== "object" || Array.isArray(useScripts.notificationColours)){
-		useScripts.notificationColours = {};
-		Object.keys(notificationColourDefaults).forEach(type => {
-			useScripts.notificationColours[type] = Object.assign({},notificationColourDefaults[type])
-		})
+	else{
+		useScripts.softBlock = useScripts.softBlock.filter(user => typeof user === "string")
+	}
+	if(!Array.isArray(useScripts.bannedUpdates)){
+		useScripts.bannedUpdates = []
 	}
 	else{
-		Object.keys(notificationColourDefaults).forEach(type => {
-			const colour = useScripts.notificationColours[type];
-			if(!colour || typeof colour !== "object" || Array.isArray(colour)){
-				useScripts.notificationColours[type] = Object.assign({},notificationColourDefaults[type])
-			}
-		})
+		useScripts.bannedUpdates = useScripts.bannedUpdates.filter(entry => entry && typeof entry === "object" && !Array.isArray(entry))
 	}
+	if(!useScripts.colourSettings || typeof useScripts.colourSettings !== "object"){
+		useScripts.colourSettings = {}
+	}
+	else if(Array.isArray(useScripts.colourSettings)){
+		// Migrate the legacy array format. Invalid entries are dropped instead of
+		// crashing the colour picker later on.
+		const migratedColours = {};
+		useScripts.colourSettings.forEach(colour => {
+			if(colour && typeof colour === "object" && typeof colour.colour === "string"){
+				migratedColours[colour.colour] = {
+					initial: colour.initial || false,
+					dark: colour.dark || false,
+					contrast: colour.contrast || false
+				}
+			}
+		});
+		useScripts.colourSettings = migratedColours
+	}
+	const storedColours = useScripts.notificationColours && typeof useScripts.notificationColours === "object" && !Array.isArray(useScripts.notificationColours)
+		? useScripts.notificationColours
+		: {};
+	const normalizedColours = {};
+	Object.keys(notificationColourDefaults).forEach(type => {
+		const defaults = notificationColourDefaults[type];
+		const colour = storedColours[type];
+		// Always clone the defaults so editing a notification colour can never
+		// mutate notificationColourDefaults (which is used by "reset all").
+		normalizedColours[type] = {
+			colour: colour && typeof colour === "object" && !Array.isArray(colour) && typeof colour.colour === "string"
+				? colour.colour
+				: defaults.colour,
+			supress: colour && typeof colour === "object" && !Array.isArray(colour) && typeof colour.supress === "boolean"
+				? colour.supress
+				: defaults.supress
+		}
+	});
+	useScripts.notificationColours = normalizedColours
 }
 normalizeSettings();
 if(userObject && userObject.options && userObject.options.titleLanguage){

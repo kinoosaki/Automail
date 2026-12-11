@@ -472,7 +472,7 @@ function generalAPIcall(query,variables,callback,cacheKey,timeFresh,useLocalStor
 		let cacheItem = parseStoredJSON(
 			(useLocalStorage ? localStorage.getItem(cacheKey) : sessionStorage.getItem(cacheKey))
 		);
-		if(cacheItem){
+		if(cacheItem && typeof cacheItem === "object" && !Array.isArray(cacheItem)){
 			if(
 				(
 					!cacheItem.duration
@@ -492,14 +492,21 @@ function generalAPIcall(query,variables,callback,cacheKey,timeFresh,useLocalStor
 	}
 	let handleData = function(data,errors){
 		callback(data,variables,errors);
-		if(cacheKey && ((useLocalStorage && window.localStorage) || (!useLocalStorage && window.sessionStorage))){
+		// Never cache a failed request: doing so would hide the failure for the
+		// full cache duration and make the next attempt return null instead of retrying.
+		if(data !== null && data !== undefined && cacheKey && ((useLocalStorage && window.localStorage) || (!useLocalStorage && window.sessionStorage))){
 			let saltedHam = JSON.stringify({
 				data: data,
 				time: NOW(),
 				duration: timeFresh
 			});
 			if(useLocalStorage){
-				localStorage.setItem(cacheKey,saltedHam)
+				try{
+					localStorage.setItem(cacheKey,saltedHam)
+				}
+				catch(err){
+					console.warn("The " + script_type + " cache failed for the key '" + cacheKey + "'.",err)
+				}
 			}
 			else{
 				try{
@@ -593,10 +600,11 @@ function deleteCacheItem(key){
 	localStorage.removeItem(key)
 }
 function queryPacker(rawQueries,possibleCallback){//get a list of query calls, and pack them into one query. The result is then split up again and sent back to each call.
-	let queries = rawQueries.filter(function(query){//filter out those that have data in our local cache
+	const sourceQueries = Array.isArray(rawQueries) ? rawQueries : [];
+	let queries = sourceQueries.filter(function(query){//filter out those that have data in our local cache
 		if(query.cacheKey){
 			let cacheItem = parseStoredJSON(sessionStorage.getItem(query.cacheKey));
-			if(cacheItem){
+			if(cacheItem && typeof cacheItem === "object" && !Array.isArray(cacheItem)){
 				if(
 					!cacheItem.duration
 					|| (NOW() < cacheItem.time + cacheItem.duration)
@@ -611,15 +619,32 @@ function queryPacker(rawQueries,possibleCallback){//get a list of query calls, a
 		}
 		return true
 	});
+	if(!queries.length){//everything was already cached, so the caller still needs its completion callback
+		if(possibleCallback){
+			possibleCallback()
+		}
+		return
+	}
+	const escapeRegExp = str => String(str).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 	queries.forEach(function(query){//inline all variables
 		query.query = query.query.trim().replace(/^query.*?{/,"").slice(0,-1).trim();
 		const enums = ["type"];
-		Object.keys(query.variables).forEach(variable => {
-			let replacement = query.variables[variable];
-			if(!enums.includes(variable) && typeof query.variables[variable] === "string"){
-				replacement = "\"" + replacement + "\""
+		Object.keys(query.variables || {}).forEach(variable => {
+			const value = query.variables[variable];
+			let replacement;
+			if(value === null || value === undefined){
+				replacement = "null"
 			}
-			query.query = query.query.split("$" + variable).join(replacement)
+			else if(!enums.includes(variable) && typeof value === "string"){
+				//JSON.stringify produces a valid escaped GraphQL string literal.
+				replacement = JSON.stringify(value)
+			}
+			else{
+				replacement = String(value)
+			}
+			//Only replace the whole variable name, so "$id" cannot clobber "$idMal".
+			const variablePattern = new RegExp("\\$" + escapeRegExp(variable) + "(?![A-Za-z0-9_])","g");
+			query.query = query.query.replace(variablePattern,() => replacement)
 		})
 	});
 	let enumeratedQueries = queries.map(function(query,index){
@@ -660,7 +685,8 @@ query{
 }
 	`;
 	let queryUnpacker = function(data){
-		if(!data){
+		const responseData = data && data.data && typeof data.data === "object" ? data.data : null;
+		if(!responseData){
 			queries.forEach(
 				query => query.callback(null)
 			)
@@ -669,7 +695,7 @@ query{
 			queries.forEach((query,index) => {
 				let returnStructure = {data:{}};
 				query.getFields.forEach(
-					(field,fieldIndex) => returnStructure.data[field] = data.data["a" + index + "a" + fieldIndex]
+					(field,fieldIndex) => returnStructure.data[field] = responseData["a" + index + "a" + fieldIndex]
 				);
 				query.callback(returnStructure);
 				if(query.cacheKey){
@@ -680,17 +706,20 @@ query{
 						cacheStrucuture.time = NOW();
 						cacheStrucuture.duration = query.duration;
 					}
-					sessionStorage.setItem(query.cacheKey,JSON.stringify(cacheStrucuture))
+					try{
+						sessionStorage.setItem(query.cacheKey,JSON.stringify(cacheStrucuture))
+					}
+					catch(e){
+						// A full session cache must not prevent the remaining callbacks from running.
+					}
 				}
 			});
-			if(possibleCallback){
-				possibleCallback()
-			}
+		}
+		if(possibleCallback){
+			possibleCallback()
 		}
 	}
-	if(queries.length){//hey, they might all have been in cache
-		generalAPIcall(mainQuery,{},queryUnpacker)//send our "superquery" to the regular API handler
-	}
+	generalAPIcall(mainQuery,{},queryUnpacker)//send our "superquery" to the regular API handler
 }
 
 function accessTokenRetractedInfo(){
@@ -743,7 +772,7 @@ function authAPIcall(query,variables,callback,cacheKey,timeFresh,useLocalStorage
 		let cacheItem = parseStoredJSON(
 			(useLocalStorage ? localStorage.getItem(cacheKey) : sessionStorage.getItem(cacheKey))
 		);
-		if(cacheItem){
+		if(cacheItem && typeof cacheItem === "object" && !Array.isArray(cacheItem)){
 			if(
 				(
 					!cacheItem.duration
@@ -763,23 +792,28 @@ function authAPIcall(query,variables,callback,cacheKey,timeFresh,useLocalStorage
 	}
 	let handleData = function(data,errors){
 		callback(data,variables,errors);
-		if(cacheKey){
+		if(data !== null && data !== undefined && cacheKey){
 			let saltedHam = JSON.stringify({
 				data: data,
 				time: NOW(),
 				duration: timeFresh
 			});
-			if(useLocalStorage){
-				localStorage.setItem(cacheKey,saltedHam)
+			try{
+				if(useLocalStorage){
+					localStorage.setItem(cacheKey,saltedHam)
+				}
+				else{
+					sessionStorage.setItem(cacheKey,saltedHam);
+					try{
+						aniCast.postMessage({type:"cache",key:cacheKey,value:saltedHam})
+					}
+					catch(e){
+						aniCastFailure(e)
+					}
+				}
 			}
-			else{
-				sessionStorage.setItem(cacheKey,saltedHam);
-				try{
-					aniCast.postMessage({type:"cache",key:cacheKey,value:saltedHam})
-				}
-				catch(e){
-					aniCastFailure(e)
-				}
+			catch(e){
+				console.warn("The " + script_type + " cache failed for the key '" + cacheKey + "'.",e)
 			}
 		}
 	};
@@ -828,12 +862,19 @@ let apiResetLimit;
 const API_BACKOFF_KEY = "hohApiErrorBackoff";
 
 function getApiBackoffState(){
+	const fallback = {count: 0, until: 0};
 	try{
-		const raw = localStorage.getItem(API_BACKOFF_KEY);
-		return raw ? JSON.parse(raw) : {count: 0, until: 0}
+		const state = parseStoredJSON(localStorage.getItem(API_BACKOFF_KEY));
+		if(!state || typeof state !== "object" || Array.isArray(state)){
+			return fallback
+		}
+		return {
+			count: Number.isFinite(state.count) ? state.count : 0,
+			until: Number.isFinite(state.until) ? state.until : 0
+		}
 	}
 	catch(e){
-		return {count: 0, until: 0}
+		return fallback
 	}
 }
 
@@ -1073,7 +1114,8 @@ async function anilistAPI(query, queryArgs){
 		if(res.ok){
 			resetApiErrorBackoff();
 			if(args.cacheKey){
-				saveCache(args.cacheKey, data, args.duration);
+				saveCache(args.cacheKey, data, args.duration)
+					.catch(err => console.warn("Could not save API cache item.",err));
 			}
 		}
 		else{
@@ -1123,15 +1165,18 @@ async function anilistAPI(query, queryArgs){
 
 /** Runs an API cache checkup weekly */
 const cacheCheckup = () => {
-	const check = localStorage.getItem("db-check")
-	if(check){
-		if(NOW() > check){
-			localStorage.setItem("db-check", NOW()+7*24*60*60*1000)
-			flushCache();
+	const nextCheck = NOW()+7*24*60*60*1000;
+	try{
+		const check = Number(localStorage.getItem("db-check"));
+		if(!Number.isFinite(check) || check <= 0 || NOW() > check){
+			localStorage.setItem("db-check", nextCheck);
+			flushCache().catch(() => {
+				// A failed cleanup should never break startup.
+			});
 		}
 	}
-	else{
-		localStorage.setItem("db-check", NOW()+7*24*60*60*1000)
+	catch(e){
+		// localStorage may be unavailable; caching simply stays best-effort.
 	}
 };
 cacheCheckup()

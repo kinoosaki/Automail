@@ -32,7 +32,7 @@ function addRelationStatusDot(id){
 }`,
 		{id: id},
 		function(data){
-			if(!data){
+			if(!data || !data.data || !data.data.Media || !data.data.Media.relations || !Array.isArray(data.data.Media.relations.nodes)){
 				return
 			}
 			let adder = function(){
@@ -69,6 +69,9 @@ function addRelationStatusDot(id){
 					return
 				}
 				if(mangaAnimeMatch[2] !== id){
+					return
+				}
+				if(!data.data.Media.recommendations || !Array.isArray(data.data.Media.recommendations.nodes)){
 					return
 				}
 				let recs = data.data.Media.recommendations.nodes.map(
@@ -117,6 +120,9 @@ function addRelationStatusDot(id){
 }`,
 									{id: id, page: page},
 									function(data){
+										if(!data || !data.data || !data.data.Media || !data.data.Media.recommendations || !Array.isArray(data.data.Media.recommendations.nodes)){
+											return
+										}
 										recs2 = data.data.Media.recommendations.nodes.map(
 											item => item.mediaRecommendation
 										).filter(
@@ -141,6 +147,9 @@ function addRelationStatusDot(id){
 		"hohRelationStatusDot" + id,2*60*1000,
 		false,false,
 		function(data){
+			if(!data || !data.data || !data.data.Media || !data.data.Media.relations || !Array.isArray(data.data.Media.relations.nodes)){
+				return
+			}
 			let adder = function(){
 				let mangaAnimeMatch = document.URL.match(/^https:\/\/anilist\.co\/(anime|manga)\/(\d+)\/?([^/]*)?\/?(.*)?/);
 				if(!mangaAnimeMatch){

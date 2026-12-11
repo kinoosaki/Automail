@@ -60,7 +60,13 @@ exportModule({
 			)
 		});
 		let speedAdder = function(data){
-			if(!data){
+			if(
+				!data || !data.data || !data.data.act1 || !data.data.act2 || !data.data.text || !data.data.message
+				|| !Array.isArray(data.data.act1.activities) || !data.data.act1.activities.length
+				|| !Array.isArray(data.data.act2.activities) || !data.data.act2.activities.length
+				|| !Array.isArray(data.data.text.activities) || data.data.text.activities.length < 2
+				|| !Array.isArray(data.data.message.activities) || data.data.message.activities.length < 2
+			){
 				return
 			}
 			let place = document.querySelector(".page-content .container section");

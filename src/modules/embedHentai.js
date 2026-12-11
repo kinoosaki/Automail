@@ -12,7 +12,7 @@ function embedHentai(){
 		if(embed.children.length === 0 && !embed.classList.contains("hohMediaEmbed")){//if( "not-rendered-natively" && "not-rendered-by-this sript" )
 			embed.classList.add("hohMediaEmbed");
 			let createEmbed = function(data){
-				if(!data){
+				if(!data || !data.data || !data.data.Media){
 					return
 				}
 				embed.innerText = "";

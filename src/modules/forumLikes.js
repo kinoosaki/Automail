@@ -13,7 +13,7 @@ exportModule({
 			return
 		}
 		let adder = function(data){
-			if((!data) || (!location.pathname.includes("forum/thread/" + URLstuff[1]))){
+			if(!data || !data.data || !data.data.Thread || !Array.isArray(data.data.Thread.likes) || !location.pathname.includes("forum/thread/" + URLstuff[1])){
 				return
 			}
 			let button = document.querySelector(".footer .actions .like-wrap .button");

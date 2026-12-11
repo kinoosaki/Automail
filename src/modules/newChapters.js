@@ -10,9 +10,11 @@ buttonFindChapters.onclick = function(){
 	let scrollableContent = createDisplayBox("min-width:400px;height:500px;");
 	let loader = create("p",false,translate("$scanning"),scrollableContent,"cursor:wait;");
 	let bannedEntries = new Set();
-	if(useScripts.bannedUpdates){
+	if(Array.isArray(useScripts.bannedUpdates)){
 		useScripts.bannedUpdates.forEach(item => {
-			bannedEntries.add(item.id)
+			if(item && item.id !== undefined){
+				bannedEntries.add(item.id)
+			}
 		})
 	}
 	let banMode = false;
@@ -57,7 +59,7 @@ buttonFindChapters.onclick = function(){
 		banManager.onclick = function(){
 			let manager = createDisplayBox("min-width:400px;height:500px;top:100px;left:220px");
 			create("h3",false,"Banned entries:",manager);
-			if(!useScripts.bannedUpdates || useScripts.bannedUpdates.length == "0"){
+			if(!Array.isArray(useScripts.bannedUpdates) || !useScripts.bannedUpdates.length){
 				create("p",false,"no banned items",manager);
 				return
 			}
@@ -88,7 +90,7 @@ buttonFindChapters.onclick = function(){
 					loader.innerText = translate("$updates_noNewManga")
 				}
 			}
-			if(!data){
+			if(!data || !data.data || !data.data.Page || !Array.isArray(data.data.Page.activities) || !data.data.MediaList || !data.data.MediaList.media){
 				return
 			}
 			let guesses = [];
@@ -196,7 +198,12 @@ buttonFindChapters.onclick = function(){
 								if(bannedEntries.has(media.id)){
 									bannedEntries.delete(media.id);
 									listing.style.background = "inherit";
-									useScripts.bannedUpdates.splice(useScripts.bannedUpdates.findIndex(item => item.id === media.id),1)
+									if(Array.isArray(useScripts.bannedUpdates)){
+										let banIndex = useScripts.bannedUpdates.findIndex(item => item.id === media.id);
+										if(banIndex !== -1){
+											useScripts.bannedUpdates.splice(banIndex,1)
+										}
+									}
 								}
 								else {
 									bannedEntries.add(media.id);
@@ -219,7 +226,7 @@ buttonFindChapters.onclick = function(){
 		};
 		let bigQuery = [];
 		let queryList = [];
-		list.forEach(function(entry,index){
+		list.forEach(function(entry){
 			if(!bannedEntries.has(entry.mediaId)){
 				bigQuery.push({
 					query: `
@@ -254,12 +261,14 @@ query($id: Int,$userName: String){
 					callback: checkListing
 				})
 			}
-			if((index % 2) === 0){
+			if(bigQuery.length >= 2){
 				queryList.push(bigQuery);
 				bigQuery = []
 			}
 		});
-		queryPacker(bigQuery);
+		if(bigQuery.length){
+			queryList.push(bigQuery)
+		}
 		queryList.forEach((littleBig,index) => {
 			setTimeout(function(){queryPacker(littleBig)},index * 100)
 		})

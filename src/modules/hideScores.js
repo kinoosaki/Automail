@@ -29,7 +29,8 @@ exportModule({
 				if(!status || status.parentNode.childElementCount != 2){
 					return
 				}
-				if(status.parentNode.children[1].firstChild.nodeValue === "Not Yet Released"){
+				let statusValue = status.parentNode.children[1];
+				if(statusValue.firstChild && statusValue.firstChild.nodeValue === "Not Yet Released"){
 					observer && observer.disconnect();
 					return true
 				}

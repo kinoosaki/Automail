@@ -3,6 +3,9 @@ function addCustomCSS(){
 		return
 	}
 	let URLstuff = location.pathname.match(/^\/user\/([^/]*)\/?/);
+	if(!URLstuff){
+		return
+	}
 	if(!customStyle.textContent || (decodeURIComponent(URLstuff[1]) !== currentUserCSS)){
 		const query = `
 		query($userName: String) {
@@ -19,7 +22,7 @@ function addCustomCSS(){
 			if(external){
 				external.remove()
 			}
-			if(!data){
+			if(!data || !data.data || !data.data.User){
 				return
 			}
 			if(!(/anilist\.co\/user\//.test(document.URL))){
@@ -96,7 +99,7 @@ query{
 `,
 							{},
 							function(data){
-								if(!data){
+								if(!data || !data.data || !data.data.Activity){
 									return
 								}
 								let adder = function(){

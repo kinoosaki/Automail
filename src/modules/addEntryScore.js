@@ -27,31 +27,32 @@ function addEntryScore(id,tries){
 						}
 						removeChildren(miniHolder);
 						let MediaList = data.data.MediaList;
+						let scoreFormat = userObject && userObject.mediaListOptions ? userObject.mediaListOptions.scoreFormat : "";
 						let scoreSpanContainer = create("div","hohMediaScore",false,miniHolder);
 						let scoreSpan = create("span",false,false,scoreSpanContainer);
 						scoreSpan.title = "Score";
 						let minScore = 1;
 						let maxScore = 100;
 						let stepSize = 1;
-						if(["POINT_10","POINT_10_DECIMAL"].includes(userObject.mediaListOptions.scoreFormat)){
+						if(["POINT_10","POINT_10_DECIMAL"].includes(scoreFormat)){
 							maxScore = 10
 						}
-						if(userObject.mediaListOptions.scoreFormat === "POINT_10_DECIMAL"){
+						if(scoreFormat === "POINT_10_DECIMAL"){
 							minScore = 0.1;
 							stepSize = 0.1
 						}
-						if(userObject.mediaListOptions.scoreFormat === "POINT_5"){
+						if(scoreFormat === "POINT_5"){
 							maxScore = 5
 						}
 						if(MediaList.score){
-							scoreSpan.appendChild(scoreFormatter(MediaList.score,userObject.mediaListOptions.scoreFormat));
-							if(useScripts.accessToken && ["POINT_100","POINT_10","POINT_10_DECIMAL","POINT_5"].includes(userObject.mediaListOptions.scoreFormat)){
+							scoreSpan.appendChild(scoreFormatter(MediaList.score,scoreFormat));
+							if(useScripts.accessToken && ["POINT_100","POINT_10","POINT_10_DECIMAL","POINT_5"].includes(scoreFormat)){
 								let updateScore = function(isUp){
 									let score = MediaList.score;
 									MediaList.score = (MediaList.score + (isUp ? stepSize : -stepSize)).roundPlaces(1);
 									if(MediaList.score >= minScore && MediaList.score <= maxScore){
 										scoreSpan.lastChild.remove();
-										scoreSpan.appendChild(scoreFormatter(MediaList.score,userObject.mediaListOptions.scoreFormat));
+										scoreSpan.appendChild(scoreFormatter(MediaList.score,scoreFormat));
 										authAPIcall(
 											`mutation($id:Int,$score:Float){
 												SaveMediaListEntry(mediaId:$id,score:$score){
@@ -63,7 +64,7 @@ function addEntryScore(id,tries){
 												if(!data){
 													MediaList.score = score;
 													scoreSpan.lastChild.remove();
-													scoreSpan.appendChild(scoreFormatter(MediaList.score,userObject.mediaListOptions.scoreFormat));
+													scoreSpan.appendChild(scoreFormatter(MediaList.score,scoreFormat));
 													scoreSpanContainer.style.color = "rgb(var(--color-red))";
 													scoreSpanContainer.title = "Updating score failed"
 												}
@@ -88,9 +89,10 @@ function addEntryScore(id,tries){
 							}
 						}
 						if(type !== "Completed" && type !== translate("$mediaStatus_completed")){
+							let media = MediaList.media || {};
 							let progressPlace = create("span","hohMediaScore",false,miniHolder,"right:0px;");
 							progressPlace.title = "Progress";
-							let progressVal = create("span",false,MediaList.progress + (MediaList.media.episodes ? "/" + MediaList.media.episodes : MediaList.media.chapters ? "/" + MediaList.media.chapters : ""),progressPlace);
+							let progressVal = create("span",false,MediaList.progress + (media.episodes ? "/" + media.episodes : media.chapters ? "/" + media.chapters : ""),progressPlace);
 							if(useScripts.accessToken){
 								let changePluss = create("span","hohChangeScore","+",progressPlace,"padding:2px;position:absolute;top:-2.5px;");
 								changePluss.onclick = function(){
@@ -105,13 +107,13 @@ function addEntryScore(id,tries){
 										data => {
 											if(!data){
 												MediaList.progress--;
-												progressVal.innerText = MediaList.progress + (MediaList.media.episodes ? "/" + MediaList.media.episodes : MediaList.media.chapters ? "/" + MediaList.media.chapters : "");
+												progressVal.innerText = MediaList.progress + (media.episodes ? "/" + media.episodes : media.chapters ? "/" + media.chapters : "");
 												progressVal.style.color = "rgb(var(--color-red))";
 												progressVal.title = "Updating progress failed"
 											}
 										}
 									);
-									progressVal.innerText = MediaList.progress + (MediaList.media.episodes ? "/" + MediaList.media.episodes : MediaList.media.chapters ? "/" + MediaList.media.chapters : "");
+									progressVal.innerText = MediaList.progress + (media.episodes ? "/" + media.episodes : media.chapters ? "/" + media.chapters : "");
 									let hohGuesses = Array.from(document.querySelectorAll(".hohGuess"));
 									if(hohGuesses.length === 2){
 										let oldProgress = parseInt(hohGuesses[0].innerText.match(/\d+/));

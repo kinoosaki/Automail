@@ -72,8 +72,9 @@ if(useScripts.rangeSetter && useScripts.accessToken){
 					return
 				}
 				realInput.onclick = null;
-				let decreaseBtn = inputPlace.querySelector(".el-input-number__decrease");
-				let increaseBtn = inputPlace.querySelector(".el-input-number__increase");
+				// Query the controls again here in case Vue re-rendered them after setup.
+				const decreaseBtn = inputPlace.querySelector(".el-input-number__decrease");
+				const increaseBtn = inputPlace.querySelector(".el-input-number__increase");
 				if(decreaseBtn){
 					decreaseBtn.onclick = null
 				}
@@ -85,11 +86,17 @@ if(useScripts.rangeSetter && useScripts.accessToken){
 			realInput.oninput = function(){
 				changer()
 			};
-			inputPlace.querySelector(".el-input-number__decrease").onclick = function(){
-				changer()
+			const decreaseBtn = inputPlace.querySelector(".el-input-number__decrease");
+			const increaseBtn = inputPlace.querySelector(".el-input-number__increase");
+			if(decreaseBtn){
+				decreaseBtn.onclick = function(){
+					changer()
+				}
 			}
-			inputPlace.querySelector(".el-input-number__increase").onclick = function(){
-				changer()
+			if(increaseBtn){
+				increaseBtn.onclick = function(){
+					changer()
+				}
 			}
 			rangeSetter.onclick = function(){
 				rangeSetter.onclick = null;

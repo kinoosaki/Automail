@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## v2.0.14
+
+### Fixed
+
+- **API & caching:** Failed API requests are no longer written to the cache (which previously made retries return `null` for the full cache lifetime), malformed API-backoff and cache-check values are ignored instead of throwing, and local/session cache write failures no longer break response callbacks. `queryPacker()` now escapes inlined string variables safely, only replaces whole variable names, reports errors as `null` callbacks, and still invokes its completion callback when every packed query came from cache.
+- **Settings:** Corrupt or imported `colourSettings`, `bannedUpdates`, `softBlock`, and notification-colour values are normalized instead of crashing startup. Notification colours are now cloned so editing them cannot mutate the built-in defaults used by "reset all".
+- **Modules:** Added missing response/DOM guards in completed-score, entry-score, new-chapters, manga-guess, range-setter, forum-like, social-feed, relation-dot, recommendation, statistics, profile-background, and custom-CSS code. New-chapter API queries are now batched correctly in groups of two. The keep-alive module no longer logs the AniList CSRF token to the console.
+- **Utilities & queries:** `returnList()` no longer turns missing scores into `NaN`, and compatibility checks handle lists with fewer than two shared entries without dividing by zero. Compatibility lookups validate API responses before using them.
+
 ## v2.0.13
 
 ### Removed

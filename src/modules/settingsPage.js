@@ -678,7 +678,7 @@ exportModule({
 					delete profileJson["customCSS"]
 				}
 				//let newDescription = "[](json" + btoa(JSON.stringify(profileJson)) + ")" + (userObject.about.replace(/^\[\]\(json([A-Za-z0-9+/=]+)\)/,""));
-				let newDescription = "[](json" + LZString.compressToBase64(JSON.stringify(profileJson)) + ")" + ((userObject.about || "").replace(/^\[\]\(json([A-Za-z0-9+/=]+)\)/,""));
+				let newDescription = "[](json" + LZString.compressToBase64(JSON.stringify(profileJson)) + ")" + (((userObject && userObject.about) || "").replace(/^\[\]\(json([A-Za-z0-9+/=]+)\)/,""));
 				if(newDescription.length > 1e6){
 					alert(translate("$cssTooBig"))
 				}
@@ -786,7 +786,7 @@ query{
 				if(!profileJson.pinned){
 					delete profileJson["pinned"]
 				}
-				let newDescription = "[](json" + LZString.compressToBase64(JSON.stringify(profileJson)) + ")" + ((userObject.about || "").replace(/^\[\]\(json([A-Za-z0-9+/=]+)\)/,""));
+				let newDescription = "[](json" + LZString.compressToBase64(JSON.stringify(profileJson)) + ")" + (((userObject && userObject.about) || "").replace(/^\[\]\(json([A-Za-z0-9+/=]+)\)/,""));
 				if(newDescription.length > 1e6){
 					hohSpinner.innerText = svgAssets.cross;
 					hohSpinner.classList.add("spinnerError");

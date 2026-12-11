@@ -21,9 +21,10 @@ function betterReviewRatings(){
 			}
 		}
 		if(useScripts.partialLocalisationLanguage !== "English" || aliases.has(showId)){
-			let elements = likeElement.previousElementSibling.previousElementSibling.textContent.match(/Review of (.+) by (.+)$/);
-			if(elements){
-				likeElement.previousElementSibling.previousElementSibling.childNodes[0].textContent
+			let titleNode = likeElement.previousElementSibling && likeElement.previousElementSibling.previousElementSibling;
+			let elements = titleNode ? titleNode.textContent.match(/Review of (.+) by (.+)$/) : null;
+			if(elements && titleNode.childNodes[0]){
+				titleNode.childNodes[0].textContent
 					= translate(
 						"$review_reviewTitle",[
 							titlePicker({id: showId, title: {romaji: elements[1]}}),
@@ -40,8 +41,10 @@ function betterReviewRatings(){
 			if(likeExtra){
 				let matches = likeExtra.innerText.match(/(\d+) out of (\d+)/);
 				if(matches){
-					likeElement.childNodes[1].textContent += "/" + matches[2];
-					if(useScripts.additionalTranslation){
+					if(likeElement.childNodes[1]){
+						likeElement.childNodes[1].textContent += "/" + matches[2]
+					}
+					if(useScripts.additionalTranslation && likeExtra.childNodes[0]){
 						likeExtra.childNodes[0].textContent = translate("$reviewLike_tooltip",[matches[1],matches[2]])
 					}
 				}

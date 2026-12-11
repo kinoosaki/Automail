@@ -34,7 +34,7 @@ query($id: Int){
 }`,
 						{id: id},
 						data => {
-							if(!data){
+							if(!data || !data.data || !data.data.ThreadComment || !Array.isArray(data.data.ThreadComment.likes)){
 								return
 							}
 							//TODO: be more efficient and update other comments too
@@ -116,7 +116,7 @@ query ($id: Int, $type: LikeableType) {
 }`,
 						{id, type: "THREAD"},
 						data => {
-							if(!data){
+							if(!data || !data.data || !data.data.Page || !Array.isArray(data.data.Page.likes)){
 								return
 							}
 							shortlist = data;

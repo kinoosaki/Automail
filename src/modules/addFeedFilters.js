@@ -25,6 +25,9 @@ function addFeedFilters(){
 	if(!Array.isArray(blockList)){
 		blockList = []
 	}
+	else{
+		blockList = blockList.filter(blocker => blocker && typeof blocker === "object" && !Array.isArray(blocker))
+	}
 	let postRemover = function(){
 		if(!location.pathname.match(/^\/home\/?$/)){
 			return

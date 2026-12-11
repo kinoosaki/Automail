@@ -26,7 +26,8 @@ function mangaGuess(cleanAnime,id){
 		}
 		observer && observer.disconnect();
 		let possibleReleaseStatus = status.parentNode.children[1];
-		if(possibleReleaseStatus.firstChild.nodeValue !== "Releasing" && possibleReleaseStatus.firstChild.nodeValue !== "Hiatus"){
+		let releaseStatusText = possibleReleaseStatus.firstChild ? possibleReleaseStatus.firstChild.nodeValue : "";
+		if(releaseStatusText !== "Releasing" && releaseStatusText !== "Hiatus"){
 			return
 		}
 		if(
@@ -80,6 +81,12 @@ query($id: Int){
 		}
 		let highestChapterFinder = function(data){
 			if(possibleReleaseStatus.children.length !== 0){
+				return
+			}
+			if(!data || !data.data || !data.data.Page || !Array.isArray(data.data.Page.activities)){
+				return
+			}
+			if(!simpleQuery && (!data.data.MediaList || typeof data.data.MediaList.progress !== "number")){
 				return
 			}
 			let guesses = [];

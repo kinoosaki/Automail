@@ -32,7 +32,7 @@ function enhanceSocialTabFeed(){
 				mediaId: parseInt(URLstuff[2])
 			},
 			function(data){
-				if(!data){//restore regular feed
+				if(!data || !data.data || !data.data.Page || !Array.isArray(data.data.Page.activities)){//restore regular feed
 					feedLocation.classList.remove("hohReplaceFeed");
 					feedContent.style.display = "none";
 					feedHeader.style.display = "none";

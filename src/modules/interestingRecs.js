@@ -71,8 +71,8 @@ fragment stuff on MediaList{
 `,
 						{id: whoAmIid},
 						function(data){
-							if(!data){
-								let pairCard = create("div",["recommendation-pair-card","error"],"error loading data",fakeContent);
+							if(!data || !data.data || !data.data.Page || !data.data.Page2 || !Array.isArray(data.data.Page.mediaList) || !Array.isArray(data.data.Page2.mediaList)){
+								create("div",["recommendation-pair-card","error"],"error loading data",fakeContent);
 								return
 							}
 							let possRecs = [];

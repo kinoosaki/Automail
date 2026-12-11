@@ -732,7 +732,10 @@ function returnList(_list,skipProcessing){
 				else{
 					entry.listLocations = []
 				}
-				entry.scoreRaw = Math.min(entry.scoreRaw,100);
+				if(entry.scoreRaw !== null && entry.scoreRaw !== undefined && entry.scoreRaw !== ""){
+					const rawScore = Number(entry.scoreRaw);
+					entry.scoreRaw = Number.isFinite(rawScore) ? Math.min(rawScore,100) : 0
+				}
 				if(entry.media){
 					if(!entry.media.episodes && entry.media.nextAiringEpisode){
 						entry.media.episodes = entry.media.nextAiringEpisode.episode - 1
@@ -873,6 +876,18 @@ function compatCheck(list,name,type,callback){
 				indeks1++;
 				indeks2++
 			}
+		}
+		if(list3.length < 2){
+			// A standard deviation needs at least two shared entries. With zero or
+			// one entries there is nothing meaningful to compare, so report 0.
+			callback({
+				difference: 0,
+				shared: list3.length,
+				list1: list.length,
+				list2: list2.length,
+				user: name
+			});
+			return
 		}
 		let average1 = 0;
 		let average2 = 0;

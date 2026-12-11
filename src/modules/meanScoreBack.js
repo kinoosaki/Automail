@@ -24,7 +24,7 @@ function meanScoreBack(){
 		userName: decodeURIComponent(URLstuff[1])
 	}
 	generalAPIcall(query,variables,function(data){
-		if(!data){
+		if(!data || !data.data || !data.data.User || !data.data.User.statistics){
 			return;
 		}
 		let adder = function(){

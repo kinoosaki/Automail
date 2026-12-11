@@ -212,6 +212,9 @@ function moreImports(){
 					query: `query($search:String){Page(perPage:5){media(type:${type.toUpperCase()},search:$search,${formatInQuery}){title{romaji english native} id synonyms format coverImage{medium}}}}`,
 					variables: {search: entry.name},
 					callback: function(dat){
+						if(!dat || !dat.data || !dat.data.Page || !Array.isArray(dat.data.Page.media)){
+							return
+						}
 						let show = {
 							apData: entry,
 							aniData: dat.data.Page.media,
@@ -340,6 +343,10 @@ function moreImports(){
 							name: whoAmI
 						},
 						function(data){
+							if(!data || !data.data || !data.data.Viewer){
+								resultsStatus.innerText = "Import failed: could not verify the signed-in account.";
+								return;
+							}
 							if(data.data.Viewer.name !== whoAmI){
 								alert("Signed in as\"" + whoAmI + "\" to Anilist, but as \"" + data.data.Viewer.name + "\" to the script.\n Go to settings > apps, revoke " + script_type + "'s permissions, and sign in with the scirpt again to fix this.");
 								return;
@@ -518,6 +525,9 @@ function moreImports(){
 					query: `query($id:Int){Media(type:${type.toUpperCase()},id:$id){title{romaji english native} id format coverImage{medium}}}`,
 					variables: {id: entry.id},
 					callback: function(dat){
+						if(!dat || !dat.data || !dat.data.Media){
+							return
+						}
 						const media =  dat.data.Media
 						const titles = [{title: media.title.romaji,id: entry.id,levDistance: 0,format: media.format,cover: media.coverImage.medium}]
 						if(entry.isAnthology){

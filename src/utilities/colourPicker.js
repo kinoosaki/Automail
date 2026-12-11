@@ -12,22 +12,13 @@ if(useScripts.colourPicker && (!useScripts.mobileFriendly)){
 	margin-left: 10px;
 }
 `;
-	if(Array.isArray(useScripts.colourSettings)){//legacy styles
-		let newObjectStyle = {};
-		useScripts.colourSettings.forEach(
-			colour => newObjectStyle[colour.colour] = {
-				initial: colour.initial,
-				dark: colour.dark,
-				contrast: colour.contrast
-			}
-		);
-		useScripts.colourSettings = newObjectStyle;
-		useScripts.save()
-	}
 	let applyColourStyles = function(){
 		colourStyle.textContent = basicStyles;//eh, fix later.
 		Object.keys(useScripts.colourSettings).forEach(key => {
 			let colour = useScripts.colourSettings[key];
+			if(!colour || typeof colour !== "object" || Array.isArray(colour)){
+				return
+			}
 			let hexToRgb = function(hex){
 				let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
 				return result ? [

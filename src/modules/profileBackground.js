@@ -4,6 +4,9 @@ function profileBackground(){
 	}
 	const userRegex = /^\/user\/([^/]+)(\/.*)?$/;
 	let URLstuff = location.pathname.match(userRegex);
+	if(!URLstuff){
+		return
+	}
 	const query = `
 	query($userName: String) {
 		User(name: $userName){
@@ -14,7 +17,7 @@ function profileBackground(){
 		userName: decodeURIComponent(URLstuff[1])
 	}
 	generalAPIcall(query,variables,data => {
-		if(!data){
+		if(!data || !data.data || !data.data.User){
 			return;
 		}
 		let jsonMatch = (data.data.User.about || "").match(/^\[\]\(json([A-Za-z0-9+/=]+)\)/);

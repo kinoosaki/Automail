@@ -80,7 +80,7 @@ query($user: String!){
 				},
 				function(data){
 					favSection.style.maxHeight = (favSection.clientHeight || 615) + "px";
-					if(!data){
+					if(!data || !data.data || !data.data.User || !data.data.User.favourites){
 						return//could be a private profile
 					}
 					let findTooltip = function(){
